@@ -9,6 +9,13 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
   const num = v => Number.isFinite(v) ? Math.max(0, Math.floor(v)).toLocaleString('ko-KR') : '0';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICON = name => `<svg class="ic"><use href="#ic-${name}"/></svg>`;
+  const shade = (hex, k) => {
+    const h = String(hex || '#3fc46a').replace('#', '');
+    const n = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const rgb = [0, 2, 4].map(i => Math.max(0, Math.min(255, Math.round(parseInt(n.slice(i, i + 2), 16) * (1 + k)))));
+    return '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+  };
 
   const UI = {
     game: null, canvas: null, ctx: null, dpr: 1,
@@ -24,11 +31,19 @@
     lastHud: 0,
     drag: null,
     loopStarted: false,
+    factionSel: 'p',
+    _captureOpen: false,
   };
+  UI.ic = ICON;
+  UI.unitIcon = id => ICON(['shield', 'spear', 'bow', 'cavalry'].includes(id) ? id : 'swords');
 
   /* ================= 초기화 ================= */
   UI.init = function (game) {
     UI.game = game;
+    try {
+      const v = localStorage.getItem('yj_faction_v1');
+      if (YD.FACTIONS.some(f => f.id === v)) UI.factionSel = v;
+    } catch (e) { }
     UI.canvas = $('#map');
     UI.ctx = UI.canvas.getContext('2d');
     UI.battleCanvas = $('#bcField');
@@ -56,6 +71,8 @@
     game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('🛡 적 행군을 격퇴했습니다!', false); });
     game.on('eventSpawn', () => { YJSfx.play('event'); UI.toast('🎲 돌발 이벤트가 나타났습니다', false); });
     game.on('eventDone', r => UI.onEventDone(r));
+    game.on('captureOffer', pc => UI.onCaptureOffer(pc));
+    game.on('strategy', s => UI.onStrategy(s));
     game.on('heroUnlock', (h, put) => {
       YJSfx.play('capture');
       UI.toast(put ? `🎖 ${h.name} → ${put.text} 배치 완료!` : `🎖 ${h.name} 합류! (부대 없음 — [부대] 탭에서 영웅 배치)`, false);
@@ -65,6 +82,7 @@
 
     UI.bindSound();
     UI.bind();
+    UI.bindStrategy();
     UI.renderPanel();
     UI.startLoop();
     UI.refreshHUD(true);
@@ -89,16 +107,18 @@
   /* ================= 이벤트 바인딩 ================= */
   UI.bind = function () {
     $('#btnNew').onclick = () => {
+      const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
+      const lord = YD.LORDS[f.lord] || {};
+      const go = () => { UI.game.newGame(undefined, UI.factionSel); UI.startGame(); UI.tutStart(); };
       if (UI.game.hasSave()) {
-        UI.confirm('새로 시작할까요?', '저장된 영지가 지워집니다.', () => {
-          UI.game.wipeSave(); UI.game.newGame(); UI.startGame(); UI.tutStart();
+        UI.confirm('새로 시작할까요?', `${f.faction} · ${lord.name} (${f.place})로 시작합니다. 저장된 영지가 지워집니다.`, () => {
+          UI.game.wipeSave(); go();
         });
-      } else { UI.game.newGame(); UI.startGame(); }
-      UI.tutStart();
+      } else go();
     };
     $('#btnContinue').onclick = () => {
       if (UI.game.load()) UI.startGame();
-      else { UI.toast('저장된 게임을 불러오지 못했습니다', true); UI.game.newGame(); UI.startGame(); }
+      else { UI.toast('저장된 게임을 불러오지 못했습니다', true); UI.game.newGame(undefined, UI.factionSel); UI.startGame(); }
     };
     $('#btnHelp').onclick = () => UI.showHelp();
     if ($('#btnShop')) $('#btnShop').onclick = () => UI.showShop();
@@ -278,8 +298,11 @@
       const R = { food: '🌾', wood: '🪵', iron: '⛏', scroll: '📜' }[tt.resource];
       yieldTxt = `${R} +${n}/s`;
     }
+    if (tt.block) {
+      yieldTxt = g.isIceTile(sum.tile) ? '🧊 빙판길 · 통행 가능' : '🧊 겨울에 개방';
+    }
     $('#tileYield').textContent = yieldTxt;
-    $('#tileDef').textContent = `수비 ${sum.def.count} · ${sum.def.unitName}${sum.station ? ' · 주둔' : ''}`;
+    $('#tileDef').textContent = tt.block && !g.isIceTile(sum.tile) ? '건널 수 없음' : `수비 ${sum.def.count} · ${sum.def.unitName}${sum.station ? ' · 주둔' : ''}`;
 
     const sq = g.activeSquad();
     const can = sq ? g.canAttack(sq, x, y) : { ok: false, why: '부대 없음' };
@@ -297,14 +320,15 @@
         const jointN = g.squadsThatCanAttack ? g.squadsThatCanAttack(x, y).length : 0;
         pw.innerHTML = `전투력 <b>${num(mine)}</b> : <b>${num(theirs)}</b> <span class="${cls}">${word}</span>`
           + (ci ? `<span class="tc-counter ${ci.kind}">${esc(ci.text)}</span>` : '')
-          + (jointN >= 2 ? `<span class="tc-joint">🔗 합동 ${jointN}부대</span>` : '');
+          + (jointN >= 2 ? `<span class="tc-joint">${ICON('link')} 합동 ${jointN}부대</span>` : '');
       }
     }
     const btn = $('#btnSend');
 
     btn.hidden = isMine;
     btn.disabled = !can.ok;
-    btn.textContent = sq ? (can.ok ? `⚔ 출진 (${YD.UNITS[sq.unit].name})` : '⚔ 출진 불가') : '⚔ 부대 없음';
+    const sendLbl = $('#btnSendLabel');
+    if (sendLbl) sendLbl.textContent = sq ? (can.ok ? `출진 (${YD.UNITS[sq.unit].name})` : '출진 불가') : '부대 없음';
     btn.title = can.why || '';
     $('#btnFort').hidden = !(isMine && sum.tile.t !== 'base' && sum.tile.t !== 'ruin');
     $('#btnFort').disabled = g.s.forts.length >= 3;
@@ -314,7 +338,8 @@
       db.hidden = !isMine;
       db.disabled = !df.ok;
       db.title = df.why || '이 타일로 부대를 옮겨 주둔시킵니다';
-      db.textContent = sum.station ? '🛡 주둔 중' : '🛡 주둔';
+      const dl = $('#btnDefendLabel');
+      if (dl) dl.textContent = sum.station ? '주둔 중' : '주둔';
     }
     const bjoint = $('#btnJoint');
     if (bjoint) {
@@ -322,7 +347,8 @@
       bjoint.hidden = list.length < 2;
       bjoint.disabled = list.length < 2;
       if (list.length >= 2) {
-        bjoint.textContent = `🔗 합동 ${list.length}부대`;
+        const jl = $('#btnJointLabel');
+        if (jl) jl.textContent = `합동 ${list.length}부대`;
         bjoint.title = list.map(sq => YD.UNITS[sq.unit].name + ' ' + sq.count).join(' + ') + ' — 병력을 합쳐 한 번에 출진';
       }
     }
@@ -331,7 +357,8 @@
       const c = g.canUpgradeRuin(x, y);
       $('#btnRuinUp').disabled = !c.ok;
       $('#btnRuinUp').title = c.why || '';
-      $('#btnRuinUp').textContent = sum.tile.ruinUp ? '🏛 증축 중…' : `🏛 유적 증축 Lv.${sum.tile.rl + 1}`;
+      const rl = $('#btnRuinUpLabel');
+      if (rl) rl.textContent = sum.tile.ruinUp ? '증축 중…' : `유적 증축 Lv.${sum.tile.rl + 1}`;
     }
   };
 
@@ -342,22 +369,30 @@
     if (!force && now - UI.lastHud < 120) return;
     UI.lastHud = now;
     const season = g.season();
-    $('#seasonIcon').textContent = season.icon;
+    const SICON = { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter' };
+    const iconWrap = $('#seasonIcon');
+    if (iconWrap && iconWrap.dataset.season !== season.id) {
+      iconWrap.dataset.season = season.id;
+      iconWrap.innerHTML = ICON(SICON[season.id] || 'spring');
+    }
     $('#seasonName').textContent = season.name;
     $('#seasonName').style.color = season.color;
     $('#seasonLeft').textContent = '남은 ' + g.fmtTime(g.seasonLeft());
     $('#hudClock').textContent = g.fmtTime(s.clock);
     $('#seasonFill').style.width = Math.min(100, (s.clock % YD.SEASON_SEC) / YD.SEASON_SEC * 100) + '%';
+    const fx = $('#seasonFx');
+    if (fx) { fx.textContent = season.fx || ''; fx.style.color = season.color; fx.title = season.desc || ''; }
     $('#resFood').textContent = num(s.res.food);
     $('#resWood').textContent = num(s.res.wood);
     $('#resIron').textContent = num(s.res.iron);
     $('#resScroll').textContent = num(s.res.scroll);
     $('#hudPoints').textContent = num(g.points('p')) + '점';
     $('#hudFaction').textContent = g.factionName('p');
+    $('#hudFaction').style.color = g.playerColor();
     UI.setSeasonSkin(season.id);
     $$('.spd').forEach(b => b.classList.toggle('on', +b.dataset.speed === s.speed));
     $('#btnPause').classList.toggle('on', !!s.paused);
-    $('#btnPause').textContent = s.paused ? '▶' : '⏸';
+    $('#btnPause').innerHTML = ICON(s.paused ? 'play' : 'pause');
     $('#btnPause').title = s.paused ? '재개' : '일시정지';
     const pt = $('#pauseTag');
     if (pt) pt.hidden = !s.paused;
@@ -422,7 +457,7 @@
     const b = $('#btnSound');
     if (!b) return;
     const m = YJSfx.isMuted();
-    b.textContent = m ? '🔇' : '🔊';
+    b.innerHTML = ICON(m ? 'mute' : 'sound');
     b.classList.toggle('off', m);
     b.title = m ? '효과음 꺼짐 — 눌러서 켜기' : '효과음 켜짐 — 눌러서 끄기';
   };
@@ -456,6 +491,120 @@
     YJSfx.play('skill');
     clearTimeout(UI._cutT);
     UI._cutT = setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 1400);
+  };
+
+  /* ================= v4 · 군주 책략 ================= */
+  UI.bindStrategy = function () {
+    const b = $('#bcStrat');
+    if (b) b.onclick = () => UI.useStrategy();
+    const sw = $('#bcStratSwitch');
+    if (sw) sw.onclick = () => UI.cycleStrategy();
+    UI.updateStrategyBtn();
+  };
+  UI.currentStrategy = function () {
+    const id = UI.game && UI.game.s ? (UI.game.s.strategy || 'fire') : 'fire';
+    return YD.STRATEGIES.find(s => s.id === id) || YD.STRATEGIES[0];
+  };
+  UI.cycleStrategy = function () {
+    if (!UI.game || !UI.game.s) return;
+    const list = YD.STRATEGIES;
+    const cur = list.findIndex(s => s.id === (UI.game.s.strategy || 'fire'));
+    const next = list[(cur + 1) % list.length];
+    UI.game.s.strategy = next.id;
+    YJSfx.play('click');
+    UI.toast(`${next.name} — ${next.desc}`, false);
+    UI.updateStrategyBtn();
+  };
+  UI.useStrategy = function () {
+    if (!UI.game || !UI.game.s) return;
+    const S = UI.currentStrategy();
+    const ok = UI.game.useStrategy(S.id);
+    if (ok) {
+      YJSfx.play('skill');
+      const b = UI.game.s.activeBattle;
+      if (b) UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: `👑 ${S.name}!`, color: S.color || '#ffd166' });
+    }
+    UI.updateStrategyBtn();
+  };
+  UI.updateStrategyBtn = function () {
+    const btn = $('#bcStrat');
+    if (!btn) return;
+    const S = UI.currentStrategy();
+    const use = $('#bcStratUse');
+    if (use) use.setAttribute('href', '#ic-' + S.id);
+    const nm = $('#bcStratName');
+    if (nm) nm.textContent = S.name;
+    btn.style.setProperty('--strat', S.color || '#ffd166');
+    btn.title = `${S.name} — ${S.desc}${S.tip ? ' · ' + S.tip : ''} (${YD.STRATEGY_CD}초 쿨타임)`;
+    const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
+    const cd = $('#bcStratCd'), bar = $('#bcStratBar');
+    if (!b || b.done) {
+      btn.disabled = true;
+      if (cd) cd.textContent = '';
+      if (bar) bar.style.width = '0%';
+      return;
+    }
+    const left = Math.max(0, (b.stratReadyAt || 0) - b.t);
+    btn.disabled = left > 0.05;
+    btn.classList.toggle('ready', left <= 0.05);
+    if (cd) cd.textContent = left > 0.05 ? left.toFixed(1) + 's' : 'READY';
+    if (bar) bar.style.width = Math.min(100, (1 - left / (YD.STRATEGY_CD || 9)) * 100) + '%';
+  };
+  UI.onStrategy = function (s) {
+    UI.toast(`👑 군주 책략 · ${s.name} 발동!`, false);
+    UI.updateStrategyBtn();
+  };
+
+  /* ================= v4 · 적 장수 생포 · 등용 ================= */
+  UI.onCaptureOffer = function (pc) {
+    if (!pc) return;
+    UI._capPause = UI.game.s.paused;
+    UI.game.s.paused = true;
+    UI.showCaptureModal(pc);
+    YJSfx.play('event');
+  };
+  UI.showCaptureModal = function (pc) {
+    const h = YD.HEROES.find(x => x.id === pc.heroId);
+    if (!h) return;
+    UI._captureOpen = true;
+    const U = YD.UNITS[h.unit] || {};
+    const reward = pc.elite ? { food: YD.CAPTURE.eliteFood, iron: YD.CAPTURE.eliteIron } : { food: YD.CAPTURE.food, iron: YD.CAPTURE.iron };
+    UI.modal(`<div class="cap-kicker">⚔ 적 장수 생포</div>
+      <h2 class="cap-title">${esc(h.name)} <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span></h2>
+      <div class="cap-hero">
+        <img src="${h.portrait}" alt="${esc(h.name)}">
+        <div class="cap-info">
+          <p class="cap-title2">${esc(h.title)} · ${esc(pc.factionName)}</p>
+          <p>추천 ${esc(U.name || '')} · ${esc(h.passive.desc)}</p>
+          <p class="cap-active">분노 — ${esc(h.active.name)}: ${esc(h.active.desc)}</p>
+          <p class="cap-lore">${esc(h.lore || '')}</p>
+        </div>
+      </div>
+      <p class="cap-desc">항복한 장수를 어떻게 하시겠습니까? <b>등용</b>하면 내 영웅으로 합류해 빈 부대에 자동 배치됩니다.</p>
+      <div class="modal-btns cap-btns">
+        <button class="btn btn-ghost" id="capExile">추방 (+식량 ${reward.food} · 철 ${reward.iron})</button>
+        <button class="btn btn-primary" id="capRecruit">등용하기</button>
+      </div>`);
+    const r = $('#capRecruit'), e = $('#capExile');
+    if (r) r.onclick = () => UI.resolveCapture(true);
+    if (e) e.onclick = () => UI.resolveCapture(false);
+  };
+  UI.resolveCapture = function (recruit) {
+    UI._captureOpen = false;
+    UI.closeModal(true);
+    const res = UI.game.resolveCapture(recruit);
+    if (UI.game.s && !UI.game.s.over) UI.game.s.paused = !!UI._capPause;
+    if (res) {
+      if (recruit) {
+        YJSfx.play('victory');
+        UI.toast(`🎖 ${res.hero.name} 등용 완료!`, false);
+      } else {
+        YJSfx.play('upgrade');
+        UI.toast(`${res.hero.name} 추방 — 식량 +${res.reward.food} · 철 +${res.reward.iron}`, false);
+      }
+      if (UI.tab === 'hero' || UI.tab === 'army') UI.renderPanel();
+    }
+    UI.refreshHUD(true);
   };
 
   /* ================= v2 · 적 행군 경보 ================= */
@@ -548,6 +697,7 @@
 
   UI.buildingRow = function (key) {
     const g = UI.game, b = g.s.buildings[key], def = YD.BUILDINGS[key];
+    const BICON = { capital: 'castle', barracks: 'swords', smithy: 'hammer' };
     const can = g.canUpgrade(key);
     const nextLv = b.lv + 1;
     const cost = def.cost(nextLv);
@@ -557,7 +707,7 @@
       return `<span class="${short ? 'lack' : ''}">${g.label(k)} ${cost[k]}</span>`;
     }).join('');
     return `<div class="card">
-      <div class="card-head">${def.icon} <b>${def.name}</b><span class="lv">Lv.${b.lv}${b.lv >= max ? ' · MAX' : ''}</span></div>
+      <div class="card-head">${BICON[key] ? ICON(BICON[key]) : def.icon} <b>${def.name}</b><span class="lv">Lv.${b.lv}${b.lv >= max ? ' · MAX' : ''}</span></div>
       <div class="card-desc">${def.desc}</div>
       ${b.up ? `<div class="hint">증축 중… Lv.${b.up.to} (${Math.max(0, b.up.dur - b.up.t).toFixed(1)}초)</div>
         <div class="bar"><i style="width:${Math.min(100, b.up.t / b.up.dur * 100)}%"></i></div>`
@@ -576,7 +726,7 @@
     ${UI.buildingRow('barracks')}
     ${UI.buildingRow('smithy')}
     <div class="card">
-      <div class="card-head">🚩 <b>요새</b><span class="lv">${forts} / 3</span></div>
+      <div class="card-head">${ICON('flag')} <b>요새</b><span class="lv">${forts} / 3</span></div>
       <div class="card-desc">맵당 최대 3개. 원거리 출진 거점 (행군 -50%).</div>
       <div class="cost"><span>목재 90</span><span>철 55</span></div>
       <div class="hint">점령한 땅을 탭하고 [요새] 버튼을 누르세요.</div>
@@ -597,19 +747,19 @@
     s.squads.forEach((sq, i) => {
       const U = YD.UNITS[sq.unit], H = sq.hero ? YD.HEROES.find(h => h.id === sq.hero) : null;
       const marchLeft = sq.march ? Math.max(0, sq.march.dur - sq.march.t) : 0;
-      const img = H ? `<img src="${H.portrait}" alt="${esc(H.name)}">` : `<div class="ph">${U.icon}</div>`;
+      const img = H ? `<img src="${H.portrait}" alt="${esc(H.name)}">` : `<div class="ph">${UI.unitIcon(sq.unit)}</div>`;
       const gears = Object.values(sq.gear || {}).map(gr => `<span class="gear-chip">${esc(g.equipText(gr))}</span>`).join('') || '<span class="gear-chip">장비 없음</span>';
       const heroChip = H
         ? `<div class="sq-hero"><img src="${H.portrait}" alt="${esc(H.name)}"> ${esc(H.name)} 빙의 중 · ${esc(H.active.name)}<span class="deploy" data-act="unhero" data-i="${i}" title="영웅 빼기">해제</span></div>`
         : `<div class="sq-hero empty">영웅 미배치<span class="deploy" data-act="pickhero" data-i="${i}" title="영웅 배치">영웅 배치</span></div>`;
       const friends = s.squads.filter((o, j) => j !== i && o.unit === sq.unit && o.state === 'idle' && !o.march && sq.state === 'idle' && !sq.march);
       const mergeBtn = friends.length
-        ? `<button class="btn btn-mini" data-act="merge" data-i="${i}" title="같은 병종 부대를 하나로 합칩니다">🔗 합류 ${friends[0].count}명</button>` : '';
+        ? `<button class="btn btn-mini" data-act="merge" data-i="${i}" title="같은 병종 부대를 하나로 합칩니다">${ICON('link')} 합류 ${friends[0].count}명</button>` : '';
       html += `<div class="sq-card ${UI.game.activeSquad() === sq ? 'sel' : ''}" id="sqcard-${i}">
         <div class="sq-top">
           <div class="sq-ava" id="sqsel-${i}" title="이 부대 선택">${img}</div>
           <div class="sq-info">
-            <b>${U.icon} ${U.name} 부대 ${sq.count}명</b>
+            <b>${UI.unitIcon(U.id)} ${U.name} 부대 ${sq.count}명</b>
             <span>Lv.${sq.level} · ${H ? H.name : '영웅 없음'} · ${sq.march ? `행군 ${marchLeft.toFixed(1)}초` : (g.squadAt(sq.x, sq.y) === sq ? `주둔 (${sq.x},${sq.y})` : '대기')}</span>
           </div>
           <button class="btn btn-mini" data-act="selsq" data-i="${i}">${UI.game.activeSquad() === sq ? '선택됨' : '선택'}</button>
@@ -620,7 +770,7 @@
         <div class="sq-btns">
           <button class="btn btn-mini" data-act="addsq" data-i="${i}">+5명 모집</button>
           <button class="btn btn-mini" data-act="upsq" data-i="${i}">병사 Lv.${sq.level + 1}</button>
-          <button class="btn btn-mini" data-act="gearsq" data-i="${i}">🔨 대장간</button>
+          <button class="btn btn-mini" data-act="gearsq" data-i="${i}">${ICON('hammer')} 대장간</button>
           ${mergeBtn}
         </div>
       </div>`;
@@ -630,15 +780,15 @@
     g.unlockedUnits().forEach((U, i) => {
       const cost = Object.keys(U.cost).map(k => `${g.label(k)} ${Math.round(U.cost[k] * 10 * (g.season().recruitMult || 1))}`).join(' · ');
       html += `<div class="card">
-        <div class="card-head">${U.icon} <b>${U.name}</b><span class="lv">${U.role}</span></div>
+        <div class="card-head">${UI.unitIcon(U.id)} <b>${U.name}</b><span class="lv">${U.role}</span></div>
         <div class="card-desc">${U.desc}</div>
         <div class="cost"><span>10명</span><span>${cost}</span></div>
-        <button class="btn btn-ghost btn-sm btn-block" data-act="recruit" data-unit="${U.id}" id="btnRecruit-${U.id}">⚔ ${U.name} 부대 모집</button>
+        <button class="btn btn-ghost btn-sm btn-block" data-act="recruit" data-unit="${U.id}" id="btnRecruit-${U.id}">${UI.unitIcon(U.id)} ${U.name} 부대 모집</button>
       </div>`;
     });
     const locked = YD.unitList().filter(u => !YD.unitUnlocked(u, s.buildings.barracks.lv));
     locked.forEach(U => {
-      html += `<div class="card" style="opacity:.55"><div class="card-head">${U.icon} <b>${U.name}</b><span class="lv">병영 Lv.${U.unlock.barracks}</span></div><div class="card-desc">${U.desc}</div></div>`;
+      html += `<div class="card" style="opacity:.55"><div class="card-head">${UI.unitIcon(U.id)} <b>${U.name}</b><span class="lv">병영 Lv.${U.unlock.barracks}</span></div><div class="card-desc">${U.desc}</div></div>`;
     });
     return html;
   };
@@ -662,7 +812,7 @@
             <img src="${h.portrait}" alt="${esc(h.name)}">
             <div class="hd-info">
               <b>${esc(h.name)}</b> <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span>
-              <p>${esc(h.title)} · 추천 ${U.icon} ${U.name}</p>
+              <p>${esc(h.title)} · 추천 ${UI.unitIcon(U.id)} ${U.name}</p>
               <p>수동: ${esc(h.passive.desc)}</p>
               <p>분노: ${esc(h.active.name)} — ${esc(h.active.desc)}</p>
             </div>
@@ -686,7 +836,7 @@
           <span class="rar rar-${h.rarity}">${h.rarity[0].toUpperCase()}</span>
           <img src="${h.portrait}" alt="${esc(h.name)}">
           ${badge}
-          <div class="hn">${U.icon} ${esc(h.name)}</div>
+          <div class="hn">${UI.unitIcon(U.id)} ${esc(h.name)}</div>
         </div>`;
       }
     });
@@ -694,7 +844,7 @@
 
     if (UI.heroSel && s.heroesOwned.includes(UI.heroSel)) {
       const sqs = s.squads.map((sq, i) => `<option value="${i}">${YD.UNITS[sq.unit].name} 부대 ${i + 1} (${sq.count}명)</option>`).join('');
-      const quick = s.squads.map((sq, i) => `<button class="btn btn-mini" data-act="heroTo" data-id="${UI.heroSel}" data-i="${i}">${YD.UNITS[sq.unit].icon} 부대 ${i + 1}에 배치</button>`).join('');
+      const quick = s.squads.map((sq, i) => `<button class="btn btn-mini" data-act="heroTo" data-id="${UI.heroSel}" data-i="${i}">${UI.unitIcon(sq.unit)} 부대 ${i + 1}에 배치</button>`).join('');
       html += `<div class="card" style="margin-top:6px">
         <div class="card-head">🎖 어느 부대에 배치할까요?</div>
         <div class="hero-quick">${quick}</div>
@@ -856,7 +1006,7 @@
         <span class="tag">배치</span></div>`;
     }).join('') || '<p>보유한 영웅이 없습니다. [영웅] 탭에서 영입하세요.</p>';
     UI.modal(`<h2>🎖 영웅 배치</h2>
-      <p>${YD.UNITS[sq.unit].icon} ${YD.UNITS[sq.unit].name} 부대 ${sqIdx + 1} (${sq.count}명)에 빙의시킬 영웅을 고르세요.</p>
+      <p>${UI.unitIcon(sq.unit)} ${YD.UNITS[sq.unit].name} 부대 ${sqIdx + 1} (${sq.count}명)에 빙의시킬 영웅을 고르세요.</p>
       ${rows}
       <div class="modal-btns"><button class="btn btn-ghost" id="mxClose">닫기</button></div>`);
     $('#mxClose').onclick = UI.closeModal;
@@ -903,13 +1053,20 @@
     $('#modalWrap').hidden = false;
     $('#modalWrap').onclick = (e) => { if (e.target.id === 'modalWrap') UI.closeModal(); };
   };
-  UI.closeModal = function () { $('#modalWrap').hidden = true; };
+  UI.closeModal = function (force) {
+    if (!force && UI._captureOpen && UI.game && UI.game.s && UI.game.s.pendingCapture) {
+      UI.showCaptureModal(UI.game.s.pendingCapture);
+      return;
+    }
+    UI._captureOpen = false;
+    $('#modalWrap').hidden = true;
+  };
 
   UI.showHeroModal = function (h) {
     const U = YD.UNITS[h.unit];
     UI.modal(`
       <h2>${esc(h.name)} <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span></h2>
-      <p>${esc(h.title)} · ${U.icon} ${U.name} 추천</p>
+      <p>${esc(h.title)} · ${UI.unitIcon(U.id)} ${U.name} 추천</p>
       <div class="modal-hero">
         <img src="${h.portrait}" alt="${esc(h.name)}">
         <div class="mi">
@@ -926,36 +1083,50 @@
   UI.showHelp = function () {
     UI.modal(`
       <h2>삼국지 꼬마 영지전</h2>
-      <p>한 판 60분 — 봄·여름·가을·겨울 각 15분. 신야에서 시작해 낙양을 차지하세요.</p>
+      <p>한 판 60분 — 봄·여름·가을·겨울 각 15분. 타이틀에서 <b>다섯 세력 중 하나</b>를 골라 그 군주의 거점에서 시작합니다.</p>
+      <h3>세력 고유 특전</h3>
+      <ul>
+        <li><b>촉 · 유비</b> — 포로 등용 +25% · 병력 모집 비용 -15%</li>
+        <li><b>위 · 조조</b> — 모든 행군 +18% · 대장간 철 소모 -20%</li>
+        <li><b>오 · 손권</b> — 궁병 피해 +15% · 요새·수비 병력 +20%</li>
+        <li><b>동탁군 · 동탁</b> — 점령·전투 전리품 자원 +35%</li>
+        <li><b>원소군 · 원소</b> — 시작 자원 +25% · 병사 상한 +3</li>
+      </ul>
       <h3>기본 조작</h3>
       <ul>
         <li>지도에서 <b>내 영지와 인접한 땅</b>을 탭한 뒤 [출진]을 누르면 행군 후 교전합니다.</li>
-        <li>상단 ×1/×2/×3 배속과 ⏸ 일시정지. 진행 상황은 자동 저장됩니다.</li>
-        <li>[＋]·[－]·두 손가락으로 지도를 확대·축소할 수 있습니다.</li>
+        <li>상단 ×1/×2/×3 배속과 일시정지. 진행 상황은 자동 저장됩니다.</li>
+        <li>[+]·[-]·두 손가락으로 지도를 확대·축소할 수 있습니다.</li>
+      </ul>
+      <h3>군주 책략 · 생포</h3>
+      <ul>
+        <li>전투 카드 아래 <b>군주 책략 버튼</b>을 누르면 화공·일제 돌격·급속 정비가 발동해 전세를 뒤집습니다. ⇄로 전투 전·중에 바꿀 수 있고, 9초 쿨타임이 있습니다.</li>
+        <li>적 <b>본진(확정)</b>이나 정예 수비대를 꺾으면 적 장수를 <b>생포</b>합니다. 모달에서 <b>등용</b>하면 내 영웅으로 합류하고, <b>추방</b>하면 식량·철을 얻습니다.</li>
       </ul>
       <h3>성장</h3>
       <ul>
         <li><b>병영</b>에서 병종·부대 수·병사 상한이 열립니다. (방패·창병 Lv1 · 궁병 Lv2 · 기병 Lv3)</li>
         <li><b>대장간</b>에서 전용장비를 제련·리롤해 고정피해·피해감소·흡혈·분노가속 등을 뽑습니다.</li>
-        <li><b>영웅</b>은 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>됩니다. [영웅] 탭에서 다른 부대로 옮길 수 있고, 분노 100에서 액티브 스킬이 터집니다.</li>
+        <li><b>영웅</b>은 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>됩니다. 분노 100에서 액티브 스킬이 터집니다.</li>
         <li><b>보물</b>은 얻으면 보물함 <b>4칸에 자동 장착</b>됩니다. [보물] 탭 위쪽 슬롯을 탭해 교체하세요.</li>
       </ul>
-      <h3>합동 · 합류</h3>
+      <h3>계절이 바꾸는 전장</h3>
       <ul>
-        <li>[부대] 탭에서 같은 병종 부대의 <b>🔗 합류</b>를 누르면 병력이 하나로 합쳐집니다.</li>
-        <li>타일 카드의 <b>🔗 합동 2부대</b>를 누르면 여러 부대가 병력을 합쳐 한 번에 출진합니다. 전열 방패·창병 뒤로 궁병이 붙는 <b>합동전</b> 연출이 나옵니다.</li>
+        <li><b>봄</b> — 개척 행군 속도 +10%</li>
+        <li><b>여름</b> — 식량 생산 +15%</li>
+        <li><b>가을</b> — 강풍: 화공·궁병 피해 +25% · 유적 개방</li>
+        <li><b>겨울</b> — 식량 생산 -30% · <b>하천·협곡이 얼어 빙판길</b>로 열려 새 우회로가 생깁니다. 지도 위 ❄ 타일을 점령해 진격로를 여세요.</li>
       </ul>
       <h3>승리 조건</h3>
       <ul>
         <li>유적 1개를 Lv.10까지 증축 · 유적 3개 동시 점령 · 적 본진 전멸 · 겨울 종료 시 포인트 1위</li>
-        <li>가을이 되어야 유적을 공격할 수 있습니다. 겨울에는 식량 생산이 30% 줄어듭니다.</li>
+        <li>가을이 되어야 유적을 공격할 수 있습니다.</li>
       </ul>
       <h3>살아있는 전장</h3>
       <ul>
-        <li>교전하면 왼쪽 위 <b>미니 전장</b>에서 도트 병사·영웅이 실제로 맞붙습니다. 분노 100에서 스킬 컷인이 터집니다.</li>
-        <li>적 세력도 <b>행군 화살표</b>를 띄우고 4~8초 뒤에 칩니다. 경보가 울리면 내 영지를 탭해 [🛡 주둔]으로 부대를 옮겨 막으세요.</li>
-        <li>맵에 뜨는 <b>돌발 이벤트</b>(황건적·상인·유적·보급 마차)를 공략하면 보물·영웅·자원을 얻습니다.</li>
-        <li>한 판이 끝나면 <b>공적</b>이 쌓입니다. 타이틀의 [🏆 공적 상점]에서 영구 특전을, [📖 도감]에서 수집품을 확인하세요.</li>
+        <li>교전하면 <b>미니 전장</b>에서 도트 병사·영웅이 실제로 맞붙습니다.</li>
+        <li>적 세력도 <b>행군 화살표</b>를 띄우고 4~8초 뒤에 칩니다. 경보가 울리면 내 영지를 탭해 [주둔]으로 막으세요.</li>
+        <li><b>돌발 이벤트</b>를 공략하면 보물·영웅·자원을 얻습니다. 한 판이 끝나면 <b>공적</b>이 쌓여 영구 특전을 살 수 있습니다.</li>
       </ul>
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">알겠습니다</button></div>`);
     $('#mxClose').onclick = UI.closeModal;
@@ -982,7 +1153,7 @@
     $('#mxCodex').onclick = () => UI.showCodex();
     $('#mxSave').onclick = () => { g.save(); UI.toast('저장했습니다'); UI.closeModal(); };
     $('#mxNew').onclick = () => {
-      UI.confirm('새 게임을 시작할까요?', '현재 영지 저장이 지워집니다.', () => { g.wipeSave(); g.newGame(); UI.startGame(); });
+      UI.confirm('새 게임을 시작할까요?', '현재 영지 저장이 지워집니다.', () => { const fid = g.s ? g.s.factionId : UI.factionSel; g.wipeSave(); g.newGame(undefined, fid); UI.startGame(); });
     };
   };
 
@@ -1094,7 +1265,7 @@
     $('#mxStay').onclick = UI.closeModal;
     $('#mxShop').onclick = () => UI.showShop();
     $('#mxCodex').onclick = () => UI.showCodex();
-    $('#mxRestart').onclick = () => { UI.closeModal(); UI.game.wipeSave(); UI.game.newGame(); UI.startGame(); };
+    $('#mxRestart').onclick = () => { const fid = UI.game.s ? UI.game.s.factionId : UI.factionSel; UI.closeModal(); UI.game.wipeSave(); UI.game.newGame(undefined, fid); UI.startGame(); };
   };
 
   /* ================= 전투 카드 ================= */
@@ -1118,6 +1289,7 @@
     UI.battleDismissId = null;
     b._sfx = 0;
     if (b.kind !== 'ai') YJSfx.play('march');
+    UI.updateStrategyBtn();
   };
   UI.updateBattleCard = function () {
     const g = UI.game, b = g.s.activeBattle;
@@ -1142,13 +1314,13 @@
       ? { name: tl.b.name, icon: tl.b.icon, hp: fr.bh, rage: fr.br, max: tl.b.maxHp }
       : { name: tl.a.name, icon: tl.a.icon, hp: fr.ah, rage: fr.ar, max: tl.a.maxHp };
     const ar = mine.hp / Math.max(1, mine.max), br = foe.hp / Math.max(1, foe.max);
-    $('#bcAName').textContent = (mine.icon || '') + ' ' + mine.name;
+    $('#bcAName').textContent = mine.name;
     const hEl = $('#bcHero');
     if (hEl) {
       const h = mine.hero ? YD.HEROES.find(x => x.id === mine.hero) : null;
       if (h) { hEl.src = h.sprite || h.portrait; hEl.hidden = false; } else hEl.hidden = true;
     }
-    $('#bcBName').textContent = (foe.icon || '') + ' ' + foe.name;
+    $('#bcBName').textContent = foe.name;
     $('#bcABar').style.width = Math.max(0, ar * 100).toFixed(1) + '%';
     $('#bcBBar').style.width = Math.max(0, br * 100).toFixed(1) + '%';
     $('#bcARage').style.width = Math.min(100, mine.rage) + '%';
@@ -1190,6 +1362,7 @@
       if (sum) UI.game.pushLog(sum, winForMe ? 'win' : 'lose');
     }
     if (!b.done) { const el = $('#bcSummary'); if (el) el.hidden = true; }
+    UI.updateStrategyBtn();
   };
 
   /* ================= 캔버스 렌더 ================= */
@@ -1341,6 +1514,8 @@
     mine: s => s === 'winter' ? { a: '#7b7f80', b: '#6d7172', c: '#878b8b', d: '#a9b0b0' } : { a: '#6f6a60', b: '#615c53', c: '#7b766b', d: '#8f8a7e' },
     ruin: s => s === 'winter' ? { a: '#6a5c7c', b: '#5e5170', c: '#75688a', d: '#a9a2bb' } : { a: '#5a4272', b: '#4e3963', c: '#654b7e', d: '#8b6fa8' },
     base: s => s === 'winter' ? { a: '#8b8168', b: '#7c7359', c: '#9a9077', d: '#b8b099' } : { a: '#7a6a48', b: '#6b5c3e', c: '#87764f', d: '#a89a6c' },
+    river: s => s === 'winter' ? { a: '#9fc6da', b: '#8db6cc', c: '#bfdfef', d: '#eafaff' } : { a: '#295a76', b: '#214d66', c: '#34708c', d: '#69a8c2' },
+    gorge: s => s === 'winter' ? { a: '#93b3c4', b: '#82a2b4', c: '#aed0df', d: '#e2f4ff' } : { a: '#5b5348', b: '#4c453b', c: '#6a6154', d: '#8a7f6d' },
   };
 
   function P(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x | 0, y | 0, Math.max(1, w | 0), Math.max(1, h | 0)); }
@@ -1424,6 +1599,53 @@
       for (let i = 0; i < 4; i++) {
         const gx = 4 + ((hash(v * 7 + i, i) * 16) | 0), gy = 6 + ((hash(i, v * 5 + i) * 12) | 0);
         P(c, gx, gy, 1, 1, '#ffd166');
+      }
+    } else if (type === 'river') {
+      if (sid === 'winter') {
+        // 빙판 — 이음매 없이 이어지는 두꺼운 얼음
+        P(c, 0, 0, GRID, GRID, '#b9dcec');
+        P(c, 0, 0, GRID, GRID, 'rgba(246,253,255,.22)');
+        for (let i = 0; i < 4; i++) {
+          const gx = 2 + ((hash(v * 11 + i, i * 7) * 17) | 0), gy = 3 + ((hash(i * 5, v * 9 + i) * 17) | 0);
+          P(c, gx, gy, 5, 1, 'rgba(70,115,140,.30)');
+          P(c, gx + 5, gy + 1, 2, 1, 'rgba(70,115,140,.22)');
+          P(c, gx + 2, gy - 1, 1, 3, 'rgba(255,255,255,.55)');
+        }
+        P(c, 6, 19, 10, 1, 'rgba(255,255,255,.28)');
+        P(c, 0, 0, GRID, 1, 'rgba(235,250,255,.35)');
+      } else {
+        P(c, 0, 0, GRID, GRID, '#265a76');
+        for (let r = 0; r < 4; r++) {
+          const y = 3 + r * 6 + ((v + r) % 2);
+          P(c, 0, y, GRID, 3, 'rgba(58,124,152,.55)');
+          P(c, 0, y + 1, GRID, 1, 'rgba(120,190,215,.45)');
+          for (let x = 2 + ((v + r) % 3); x < 22; x += 7) P(c, x, y - 1, 2, 1, 'rgba(190,235,250,.55)');
+        }
+        P(c, 0, 0, GRID, 1, 'rgba(10,30,45,.5)');
+        P(c, 0, GRID - 1, GRID, 1, 'rgba(10,30,45,.35)');
+      }
+    } else if (type === 'gorge') {
+      if (sid === 'winter') {
+        P(c, 0, 0, GRID, GRID, '#c2e1ee');
+        P(c, 0, 0, GRID, GRID, 'rgba(248,254,255,.26)');
+        P(c, 2, 2, 9, 20, 'rgba(176,205,219,.45)');
+        P(c, 12, 4, 10, 18, 'rgba(170,201,216,.38)');
+        for (let i = 0; i < 4; i++) {
+          const gx = 2 + ((hash(v * 7 + i, i * 11) * 17) | 0), gy = 2 + ((hash(i * 9, v * 5 + i) * 17) | 0);
+          P(c, gx, gy, 5, 1, 'rgba(70,115,140,.28)'); P(c, gx + 2, gy + 1, 1, 3, 'rgba(70,115,140,.2)');
+        }
+        P(c, 3, 8, 3, 1, 'rgba(255,255,255,.5)');
+      } else {
+        P(c, 0, 0, GRID, GRID, '#5b5348');
+        // 절벽 면과 틈
+        P(c, 1, 2, 9, 20, '#6c6355'); P(c, 1, 2, 2, 20, '#8a7f6d'); P(c, 8, 2, 2, 20, '#453f36');
+        P(c, 12, 6, 10, 16, '#655c4e'); P(c, 12, 6, 2, 16, '#877c69'); P(c, 20, 6, 2, 16, '#443e35');
+        P(c, 10, 0, 2, GRID, 'rgba(20,16,12,.5)');
+        for (let i = 0; i < 5; i++) {
+          const gx = 3 + ((hash(v + i, i * 3) * 16) | 0), gy = 4 + ((hash(i * 7, v + i) * 14) | 0);
+          P(c, gx, gy, 1, 3, 'rgba(30,25,20,.35)');
+        }
+        P(c, 0, 20, GRID, 4, 'rgba(20,16,12,.28)');
       }
     } else if (type === 'ruin') {
       // 바닥 cracks
@@ -1699,7 +1921,7 @@
         ctx.setLineDash([]);
         const cx = ax + (bx - ax) * p, cy = ay + (by - ay) * p;
         const ang = Math.atan2(by - ay, bx - ax);
-        drawColumn(ctx, cx, cy, ang, tp, s2.unit, s2.march.defend ? '#7fd0ff' : '#3fc46a', now, {});
+        drawColumn(ctx, cx, cy, ang, tp, s2.unit, s2.march.defend ? '#7fd0ff' : UI.game.playerColor(), now, {});
       } else if (s2.state === 'idle') {
         const cx = o.x + (s2.x + 0.5) * tp, cy = o.y + (s2.y + 0.5) * tp;
         drawSquadToken(ctx, s2, cx, cy, tp, now);
@@ -1884,6 +2106,29 @@
             ctx.fillStyle = 'rgba(255,255,255,.55)';
             ctx.fillText('🔒', px + tp * 0.5, py + tp * 0.2);
           }
+        } else if (t.t === 'river' || t.t === 'gorge') {
+          if (tp < 10) continue;
+          if (g.isIceTile(t)) {
+            const sh = (now * 0.5 + x * 0.7 + y * 0.3) % 3;
+            if (sh < 1) {
+              ctx.fillStyle = `rgba(255,255,255,${0.28 * (1 - sh)})`;
+              ctx.fillRect(px + tp * 0.1, py + tp * 0.1, tp * 0.8, Math.max(1, tp * 0.05));
+            }
+            if (tp >= 16) {
+              ctx.font = `${Math.max(8, Math.round(tp * 0.3))}px sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.globalAlpha = 0.75;
+              ctx.fillStyle = '#eafaff';
+              ctx.fillText('❄', px + tp * 0.5, py + tp * 0.5);
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            const sh = Math.sin(now * 1.7 + x * 0.8 + y * 0.4);
+            if (sh > 0.4) {
+              ctx.fillStyle = `rgba(190,235,250,${(sh - 0.4) * 0.35})`;
+              ctx.fillRect(px + tp * 0.08, py + tp * 0.22, tp * 0.7, Math.max(1, tp * 0.04));
+            }
+          }
         } else if (t.t === 'farm') {
           if (tp < 10) continue;
           const sheen = Math.sin(now * 1.4 + x * 0.9 + y * 0.4);
@@ -1982,7 +2227,7 @@
 
   /* 대기 부대 — 깃발 + 두 병사 + 인원수 */
   function drawSquadToken(ctx, sq, cx, cyIn, tp, now) {
-    const color = '#3fc46a';
+    const color = UI.game.playerColor();
     const cy = cyIn - tp * 0.20;
     ctx.fillStyle = hexA(color, 0.12);
     ctx.beginPath(); ctx.ellipse(cx, cy + tp * 0.24, tp * 0.44, tp * 0.18, 0, 0, Math.PI * 2); ctx.fill();
@@ -2029,6 +2274,10 @@
     UI.closeDrawer();
     UI.sel = null;
     UI.heroSel = UI.game.s.heroesOwned[0] || null;
+    const p = UI.game.s.player || {};
+    const lord = YD.LORDS[p.lordId] || {};
+    const lf = $('#lordFace');
+    if (lf && lord.portrait) { lf.src = lord.portrait; lf.alt = lord.name || ''; }
     UI.resize();
     UI.renderPanel();
     UI.refreshHUD(true);
@@ -2040,18 +2289,58 @@
 
   UI.renderTitleLords = function () {
     const el = $('#titleLords');
-    if (!el || el.dataset.done) return;
+    if (!el) return;
     el.innerHTML = YD.FACTIONS.map(f => {
-      const lord = YD.LORDS[f.lord];
-      return `<div class="tl ${f.player ? 'me' : ''}" title="${esc(f.faction + ' · ' + lord.name + ' · ' + f.place)}">
+      const lord = YD.LORDS[f.lord] || {};
+      const b = f.bonus || {};
+      return `<div class="tl ${f.id === UI.factionSel ? 'me' : ''}" data-fac="${f.id}" role="button" tabindex="0" title="${esc(f.faction + ' · ' + lord.name + ' — ' + (b.desc || ''))}">
         <img src="${lord.portrait}" alt="${esc(lord.name)}">
-        <div class="tl-n"><b>${esc(f.faction)}</b><span>${esc(lord.name)}</span><i>${esc(f.place)}</i></div></div>`;
+        <div class="tl-n"><b>${esc(f.faction)}</b><span>${esc(lord.name)}</span><i>${esc(f.place)}</i></div>
+        <div class="tl-bonus"><em>${esc(b.short || '')}</em><em>${esc(b.short2 || '')}</em></div></div>`;
     }).join('');
-    el.dataset.done = '1';
+    el.querySelectorAll('[data-fac]').forEach(x => {
+      x.onclick = () => UI.pickFaction(x.dataset.fac);
+      x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UI.pickFaction(x.dataset.fac); } };
+    });
+  };
+
+  UI.pickFaction = function (id) {
+    if (!YD.FACTIONS.some(f => f.id === id)) return;
+    if (UI.factionSel === id) return;
+    UI.factionSel = id;
+    try { localStorage.setItem('yj_faction_v1', id); } catch (e) { }
+    YJSfx.play('click');
+    UI.applyFactionSkin();
+    UI.renderTitleLords();
+  };
+
+  UI.applyFactionSkin = function () {
+    const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
+    const lord = YD.LORDS[f.lord] || {};
+    const hero = YD.HEROES.find(h => h.id === f.startHero) || YD.HEROES[0];
+    const offs = (f.officers || []).map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
+    const main = $('#artMain');
+    if (main) { main.src = lord.sprite || lord.portrait; main.alt = lord.name; }
+    const s1 = $('#artSide1');
+    if (s1 && hero) { s1.src = hero.sprite || hero.portrait; s1.alt = hero.name; }
+    const s2 = $('#artSide2');
+    if (s2) { const o = offs.find(h => hero && h.id !== hero.id) || hero; if (o) { s2.src = o.sprite || o.portrait; s2.alt = o.name; } }
+    const flag = $('#artFlag');
+    if (flag) {
+      flag.textContent = f.faction.replace('군', '');
+      flag.style.background = `linear-gradient(${f.color},${shade(f.color, -0.42)})`;
+      flag.style.borderColor = '#f2d98a';
+    }
+    const nb = $('#btnNewLabel');
+    if (nb) nb.textContent = `${f.faction} · ${lord.name}로 시작`;
+    const pick = $('#titlePick');
+    if (pick) pick.innerHTML = `${ICON('crown')} 선택 · <b>${esc(f.faction)} ${esc(lord.name)}</b> — ${esc((f.bonus || {}).desc || '')}`;
+    document.documentElement.style.setProperty('--fac', f.color);
   };
 
   UI.updateTitle = function () {
     UI.renderTitleLords();
+    UI.applyFactionSkin();
     const g = UI.game;
     const info = g.saveInfo();
     const btn = $('#btnContinue');
@@ -2103,7 +2392,7 @@
     const cur = meta.starterHero;
     return `<h3>지참 영웅 선택</h3>
       <p>새 게임을 시작할 때 이 영웅이 첫 부대에 빙의된 채로 출발합니다.</p>
-      <div class="codex-grid">${YD.HEROES.map(h => `<div class="cx own ${cur === h.id ? 'sel' : ''}" data-pick="${h.id}" title="${esc(h.name)}">
+      <div class="codex-grid">${YD.HEROES.filter(h => !h.officer).map(h => `<div class="cx own ${cur === h.id ? 'sel' : ''}" data-pick="${h.id}" title="${esc(h.name)}">
         <img src="${h.portrait}" alt="${esc(h.name)}"><div class="cn">${esc(h.name)}</div></div>`).join('')}</div>`;
   };
 

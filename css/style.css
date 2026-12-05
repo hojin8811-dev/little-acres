@@ -487,7 +487,7 @@ html,body{word-break:keep-all;overflow-wrap:break-word}
   .title-logo{font-size:clamp(28px,9.2vw,42px);line-height:1;white-space:nowrap}
   .title-logo .t2{margin-left:3px}
   .title-sub{margin:5px 0 0;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .title-art{order:2;position:relative;width:100%;flex:1 1 auto;height:auto;min-height:30vh;max-height:44vh;margin:2px 0 0}
+  .title-art{order:2;position:relative;width:100%;flex:1 1 auto;height:auto;min-height:32vh;max-height:44vh;margin:2px 0 0}
   .title-art::before{inset:10% 12% 4%}
   .title-art img{position:absolute;bottom:0;width:auto;right:auto}
   .art-main{height:94%;left:50%;transform:translateX(-50%)}
@@ -750,3 +750,228 @@ html,body{background:
 .bc-summary{margin-top:3px;font-size:10px;color:#ffe0a0;line-height:1.3;
   background:rgba(232,200,106,.10);border:1px solid rgba(232,200,106,.30);border-radius:3px;padding:2px 5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===================== v4 · 커스텀 아이콘 · 네이티브 게임 UI ===================== */
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.ic{width:1.08em;height:1.08em;display:inline-block;vertical-align:-.16em;fill:currentColor;flex:0 0 auto;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.55));pointer-events:none}
+button .ic,.btn .ic{width:14px;height:14px}
+button{touch-action:manipulation}
+.btn{letter-spacing:.02em;position:relative}
+.btn:active{transform:translateY(1px) scale(.96)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center}
+.icon-btn .ic{width:14px;height:14px}
+.icon-btn.off{color:#8a7a62}
+#btnPause .ic{width:11px;height:11px}
+#hud .season-icon .ic{width:15px;height:15px;color:currentColor}
+.season-fx{font-size:8.5px;line-height:1.05;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;opacity:.95}
+.res .ic{width:12px;height:12px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.r-food .ic{color:#ecd07c}.r-wood .ic{color:#c99457}.r-iron .ic{color:#bccbdc}.r-scroll .ic{color:#efe2b8}
+.tab .tab-ic{width:17px;height:17px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.tab.active .tab-ic{filter:none}
+.tab{transition:color .12s,background .12s}
+.tab:active{transform:scale(.96)}
+#zoomCtl .ic{width:13px;height:13px}
+.bc-close .ic{width:8px;height:8px}
+.tc-close .ic{width:9px;height:9px}
+#tutSkip .ic{width:8px;height:8px}
+#drawerClose .ic{width:9px;height:9px}
+
+/* 아이콘과 함께 쓰는 버튼 */
+.btn>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 카드 베벨 + 리본 타이틀 */
+.card,.sq-card{background:linear-gradient(#3b2817,#251809 58%,#1b1007);border:1px solid #6d4f28;
+  box-shadow:inset 0 1px 0 rgba(255,230,170,.16),inset 0 0 0 1px rgba(0,0,0,.38),0 3px 6px rgba(0,0,0,.42)}
+.card-head b,.sq-info b{letter-spacing:.02em}
+.card-head b{position:relative;padding:1px 7px 1px 7px;border-left:2px solid var(--gold2);border-radius:2px;
+  background:linear-gradient(90deg,rgba(232,200,106,.20),rgba(232,200,106,0) 85%)}
+#drawerTitle{position:relative;padding-left:9px}
+#drawerTitle::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;
+  background:linear-gradient(#ffe6a2,#b1832c)}
+#modal h2{position:relative;padding-left:11px}
+#modal h2::before{content:'';position:absolute;left:0;top:5px;bottom:4px;width:3px;border-radius:2px;
+  background:linear-gradient(#ffe6a2,#a87c28)}
+#modal{padding:16px 15px 14px}
+
+/* 타이틀 — 금속 로고 · 선택 카드 · 진영 특전 */
+.title-logo span{background:linear-gradient(#fffbe8,#f6e3a6 42%,#d2a648 58%,#8f6721);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #4a3208) drop-shadow(0 5px 10px rgba(0,0,0,.55))}
+.title-logo .t2{background:linear-gradient(#fff3c8,#ffd166 40%,#d09a2e 62%,#8a5c14);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.tl{position:relative;cursor:pointer;transition:transform .12s ease,border-color .12s,box-shadow .12s}
+.tl:active{transform:scale(.96)}
+.tl.me{border-color:#ffe6a2;box-shadow:0 0 0 1px rgba(255,230,162,.35),0 0 14px rgba(232,200,106,.35),inset 0 1px 0 rgba(255,245,210,.3);
+  background:linear-gradient(#3d2a14,#241708)}
+.tl.me::after{content:'✔';position:absolute;top:1px;right:3px;font-size:8px;color:#2b1c06;
+  width:12px;height:12px;line-height:12px;text-align:center;border-radius:50%;
+  background:linear-gradient(#ffe9b0,#d8b357);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.tl-bonus{display:flex;flex-direction:column;gap:0;margin-top:2px;line-height:1.12}
+.tl-bonus em{font-style:normal;font-size:7.5px;color:#b9a482;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl.me .tl-bonus em{color:#ffe0a0}
+.title-pick .ic{width:11px;height:11px;color:var(--gold)}
+.title-pick b{color:var(--gold)}
+@media all{
+  .tl{padding-bottom:3px}
+  .tl .tl-n i{display:none}
+  .tl-bonus em{font-size:7px;letter-spacing:-.02em}
+}
+@media (min-width:721px){
+  .tl{min-width:104px}
+  .tl-bonus em{font-size:8px}
+}
+
+/* 군주 책략 버튼 */
+.bc-strat{display:flex;align-items:center;gap:4px;margin-top:4px;position:relative}
+.strat-btn{flex:1;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;border:1px solid #a9762f;
+  background:linear-gradient(#f6e2a4,#e0bc63 52%,#b1832c);color:#2b1c06;font-weight:700;font-size:11.5px;
+  box-shadow:0 2px 0 #5a3a10,inset 0 1px 0 rgba(255,255,255,.6),0 0 10px rgba(255,180,80,.16)}
+.strat-btn:active{transform:translateY(1px) scale(.98)}
+.strat-btn:disabled{filter:grayscale(.4) brightness(.82);opacity:.85;box-shadow:0 2px 0 #3a2610,inset 0 1px 0 rgba(255,255,255,.3)}
+.strat-btn.ready{animation:stratPulse 1.6s ease-in-out infinite}
+@keyframes stratPulse{0%,100%{box-shadow:0 2px 0 #5a3a10,inset 0 1px 0 rgba(255,255,255,.6),0 0 8px var(--strat,#ffd166)}
+  50%{box-shadow:0 2px 0 #5a3a10,inset 0 1px 0 rgba(255,255,255,.75),0 0 16px var(--strat,#ffd166)}}
+.strat-btn .strat-ic{width:15px;height:15px;color:#5a2a06}
+.strat-cd{margin-left:auto;font-size:9px;font-variant-numeric:tabular-nums;color:#5a3a10;letter-spacing:.04em}
+.strat-switch{width:27px;height:27px;flex:0 0 27px;border:1px solid #7a5a28;border-radius:4px;
+  background:linear-gradient(#3d2a15,#241708);color:var(--gold);font-size:13px;line-height:1}
+.strat-switch:active{transform:translateY(1px) scale(.94)}
+.strat-bar{position:absolute;left:0;right:0;bottom:-3px;height:2px;background:#1a1108;border-radius:2px;overflow:hidden}
+.strat-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ef0bb,#ffd166);transition:width .1s linear}
+
+/* 생포 · 등용 모달 */
+.cap-kicker{font-size:10px;letter-spacing:.24em;color:#ffb07a;text-align:center;font-weight:700}
+.cap-title{text-align:center;font-size:23px!important;margin:2px 0 8px!important}
+.cap-hero{display:flex;gap:10px;align-items:center;padding:9px;border-radius:6px;
+  background:linear-gradient(#33200f,#1d1308);border:1px solid #8a5a2a;
+  box-shadow:inset 0 1px 0 rgba(255,200,140,.14),0 4px 10px rgba(0,0,0,.4)}
+.cap-hero img{width:88px;height:88px;flex:0 0 88px;border:2px solid #e8a86a;border-radius:5px;object-fit:cover;background:#150e06;
+  box-shadow:0 0 16px rgba(255,140,70,.28)}
+.cap-info{flex:1;min-width:0}
+.cap-info p{margin:2px 0;font-size:11px}
+.cap-title2{color:#ffcf9a;font-weight:700;font-size:12.5px!important}
+.cap-active{color:#ffe0a0}
+.cap-lore{color:var(--ink3);font-size:10.5px!important}
+.cap-desc{font-size:11.5px;color:var(--ink2);margin:9px 0 0;line-height:1.45}
+.cap-btns{margin-top:12px}
+.cap-btns .btn{flex:1;justify-content:center;font-size:12px}
+
+/* 자원·탭 터치 피드백 */
+.res{transition:transform .12s}
+.res:active{transform:scale(.96)}
+#tileCard .btn:disabled{opacity:.4}
+
+/* v4 · 계절 배지 색 · 전투 중 토스트 위치 */
+body[data-season="spring"] .season-icon{color:#9fe07a}
+body[data-season="summer"] .season-icon{color:#ffd75e}
+body[data-season="autumn"] .season-icon{color:#ffa057}
+body[data-season="winter"] .season-icon{color:#9fdcff}
+#mapWrap:has(#battleCard:not([hidden])) #toast{top:auto;bottom:10px}
+#mapWrap:has(#tileCard:not([hidden])) #toast{bottom:auto;top:8px}
+#mapWrap:has(#battleCard:not([hidden])):has(#tileCard:not([hidden])) #toast{top:auto;bottom:10px}
+
+/* ===================== v4.1 · 호진님 게임 UI 결 (Dot-soccer · jojo1 · 용병생존기 참고) ===================== */
+/* 카드/버튼 반경 · 소프트 섀도 · 이중 금테 */
+:root{--r-card:10px;--r-btn:10px}
+.card,.sq-card,.hero-detail{background:linear-gradient(180deg,#3a2716 0%,#261a0b 55%,#1b1107 100%);
+  border:1px solid #6d4f28;border-radius:var(--r-card);
+  box-shadow:inset 0 1px 0 rgba(255,230,170,.16),inset 0 0 0 1px rgba(0,0,0,.42),0 4px 10px rgba(0,0,0,.45)}
+.card::after,.sq-card::after{content:'';position:absolute;inset:3px;border:1px solid rgba(232,200,106,.10);
+  border-radius:calc(var(--r-card) - 3px);pointer-events:none}
+.card>.card-head,.card>.card-desc,.card>.cost,.card>.btn,.card>.hint,.card>.bar,.sq-card>*{position:relative;z-index:1}
+
+.btn{border-radius:var(--r-btn);min-height:36px;padding:8px 14px;font-weight:700;
+  box-shadow:0 3px 0 #0d0804,inset 0 1px 0 rgba(255,226,160,.18),inset 0 -2px 0 rgba(0,0,0,.32)}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:0 0 0 #0d0804,inset 0 2px 6px rgba(0,0,0,.5)}
+.btn-primary{box-shadow:0 3px 0 #6a4a14,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(140,95,20,.45)}
+.btn-sm{min-height:32px;padding:6px 9px;border-radius:9px}
+.btn-mini{min-height:28px;border-radius:8px}
+.btn .ic{width:15px;height:15px}
+
+/* HUD 자원 칩 — 반투명 약칩 */
+#hud{background:linear-gradient(180deg,rgba(74,53,32,.96),rgba(34,22,12,.96));backdrop-filter:blur(10px)}
+.hud-res{gap:5px}
+.res{height:24px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,226,160,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35);padding:0 7px}
+.res b{font-size:10.5px;font-weight:700}
+.res .ic{width:13px;height:13px}
+
+/* 탭 바 — 라운드 세그먼트 */
+#tabs{padding:3px 5px calc(3px + env(safe-area-inset-bottom));gap:3px;background:linear-gradient(180deg,#33230f,#1b1107)}
+.tab{border-radius:10px;margin:0;border:1px solid transparent;transition:background .15s,color .15s,transform .08s}
+.tab:active{transform:scale(.96)}
+.tab.active{background:linear-gradient(180deg,#ffe9b0,#e8c86a 52%,#c69a3e);color:#2b1c06;border-color:#fff0c4;
+  box-shadow:0 3px 0 #8a6420,inset 0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(232,200,106,.22)}
+.tab.active::after{display:none}
+.tab .tab-ic{width:18px;height:18px}
+.tab span{font-size:8.5px;letter-spacing:.02em}
+
+/* 드로어 · 모달 · 토스트 */
+#drawer{border-radius:16px 16px 0 0}
+#drawerHead{border-radius:16px 16px 0 0;background:linear-gradient(180deg,#3d2a15,#241708)}
+#battleCard,#tileCard{border-radius:12px;border-color:#8a6a3a;
+  box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,170,.16),inset 0 0 0 1px rgba(0,0,0,.45)}
+#modal{border-radius:14px}
+.toast{border-radius:14px;padding:7px 16px;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.title-lords .tl{border-radius:9px}
+.title-pick{display:inline-flex;align-items:center;gap:5px;align-self:center;padding:3px 12px;border-radius:14px;
+  background:rgba(232,200,106,.08);border:1px solid rgba(232,200,106,.28);color:var(--gold);font-size:10px}
+.title-pick::before,.title-pick::after{display:none}
+.title-pick b{color:#ffe6a2}
+#btnNew{min-height:44px;font-size:14.5px;border-radius:12px}
+#btnShop,#btnCodex,#btnHelp{min-height:38px;border-radius:10px}
+
+/* 초상화 — jojo1식 얼굴 중심 크롭 · 채도 보정 */
+.sq-ava img,.hero-tile img,.hero-detail img,.cap-hero img,.sq-hero img,#bcHero,.tl img{
+  object-position:50% 16%;filter:contrast(1.04) saturate(1.05)}
+.sq-ava{border-radius:8px;border-color:#b8862f}
+.hero-tile{border-radius:9px}
+.hero-tile img{border-radius:8px 8px 0 0}
+.cap-hero img{border-radius:10px}
+.hero-tile .hn{background:linear-gradient(180deg,rgba(20,13,6,.4),rgba(16,10,5,.94));font-weight:700}
+.hero-tile.owned{border-color:#a9834a}
+.hero-tile.owned::after{content:'';position:absolute;inset:0;border-radius:9px;
+  box-shadow:inset 0 0 12px rgba(232,200,106,.12);pointer-events:none}
+
+/* 타일 카드/전투 카드 헤더 */
+.bc-head b{font-size:12px;letter-spacing:.04em}
+.tc-title b{font-size:13px}
+.tc-meta span{border-radius:7px;padding:2px 6px;background:rgba(255,255,255,.045)}
+.tc-actions .btn{border-radius:9px;min-height:34px}
+
+/* 인게임 로그 · 미니로그 */
+#logBox{background:linear-gradient(rgba(10,7,4,.92),rgba(10,7,4,.98))}
+.ml{border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+
+/* 타이틀 로고 살짝 더 또렷하게 */
+.title-logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+.title-logo span{letter-spacing:.01em}
+
+/* 모달 버튼 하단 고정 영역 다듬기 */
+#modal .modal-btns{gap:7px}
+#modal .modal-btns .btn{min-height:40px}
+
+/* v4.1 · 가로/낮은 화면 타이틀 컴팩트 (844×390 회전 대응) */
+@media (max-height:460px){
+  #scrTitle{justify-content:center}
+  .title-inner{flex-direction:row;height:100%;padding:6px 10px;gap:0;align-items:stretch}
+  .title-art{display:none}
+  .title-copy{display:flex;flex-direction:column;width:100%;min-width:0}
+  .title-head{text-align:left}
+  .title-kicker{font-size:8.5px;margin:0 0 1px}
+  .title-logo{font-size:clamp(20px,6.6vh,30px);white-space:nowrap;text-align:left}
+  .title-sub{font-size:10px;margin:2px 0 0;text-align:left}
+  .title-pick{display:none}
+  .title-lords{order:4;display:flex;gap:3px;margin-top:6px;flex-wrap:nowrap}
+  .tl{flex:1 1 0;flex-direction:row;align-items:center;gap:3px;padding:2px;min-width:0}
+  .tl img{width:32px;height:32px;aspect-ratio:1;flex:0 0 32px}
+  .tl .tl-n{text-align:left;width:auto;min-width:0;font-size:8px;line-height:1.1}
+  .tl .tl-n b{font-size:9px;text-align:left}
+  .tl .tl-n span{font-size:8.5px;text-align:left}
+  .tl-bonus{display:none}
+  .title-btns{order:5;margin-top:6px;gap:4px;flex-wrap:nowrap}
+  #btnNew{flex:1 1 100%;min-height:32px;font-size:12px;padding:5px}
+  #btnShop,#btnCodex,#btnHelp{flex:1 1 0;min-height:30px;font-size:10px;padding:4px 2px;min-width:0}
+  .title-merit,.title-foot{display:none}
+}

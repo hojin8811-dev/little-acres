@@ -25,13 +25,17 @@
   YD.SEASON_COUNT = 4;
   YD.SEASONS = [
     { id: 'spring', name: '봄', hanja: '춘', icon: '🌱', color: '#8ee06a',
-      desc: '자원 생산 +10%', prodMult: { food: 1.1, wood: 1.1, iron: 1.1 }, ruinOpen: false },
+      desc: '개척 행군 속도 +10%', fx: '행군 +10%', fxIcon: '🐎',
+      marchSpeed: 0.9, ruinOpen: false },
     { id: 'summer', name: '여름', hanja: '하', icon: '☀️', color: '#ffd75e',
-      desc: '병사 모집 비용 -10%', recruitMult: 0.9, ruinOpen: false },
+      desc: '식량 생산 +15%', fx: '식량 +15%', fxIcon: '🌾',
+      prodMult: { food: 1.15 }, ruinOpen: false },
     { id: 'autumn', name: '가을', hanja: '추', icon: '🍂', color: '#ffa057',
-      desc: '유적 개방 · 천하 쟁탈 시작', ruinOpen: true },
+      desc: '강풍 — 화공·궁병 피해 +25% · 유적 개방', fx: '화공·궁병 +25%', fxIcon: '🌪',
+      wind: 0.25, ruinOpen: true },
     { id: 'winter', name: '겨울', hanja: '동', icon: '❄️', color: '#9fdcff',
-      desc: '식량 생산 -30% · 최후 결산', prodMult: { food: 0.7 }, ruinOpen: true },
+      desc: '식량 생산 -30% · 강이 얼어 빙판길 개방', fx: '식량 -30% · 빙판길', fxIcon: '🧊',
+      prodMult: { food: 0.7 }, ice: true, ruinOpen: true },
   ];
 
   /* ============================================================
@@ -47,11 +51,31 @@
   };
 
   YD.FACTIONS = [
-    { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true },
-    { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42 },
-    { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52 },
-    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.62 },
-    { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46 },
+    { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true, aiId: 'shu',
+      startHero: 'guanyu',    officers: ['guanyu', 'jangbi', 'zhaoyun'],
+      motto: '인의의 군주 · 관우와 함께 신야에서',
+      bonus: { id: 'shu', captureChance: 0.25, recruitCost: 0.15, short: '등용 +25%', short2: '모집 -15%',
+        desc: '포로 등용 확률 +25% · 병력 모집 비용 -15%' } },
+    { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42,
+      startHero: 'hahoudun',  officers: ['hahoudun', 'zhangliao', 'xuhuang', 'zhanghe'],
+      motto: '난세의 간웅 · 하후돈과 함께 허도에서',
+      bonus: { id: 'wei', march: 0.82, craft: 0.20, short: '행군 +18%', short2: '대장간 -20%',
+        desc: '모든 행군 속도 +18% · 대장간 철 소모 -20%' } },
+    { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52,
+      startHero: 'zhouyu',    officers: ['zhouyu', 'ganning', 'taishici'],
+      motto: '강동의 호걸 · 주유와 함께 시상에서',
+      bonus: { id: 'wu', bow: 0.15, defense: 0.20, short: '궁병 +15%', short2: '수비 +20%',
+        desc: '궁병 피해 +15% · 요새·수비 병력 +20%' } },
+    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.62,
+      startHero: 'lvbu',      officers: ['lvbu', 'huaxiong'],
+      motto: '폭군의 횡포 · 여포와 함께 장안에서',
+      bonus: { id: 'dong', loot: 0.35, short: '전리품 +35%', short2: '약탈 특화',
+        desc: '점령·전투 전리품 자원 +35%' } },
+    { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46,
+      startHero: 'yanliang',  officers: ['yanliang', 'wenchou'],
+      motto: '명가의 대장군 · 안량과 함께 업에서',
+      bonus: { id: 'yuan', startRes: 0.25, squadCap: 3, short: '자원 +25%', short2: '병사 +3',
+        desc: '시작 자원 +25% · 모든 부대 병사 상한 +3' } },
   ];
 
   /* 유적/거점 이름 (좌표는 맵 배치) */
@@ -97,7 +121,57 @@
    *    passive(타입 훅) + active(분노 100)
    * ============================================================ */
   YD.HEROES = HEROES;
+  /* ---------- v4 · 적 장수(생포 전용) ----------
+   * officer: true → 재야 영웅 영입 풀에서 제외, 적 거점 격파로만 획득 */
   HEROES.push(
+    { id: 'zhangliao', name: '장료', title: '위의 두려움', icon: '🐺', unit: 'cavalry', rarity: 'legend', officer: true,
+      portrait: 'assets/officers/zhangliao.webp', sprite: 'assets/officers/zhangliao.webp',
+      passive: { type: 'atk', value: 0.20, desc: '공격력 +20%' },
+      active: { type: 'burst', name: '소요진 돌격', power: 2.7, desc: '즉시 공격력 270% 돌격' },
+      lore: '소요진에서 손권의 군세를 무너뜨린 위의 기병장.' },
+
+    { id: 'xuhuang', name: '서황', title: '철벽의 방패', icon: '🛡', unit: 'spear', rarity: 'epic', officer: true,
+      portrait: 'assets/officers/xuhuang.webp', sprite: 'assets/officers/xuhuang.webp',
+      passive: { type: 'dmgReduce', value: 0.10, desc: '받는 피해 10% 감소' },
+      active: { type: 'aoe', name: '장판파 진격', power: 1.7, desc: '적 전체에 170% 피해' },
+      lore: '지키는 싸움이라면 그를 따를 자가 없다.' },
+
+    { id: 'zhanghe', name: '장합', title: '예측의 명수', icon: '🏹', unit: 'bow', rarity: 'epic', officer: true,
+      portrait: 'assets/officers/zhanghe.webp', sprite: 'assets/officers/zhanghe.webp',
+      passive: { type: 'atk', value: 0.16, desc: '공격력 +16%' },
+      active: { type: 'volley', name: '변화무쌍', power: 2.5, desc: '즉시 공격력 250% 사격' },
+      lore: '적의 허를 읽고 진형을 바꾸는 노련한 장수.' },
+
+    { id: 'ganning', name: '감녕', title: '백기습의 도적', icon: '🔔', unit: 'cavalry', rarity: 'legend', officer: true,
+      portrait: 'assets/officers/ganning.webp', sprite: 'assets/officers/ganning.webp',
+      passive: { type: 'lifesteal', value: 0.12, desc: '가한 피해의 12% 회복' },
+      active: { type: 'burst', name: '백기습', power: 2.8, desc: '즉시 공격력 280% 기습' },
+      lore: '방울을 울리며 적진을 가르는 강동의 맹장.' },
+
+    { id: 'taishici', name: '태사자', title: '신사의 명궁', icon: '🎯', unit: 'bow', rarity: 'epic', officer: true,
+      portrait: 'assets/officers/taishici.webp', sprite: 'assets/officers/taishici.webp',
+      passive: { type: 'range', value: 1, desc: '사거리 +1' },
+      active: { type: 'volley', name: '천리안', power: 2.4, desc: '즉시 공격력 240% 저격' },
+      lore: '백 걸음 밖 깃대를 맞히는 강동의 명궁.' },
+
+    { id: 'yanliang', name: '안량', title: '하북의 선봉', icon: '🔱', unit: 'spear', rarity: 'epic', officer: true,
+      portrait: 'assets/officers/yanliang.webp', sprite: 'assets/officers/yanliang.webp',
+      passive: { type: 'atk', value: 0.22, desc: '공격력 +22%' },
+      active: { type: 'burst', name: '선봉 참수', power: 2.7, desc: '즉시 공격력 270% 창격' },
+      lore: '하북의 선봉. 창끝이 적장의 목을 먼저 찾는다.' },
+
+    { id: 'wenchou', name: '문추', title: '하북의 철기', icon: '🐎', unit: 'cavalry', rarity: 'epic', officer: true,
+      portrait: 'assets/officers/wenchou.webp', sprite: 'assets/officers/wenchou.webp',
+      passive: { type: 'hp', value: 0.15, desc: '최대 체력 +15%' },
+      active: { type: 'aoe', name: '하북 철기', power: 1.8, desc: '적 전체에 180% 피해' },
+      lore: '안량과 함께 하북을 지킨 쌍벽의 기병장.' },
+
+    { id: 'huaxiong', name: '화웅', title: '사수관의 관문', icon: '⚔', unit: 'shield', rarity: 'rare', officer: true,
+      portrait: 'assets/officers/huaxiong.webp', sprite: 'assets/officers/huaxiong.webp',
+      passive: { type: 'hp', value: 0.20, desc: '최대 체력 +20%' },
+      active: { type: 'guard', name: '철문 수비', power: 0.5, duration: 4, desc: '4초간 받는 피해 50% 감소' },
+      lore: '사수관을 막아선 동탁군의 거한.' },
+
     { id: 'guanyu', name: '관우', title: '청룡의 무신', icon: '🐉', unit: 'spear', rarity: 'legend',
       portrait: 'assets/portraits/guanyu.webp', sprite: 'assets/sprites/guanyu.webp',
       passive: { type: 'vsBonus', value: 0.20, desc: '상성 특효 +20% 추가' },
@@ -236,6 +310,13 @@
     resource: 'scroll', yield: 0.05, ruin: true, desc: '가을에 개방. Lv.10 또는 3개 동시 점령이 승리 조건.' });
   tile({ id: 'base', name: '본진', icon: '🏯', ground: '#8a7a52', ground2: '#7a6c48',
     resource: 'food', yield: 0.30, base: true, desc: '세력의 본진. 함락되면 세력이 무너진다.' });
+  /* v4 · 계절 지형 — 여름까지는 건널 수 없고, 겨울에 얼어 빙판길이 된다 */
+  tile({ id: 'river', name: '하천', icon: '🌊', ground: '#2b5a74', ground2: '#24506a',
+    resource: null, yield: 0, block: true, ice: true,
+    desc: '건널 수 없는 강. 겨울에 얼면 빙판길이 열린다.' });
+  tile({ id: 'gorge', name: '협곡', icon: '⛰', ground: '#5a5348', ground2: '#4c463d',
+    resource: null, yield: 0, block: true, ice: true,
+    desc: '험준한 협곡. 겨울에 얼어 우회 진격로가 열린다.' });
 
   /* ============================================================
    * 8. 건물 — 비용/시간 함수도 데이터
@@ -322,7 +403,27 @@
   /* ============================================================
    * 10-2. 공적 상점 — 판과 판 사이에 남는 영구 특전
    * ============================================================ */
-  YD.MERIT = { perPoint: 1 / 12, win: 120, lose: 30, tile: 2, ruin: 40, treasure: 15, hero: 10, battle: 1, event: 8 };
+  YD.MERIT = { perPoint: 1 / 12, win: 120, lose: 30, tile: 2, ruin: 40, treasure: 15, hero: 10, battle: 1, event: 8, capture: 20 };
+
+  /* ============================================================
+   * 10-3. v4 군주 책략 — 전투 중 1버튼 실시간 개입
+   *   전투 시간(초) 기준 쿨타임. duration 은 효과 지속(초).
+   * ============================================================ */
+  YD.STRATEGY_CD = 9;
+  YD.STRATEGIES = [
+    { id: 'fire', name: '화공', icon: '🔥', color: '#ff8a3d',
+      desc: '적 전체에 최대 체력 15% 화염 피해 + 4초 연소',
+      tip: '가을 강풍에는 피해 +25%',
+      damage: 0.15, burn: 0.025, duration: 4 },
+    { id: 'charge', name: '일제 돌격', icon: '⚔', color: '#ffd166',
+      desc: '4초간 아군 공격력 +50% · 공격 속도 28% 증가',
+      tip: '결정적인 순간에 눌러 전세를 뒤집는다',
+      atk: 1.5, spd: 0.72, duration: 4 },
+    { id: 'repair', name: '급속 정비', icon: '🛠', color: '#8ef0bb',
+      desc: '전열 체력 22% 회복 + 4초간 받는 피해 35% 감소',
+      heal: 0.22, shield: 0.35, duration: 4 },
+  ];
+  YD.CAPTURE = { food: 150, iron: 80, eliteFood: 90, eliteIron: 45 };
   YD.PERKS = [
     { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],
       desc: '새 게임 시작 자원 +20% (단계마다 누적)' },

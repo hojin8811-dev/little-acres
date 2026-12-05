@@ -4,20 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1a120a">
-<meta name="description" content="삼국지-꼬마영지전 — 한 판 60분, 사계절 영지 쟁탈 픽셀 전략">
+<meta name="description" content="삼국지-꼬마영지전 — 다섯 세력 · 적 장수 생포 · 군주 책략 · 사계절 빙판길 영지 쟁탈">
 <title>삼국지-꼬마영지전 — 사계절 영지 쟁탈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="삼국지-꼬마영지전">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
+<!-- ===================== 커스텀 게임 아이콘 (인라인 SVG) ===================== -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="ic-food" viewBox="0 0 24 24">
+    <path d="M3.5 11.5h17c0 4.7-3.8 8.5-8.5 8.5S3.5 16.2 3.5 11.5Z" fill="currentColor"/>
+    <path d="M7 11c.3-2.4 2.2-4 5-4s4.7 1.6 5 4Z" fill="currentColor" opacity=".78"/>
+    <path d="M9.2 5.4c-.9-1.1.9-1.5 0-2.7M13 5.4c-.9-1.1.9-1.5 0-2.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+    <path d="M6.5 18.5h11" stroke="#000" stroke-width="1" opacity=".25"/>
+  </symbol>
+  <symbol id="ic-wood" viewBox="0 0 24 24">
+    <path d="M3 15.5h12.5a3 3 0 0 0 0-6H6A3 3 0 0 0 3 12.5Z" fill="currentColor"/>
+    <ellipse cx="16.5" cy="12.5" rx="3.6" ry="3.2" fill="currentColor"/>
+    <ellipse cx="16.5" cy="12.5" rx="1.5" ry="1.3" fill="#000" opacity=".32"/>
+    <path d="M5 11.2h9.5" stroke="#fff" stroke-width="1" opacity=".28"/>
+    <path d="M7 20h12.5a3 3 0 0 0 0-6H9" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".65" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-iron" viewBox="0 0 24 24">
+    <path d="M6 9.5h12l4 7c.4.8-.2 1.5-1.1 1.5H3.1C2.2 18 1.6 17.3 2 16.5Z" fill="currentColor"/>
+    <path d="M6 9.5h12l1.2 2.2H4.8Z" fill="#fff" opacity=".32"/>
+    <path d="M9.5 14.5h5" stroke="#000" stroke-width="1.1" opacity=".28" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-scroll" viewBox="0 0 24 24">
+    <rect x="5" y="4" width="14" height="16" rx="1.6" fill="currentColor"/>
+    <rect x="3" y="2.8" width="18" height="3.4" rx="1.7" fill="currentColor"/>
+    <rect x="3" y="17.8" width="18" height="3.4" rx="1.7" fill="currentColor" opacity=".82"/>
+    <path d="M8 9h8M8 12h8M8 15h5" stroke="#000" stroke-width="1.1" opacity=".3"/>
+    <path d="M3 2.8h18" stroke="#fff" stroke-width=".9" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-castle" viewBox="0 0 24 24">
+    <path d="M3 21V8h4V5h3v3h4V5h3v3h4v13Z" fill="currentColor"/>
+    <path d="M3 21V8h4V5h3v3h4V5h3v3h4v13" fill="none" stroke="#000" stroke-width="1" opacity=".28"/>
+    <path d="M9 21v-5.5a3 3 0 0 1 6 0V21Z" fill="#120c06" opacity=".62"/>
+    <path d="M5.5 11h2v2h-2zm11 0h2v2h-2zm-5.5 0h2v2h-2z" fill="#000" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-swords" viewBox="0 0 24 24">
+    <path d="m4 3 9.5 9.5-2 2L3 6V3Z" fill="currentColor"/>
+    <path d="m20 3-9.5 9.5 2 2L21 6V3Z" fill="currentColor" opacity=".8"/>
+    <path d="m9.8 14.8 2.6 2.6M6 18l3-3 1.5 1.5-3 3zM18 18l-3-3-1.5 1.5 3 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M3.5 19.5 6 22l2-2-2.5-2.5Z" fill="currentColor"/>
+    <path d="M20.5 19.5 18 22l-2-2 2.5-2.5Z" fill="currentColor" opacity=".8"/>
+  </symbol>
+  <symbol id="ic-chest" viewBox="0 0 24 24">
+    <path d="M3 10h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" fill="currentColor"/>
+    <path d="M3 10V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2Z" fill="currentColor" opacity=".82"/>
+    <path d="M3 10h18" stroke="#000" stroke-width="1.2" opacity=".35"/>
+    <rect x="10" y="10" width="4" height="5" rx=".8" fill="#000" opacity=".45"/>
+    <path d="M11 12h2" stroke="#ffe6a2" stroke-width="1.3"/>
+    <path d="M5 20v-6m14 6v-6" stroke="#000" stroke-width="1" opacity=".22"/>
+  </symbol>
+  <symbol id="ic-hammer" viewBox="0 0 24 24">
+    <path d="M3 6.5 6.5 3l6 6-3.5 3.5Z" fill="currentColor"/>
+    <path d="M9 11.5 20 22.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M4.2 5.2 5.2 4.2l6 6-1 1Z" fill="#fff" opacity=".25"/>
+    <path d="M3 21 8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-helm" viewBox="0 0 24 24">
+    <path d="M5 13a7 7 0 0 1 14 0v2H5Z" fill="currentColor"/>
+    <path d="M4 15h16v3H4Z" fill="currentColor" opacity=".8"/>
+    <path d="M12 3c-1 2.5-1 4.5 0 7 1-2.5 1-4.5 0-7Z" fill="currentColor"/>
+    <path d="M10 9h4v2h-4z" fill="#000" opacity=".3"/>
+    <path d="M8 15v3m8-3v3" stroke="#000" stroke-width="1.2" opacity=".35"/>
+  </symbol>
+  <symbol id="ic-vase" viewBox="0 0 24 24">
+    <path d="M9 3h6v3c0 1.5 1 2 2.5 4 2 2.6 1.5 6.4-1 8.5-2 1.7-5 1.7-7 0-2.5-2.1-3-5.9-1-8.5C10 8 11 7.5 11 6Z" fill="currentColor"/>
+    <path d="M8.5 13.5c2.5 1.2 5 1.2 7.5 0" stroke="#000" stroke-width="1.1" fill="none" opacity=".28"/>
+    <path d="M10.5 5.5h3" stroke="#fff" stroke-width="1" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-anvil" viewBox="0 0 24 24">
+    <path d="M3 8h11c2 0 3.5-1 4.5-2.5H22c-.5 3-2.5 5-5.5 5.5V13H10c-1 0-2-.6-2-1.6V10H3Z" fill="currentColor"/>
+    <path d="M7 13h10v2H7z" fill="currentColor" opacity=".7"/>
+    <path d="M9 15h6l1 5H8Z" fill="currentColor" opacity=".85"/>
+    <path d="m16 3 3-1 2 4-3 1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-sword" viewBox="0 0 24 24">
+    <path d="M20 2 9 13l2 2L22 4V2Z" fill="currentColor"/>
+    <path d="m8 14 2 2-3.5 1.5L5 21l-2-2 3.5-1.5Z" fill="currentColor" opacity=".85"/>
+    <path d="m15.5 8.5 2 2" stroke="#000" stroke-width="1.2" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24">
+    <path d="M3.5 5.2c3-1.1 5.8-1.1 8.5.5v13.6c-2.7-1.6-5.5-1.6-8.5-.5Z" fill="currentColor"/>
+    <path d="M20.5 5.2c-3-1.1-5.8-1.1-8.5.5v13.6c2.7-1.6 5.5-1.6 8.5-.5Z" fill="currentColor" opacity=".8"/>
+    <path d="M5.5 7.5c1.5-.3 2.8-.1 4 .5M5.5 10.5c1.5-.3 2.8-.1 4 .5M5.5 13.5c1.5-.3 2.8-.1 4 .5" stroke="#000" stroke-width="1" opacity=".3" fill="none"/>
+    <path d="M12 5.7v13.6" stroke="#000" stroke-width="1.3" opacity=".45"/>
+  </symbol>
+  <symbol id="ic-trophy" viewBox="0 0 24 24">
+    <path d="M7 3h10v5a5 5 0 0 1-10 0Z" fill="currentColor"/>
+    <path d="M7 5H4a4 4 0 0 0 4 4M17 5h3a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M11 13h2v5h-2z" fill="currentColor" opacity=".8"/>
+    <path d="M7 18h10v3H7z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="currentColor" opacity=".18"/>
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M9.5 9.2c0-1.6 1.1-2.7 2.6-2.7 1.6 0 2.6 1 2.6 2.4 0 1.6-1.1 2.1-2 2.8-.5.4-.7.9-.7 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="12" cy="17.3" r="1.15" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-sound" viewBox="0 0 24 24">
+    <path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>
+    <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24">
+    <path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>
+    <path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24">
+    <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+    <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24">
+    <path d="M7 4.5 20 12 7 19.5Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24">
+    <path d="M12 2.5 20 5v7c0 5-3.5 8.2-8 9.5-4.5-1.3-8-4.5-8-9.5V5Z" fill="currentColor"/>
+    <path d="M12 5.5 17 7v5c0 3.3-2.2 5.7-5 6.8-2.8-1.1-5-3.5-5-6.8V7Z" fill="#000" opacity=".22"/>
+    <path d="M12 7v9" stroke="#fff" stroke-width="1" opacity=".28"/>
+  </symbol>
+  <symbol id="ic-spear" viewBox="0 0 24 24">
+    <path d="M20.5 2.5 15 5.2l3.8 3.8L21.5 3.5Z" fill="currentColor"/>
+    <path d="m14 7 3 3-9.5 9.5-1.5.5-.5-.5.5-1.5Z" fill="currentColor" opacity=".82"/>
+    <path d="M4.5 19.5 3 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M15.5 5.5 18.5 8.5" stroke="#000" stroke-width="1" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-bow" viewBox="0 0 24 24">
+    <path d="M6 3c6 2 9 7 9 13 0 2-.4 3.6-1 5-2-3-6-6-9-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M5.5 3.5c4 1.8 6.5 5.5 6.8 10.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".3"/>
+    <path d="M8 12h13M18 8.5 21.5 12 18 15.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-cavalry" viewBox="0 0 24 24">
+    <path d="M5 21c0-4 1.4-6.6 4-8.4V9.4C9 6.9 10.7 5 13.3 5c2 0 3.4 1.1 4 2.6.8 0 1.6.2 2.2.8l1.5-1.6V13c0 .8-.6 1.4-1.4 1.4h-1.3c-.2 2.4.1 4.5 1 6.6h-3c-.7-1.6-1-3.4-.9-5.3h-1.6c-1.7 0-3.1 1.2-3.6 2.8l-.7 2.5Z" fill="currentColor"/>
+    <circle cx="16.6" cy="8.1" r=".9" fill="#000" opacity=".45"/>
+    <path d="M12 8.5c.8-1.6 2.2-2.1 3.7-1.8" stroke="#fff" stroke-width=".9" opacity=".25" fill="none"/>
+  </symbol>
+  <symbol id="ic-flag" viewBox="0 0 24 24">
+    <path d="M6 22V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M7 3h11l-2.5 4L18 11H7Z" fill="currentColor"/>
+    <path d="M7 3h11l-2.5 4L18 11H7Z" fill="none" stroke="#000" stroke-width=".8" opacity=".25"/>
+  </symbol>
+  <symbol id="ic-temple" viewBox="0 0 24 24">
+    <path d="M3 8 12 3l9 5v2H3Z" fill="currentColor"/>
+    <path d="M5 10h2v8H5zm4 0h2v8H9zm4 0h2v8h-2zm4 0h2v8h-2z" fill="currentColor" opacity=".8"/>
+    <path d="M3 19h18v2H3z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-link" viewBox="0 0 24 24">
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12.5 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7Z" fill="currentColor"/></symbol>
+  <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M4 11h16v2H4Z" fill="currentColor"/></symbol>
+  <symbol id="ic-fit" viewBox="0 0 24 24">
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-spring" viewBox="0 0 24 24">
+    <path d="M12 21v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M12 13C8.5 13 6.5 10.8 6.5 7.5 10 7.5 12 9.7 12 13Zm0 0c3.5 0 5.5-2.2 5.5-5.5C14 7.5 12 9.7 12 13Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-summer" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="5" fill="currentColor"/>
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-autumn" viewBox="0 0 24 24">
+    <path d="M12 3 14 8l5-1-2.5 4.5L21 14l-5 1 .5 5L12 16l-4.5 4 .5-5-5-1 4.5-2.5L5 7l5 1Z" fill="currentColor"/>
+    <path d="M12 16v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-winter" viewBox="0 0 24 24">
+    <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 5.5 9.5 3M12 5.5 14.5 3M12 18.5 9.5 21M12 18.5l2.5 2.5M4.6 10.5 4 7M4.6 10.5 1.5 11M19.4 13.5 20 17M19.4 13.5l3.1-.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-fire" viewBox="0 0 24 24">
+    <path d="M12 22c-4.4 0-7-2.8-7-6.6 0-3 1.8-5.2 3.4-7.4 1-1.4 1.6-3 1.6-5 3.2 1.4 5.4 4.2 5.4 7.1 1.4-.8 2.2-2 2.6-3.4C19.6 8.6 21 11.4 21 14c0 4.6-3.6 8-9 8Z" fill="currentColor"/>
+    <path d="M12 19c-2 0-3.2-1.3-3.2-3.1 0-1.5 1-2.6 1.8-3.8.6.7 1.2 1.3 1.4 2.2.7-.4 1.1-1 1.4-1.7.9 1 1.8 2.2 1.8 3.4 0 1.8-1.2 3-3.2 3Z" fill="#fff" opacity=".3"/>
+  </symbol>
+  <symbol id="ic-charge" viewBox="0 0 24 24">
+    <path d="M3 6h11l-3 4h5L8 22l2-8H4Z" fill="currentColor"/>
+    <path d="M17 3h4l-4 7h3l-5 8 1.5-6H14Z" fill="currentColor" opacity=".6"/>
+  </symbol>
+  <symbol id="ic-repair" viewBox="0 0 24 24">
+    <path d="M20.7 6.3a5.5 5.5 0 0 1-7 7L7 20a2.1 2.1 0 0 1-3-3l6.7-6.7a5.5 5.5 0 0 1 6.9-7l-3 3 3 3Z" fill="currentColor"/>
+    <circle cx="5.8" cy="18.2" r="1.1" fill="#000" opacity=".35"/>
+  </symbol>
+  <symbol id="ic-crown" viewBox="0 0 24 24">
+    <path d="M3 19h18l-1.5-11-4.5 4L12 5 9 12 4.5 8Z" fill="currentColor"/>
+    <path d="M3 20h18" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24">
+    <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9Z" fill="currentColor"/>
+  </symbol>
+</svg>
+
 <div id="app">
 
   <!-- ===================== 타이틀 ===================== -->
@@ -31,25 +222,25 @@
           <p class="title-sub">한 판 60분 · 봄여름가을겨울 · 유적을 차지하라</p>
         </div>
         <div class="title-btns">
-          <button class="btn btn-primary" id="btnNew">⚔ 새 게임</button>
-          <button class="btn btn-ghost" id="btnContinue" hidden>📜 이어하기</button>
-          <button class="btn btn-ghost" id="btnShop">🏆 공적 상점</button>
-          <button class="btn btn-ghost" id="btnCodex">📖 도감</button>
-          <button class="btn btn-mini" id="btnHelp">❓ 규칙</button>
+          <button class="btn btn-primary" id="btnNew"><svg class="ic"><use href="#ic-sword"/></svg><span id="btnNewLabel">새 게임</span></button>
+          <button class="btn btn-ghost" id="btnContinue" hidden><svg class="ic"><use href="#ic-scroll"/></svg><span>이어하기</span></button>
+          <button class="btn btn-ghost" id="btnShop"><svg class="ic"><use href="#ic-trophy"/></svg><span>공적 상점</span></button>
+          <button class="btn btn-ghost" id="btnCodex"><svg class="ic"><use href="#ic-book"/></svg><span>도감</span></button>
+          <button class="btn btn-mini" id="btnHelp"><svg class="ic"><use href="#ic-help"/></svg><span>규칙</span></button>
         </div>
-        <p class="title-pick">다섯 세력 · 낙양을 두고 겨루는 60분</p>
+        <p class="title-pick" id="titlePick">다섯 세력 · 낙양을 두고 겨루는 60분</p>
         <div class="title-lords" id="titleLords"></div>
         <p class="title-merit" id="titleMerit"></p>
         <p class="title-foot" id="titleSaveInfo"></p>
       </div>
       <div class="title-art">
-        <img class="art-main" src="assets/sprites/liubei.webp" alt="유비">
-        <img class="art-side a1" src="assets/sprites/guanyu.webp" alt="관우">
-        <img class="art-side a2" src="assets/sprites/lvbu.webp" alt="여포">
-        <div class="art-flag">촉</div>
+        <img class="art-main" id="artMain" src="assets/sprites/guanyu.webp" alt="관우">
+        <img class="art-side a1" id="artSide1" src="assets/portraits/liubei.webp" alt="유비">
+        <img class="art-side a2" id="artSide2" src="assets/sprites/lvbu.webp" alt="여포">
+        <div class="art-flag" id="artFlag">촉</div>
       </div>
     </div>
-    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전 · v3</p>
+    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전 · v4</p>
   </section>
 
   <!-- ===================== 게임 ===================== -->
@@ -64,7 +255,7 @@
       </div>
 
       <div class="hud-season">
-        <span id="seasonIcon" class="season-icon">🌱</span>
+        <span id="seasonIcon" class="season-icon"><svg class="ic"><use href="#ic-spring"/></svg></span>
         <div class="season-body">
           <div class="season-line">
             <b id="seasonName">봄</b>
@@ -72,6 +263,7 @@
             <span class="season-clock" id="hudClock">00:00</span>
           </div>
           <div class="season-bar"><i id="seasonFill"></i></div>
+          <div class="season-fx" id="seasonFx">행군 +10%</div>
         </div>
       </div>
 
@@ -79,18 +271,18 @@
         <button class="spd" data-speed="1">×1</button>
         <button class="spd" data-speed="2">×2</button>
         <button class="spd" data-speed="3">×3</button>
-        <button id="btnPause" class="pause" title="일시정지">⏸</button>
+        <button id="btnPause" class="pause" title="일시정지"><svg class="ic"><use href="#ic-pause"/></svg></button>
       </div>
 
       <div class="hud-res">
-        <span class="res" title="식량"><i>🌾</i><b id="resFood">0</b></span>
-        <span class="res" title="목재"><i>🪵</i><b id="resWood">0</b></span>
-        <span class="res" title="철"><i>⛏</i><b id="resIron">0</b></span>
-        <span class="res" title="두루마리"><i>📜</i><b id="resScroll">0</b></span>
+        <span class="res r-food" title="식량"><svg class="ic"><use href="#ic-food"/></svg><b id="resFood">0</b></span>
+        <span class="res r-wood" title="목재"><svg class="ic"><use href="#ic-wood"/></svg><b id="resWood">0</b></span>
+        <span class="res r-iron" title="철"><svg class="ic"><use href="#ic-iron"/></svg><b id="resIron">0</b></span>
+        <span class="res r-scroll" title="두루마리"><svg class="ic"><use href="#ic-scroll"/></svg><b id="resScroll">0</b></span>
       </div>
 
-      <button id="btnSound" class="icon-btn" title="효과음 켜기/끄기">🔊</button>
-      <button id="btnMenu" class="icon-btn" title="메뉴">☰</button>
+      <button id="btnSound" class="icon-btn" title="효과음 켜기/끄기"><svg class="ic"><use href="#ic-sound"/></svg></button>
+      <button id="btnMenu" class="icon-btn" title="메뉴"><svg class="ic"><use href="#ic-menu"/></svg></button>
     </header>
 
     <div id="stage">
@@ -99,7 +291,7 @@
 
         <!-- 전투 패널 -->
         <div id="battleCard" hidden>
-          <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcSub"></span><button id="bcClose" class="bc-close" title="전투 창 잠시 치우기">✕</button></div>
+          <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcSub"></span><button id="bcClose" class="bc-close" title="전투 창 잠시 치우기"><svg class="ic"><use href="#ic-close"/></svg></button></div>
           <canvas id="bcField" class="bc-field"></canvas>
           <div class="bc-side">
             <span class="bc-name" id="bcAName">아군</span>
@@ -112,6 +304,15 @@
             <span class="bc-hp" id="bcBHp">0</span>
           </div>
           <div class="bc-skill" id="bcSkill"></div>
+          <div class="bc-strat" id="bcStratWrap">
+            <button id="bcStrat" class="strat-btn" title="군주 책략 발동">
+              <svg class="ic strat-ic"><use id="bcStratUse" href="#ic-fire"/></svg>
+              <b id="bcStratName">화공</b>
+              <span id="bcStratCd" class="strat-cd"></span>
+            </button>
+            <button id="bcStratSwitch" class="strat-switch" title="책략 전환">⇄</button>
+            <div class="strat-bar"><i id="bcStratBar"></i></div>
+          </div>
           <div class="bc-summary" id="bcSummary" hidden></div>
         </div>
 
@@ -132,7 +333,7 @@
               <b id="tileName">평지</b>
               <span id="tileOwner">중립</span>
             </div>
-            <button id="tileClose" class="tc-close">✕</button>
+            <button id="tileClose" class="tc-close"><svg class="ic"><use href="#ic-close"/></svg></button>
           </div>
           <div class="tc-meta">
             <span id="tileLv">Lv.1</span>
@@ -142,19 +343,19 @@
           <div class="tc-power" id="tilePower"></div>
           <div class="tc-event" id="tileEvent" hidden></div>
           <div class="tc-actions">
-            <button class="btn btn-primary btn-sm" id="btnSend">⚔ 출진</button>
-            <button class="btn btn-ghost btn-sm" id="btnJoint" hidden>🔗 합동 출진</button>
-            <button class="btn btn-ghost btn-sm" id="btnDefend" hidden>🛡 주둔</button>
-            <button class="btn btn-ghost btn-sm" id="btnRuinUp" hidden>🏛 증축</button>
-            <button class="btn btn-ghost btn-sm" id="btnFort" hidden>🚩 요새</button>
+            <button class="btn btn-primary btn-sm" id="btnSend"><svg class="ic"><use href="#ic-swords"/></svg><span id="btnSendLabel">출진</span></button>
+            <button class="btn btn-ghost btn-sm" id="btnJoint" hidden><svg class="ic"><use href="#ic-link"/></svg><span id="btnJointLabel">합동 출진</span></button>
+            <button class="btn btn-ghost btn-sm" id="btnDefend" hidden><svg class="ic"><use href="#ic-shield"/></svg><span id="btnDefendLabel">주둔</span></button>
+            <button class="btn btn-ghost btn-sm" id="btnRuinUp" hidden><svg class="ic"><use href="#ic-temple"/></svg><span id="btnRuinUpLabel">증축</span></button>
+            <button class="btn btn-ghost btn-sm" id="btnFort" hidden><svg class="ic"><use href="#ic-flag"/></svg><span>요새</span></button>
           </div>
         </div>
 
-        <div id="pauseTag" hidden>⏸ 일시정지</div>
+        <div id="pauseTag" hidden><svg class="ic"><use href="#ic-pause"/></svg> 일시정지</div>
 
         <!-- v3 · 4단계 튜토리얼 -->
         <div id="tutBox" hidden>
-          <div class="tut-top"><span id="tutStep">1 / 4</span><b id="tutTitle"></b><button id="tutSkip" title="건너뛰기">건너뛰기 ✕</button></div>
+          <div class="tut-top"><span id="tutStep">1 / 4</span><b id="tutTitle"></b><button id="tutSkip" title="건너뛰기">건너뛰기 <svg class="ic"><use href="#ic-close"/></svg></button></div>
           <p id="tutText"></p>
           <div class="tut-foot"><span id="tutHint"></span><button class="btn btn-primary btn-sm" id="tutNext">다음 →</button></div>
         </div>
@@ -164,9 +365,9 @@
           <span class="ab-time" id="alarmTime"></span>
         </div>
         <div id="zoomCtl">
-          <button id="zoomIn">＋</button>
-          <button id="zoomOut">－</button>
-          <button id="zoomFit" title="전체 보기">⤢</button>
+          <button id="zoomIn" title="확대"><svg class="ic"><use href="#ic-plus"/></svg></button>
+          <button id="zoomOut" title="축소"><svg class="ic"><use href="#ic-minus"/></svg></button>
+          <button id="zoomFit" title="전체 보기"><svg class="ic"><use href="#ic-fit"/></svg></button>
         </div>
 
         <div id="factionBoard"></div>
@@ -179,17 +380,17 @@
           <div id="drawerHead">
             <span class="dh-grip"></span>
             <b id="drawerTitle">내정</b>
-            <button id="drawerClose" title="닫기">▾ 닫기</button>
+            <button id="drawerClose" title="닫기"><span>닫기</span><svg class="ic"><use href="#ic-chevron"/></svg></button>
           </div>
           <div id="tabBody"></div>
         </div>
         <div id="logBox"></div>
         <nav id="tabs">
-          <button class="tab active" data-tab="domestic"><span>🏯</span>내정</button>
-          <button class="tab" data-tab="army"><span>⚔</span>부대</button>
-          <button class="tab" data-tab="hero"><span>🎖</span>영웅</button>
-          <button class="tab" data-tab="treasure"><span>🏺</span>보물</button>
-          <button class="tab" data-tab="smithy"><span>🔨</span>대장간</button>
+          <button class="tab active" data-tab="domestic"><svg class="ic tab-ic"><use href="#ic-castle"/></svg><span>내정</span></button>
+          <button class="tab" data-tab="army"><svg class="ic tab-ic"><use href="#ic-swords"/></svg><span>부대</span></button>
+          <button class="tab" data-tab="hero"><svg class="ic tab-ic"><use href="#ic-star"/></svg><span>영웅</span></button>
+          <button class="tab" data-tab="treasure"><svg class="ic tab-ic"><use href="#ic-chest"/></svg><span>보물</span></button>
+          <button class="tab" data-tab="smithy"><svg class="ic tab-ic"><use href="#ic-hammer"/></svg><span>대장간</span></button>
         </nav>
       </aside>
     </div>
@@ -201,12 +402,12 @@
   </div>
 </div>
 
-<script src="js/data.js?v=3"></script>
-<script src="js/meta.js?v=3"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/sfx.js?v=3"></script>
-<script src="js/battlefx.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/meta.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/sfx.js?v=4"></script>
+<script src="js/battlefx.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>

@@ -1,14 +1,17 @@
-/*! 삼국지 꼬마 영지전 v3 — 서비스 워커 (오프라인 캐시) */
-const CACHE = 'yj-v3';
+/*! 삼국지 꼬마 영지전 v4 — 서비스 워커 (오프라인 캐시) */
+const CACHE = 'yj-v4';
 const ASSETS = [
-  './', './index.html', './css/style.css?v=3',
-  './js/data.js?v=3', './js/meta.js?v=3', './js/engine.js?v=3',
-  './js/sfx.js?v=3', './js/battlefx.js?v=3', './js/ui.js?v=3', './js/main.js?v=3',
+  './', './index.html', './css/style.css?v=4',
+  './js/data.js?v=4', './js/meta.js?v=4', './js/engine.js?v=4',
+  './js/sfx.js?v=4', './js/battlefx.js?v=4', './js/ui.js?v=4', './js/main.js?v=4',
   './manifest.webmanifest',
-  './icons/icon-192.png?v=3', './icons/icon-512.png?v=3',
-  './icons/icon-maskable-512.png?v=3', './icons/apple-touch-icon.png?v=3',
+  './icons/icon-192.png?v=4', './icons/icon-512.png?v=4',
+  './icons/icon-maskable-512.png?v=4', './icons/apple-touch-icon.png?v=4',
   './assets/portraits/liubei.webp', './assets/portraits/guanyu.webp', './assets/portraits/lvbu.webp',
   './assets/sprites/liubei.webp', './assets/sprites/guanyu.webp', './assets/sprites/lvbu.webp',
+  './assets/officers/zhangliao.webp', './assets/officers/xuhuang.webp', './assets/officers/zhanghe.webp',
+  './assets/officers/ganning.webp', './assets/officers/taishici.webp', './assets/officers/yanliang.webp',
+  './assets/officers/wenchou.webp', './assets/officers/huaxiong.webp',
   './assets/units/shield.webp', './assets/units/shield_atk.webp',
   './assets/units/spear.webp', './assets/units/spear_atk.webp',
   './assets/units/bow.webp', './assets/units/bow_atk.webp',

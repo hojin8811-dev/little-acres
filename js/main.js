@@ -57,7 +57,29 @@
     get state() { return game.s; },
     get ui() { return UI; },
     errors: () => errs.slice(),
-    newGame(seed) { game.newGame(seed); UI.updateTitle(); },
+    newGame(seed, faction) { game.newGame(seed, faction); UI.updateTitle(); },
+    faction(id) { UI.factionSel = id || UI.factionSel; UI.applyFactionSkin(); UI.renderTitleLords(); return UI.factionSel; },
+    season(id) {
+      const i = YD.SEASONS.findIndex(s => s.id === id);
+      if (i < 0) return null;
+      game.s.clock = i * YD.SEASON_SEC + 1;
+      game.emit('change'); UI.refreshHUD(true); UI.setSeasonSkin(YD.SEASONS[i].id);
+      return game.season();
+    },
+    setClock(t) { game.s.clock = t; game.emit('change'); UI.refreshHUD(true); return game.season(); },
+    bonus() { return game.factionBonus(); },
+    officers(owner) { return game.officerCandidates(owner); },
+    captureChance(tileType, level, count, owner) {
+      return game.captureChance({ tile: { t: tileType || 'base' }, defender: owner || 'wei', def: { level: level || 1, count: count || 0 } });
+    },
+    pendingCapture() { return game.s ? game.s.pendingCapture : null; },
+    resolveCapture(r) { return game.resolveCapture(r); },
+    forceCapture(f) { return game.forceCapture(f); },
+    strategy(id) { if (id) game.s.strategy = id; UI.updateStrategyBtn(); return game.s.strategy; },
+    useStrategy(id) { return game.useStrategy(id || game.s.strategy); },
+    riverTiles() { return game.s.tiles.map((t, i) => ({ t: t.t, x: i % 21, y: Math.floor(i / 21) })).filter(t => t.t === 'river' || t.t === 'gorge'); },
+    blocked(x, y) { return game.isBlocked(game.tile(x, y)); },
+    sim(a, b, opts) { return YJEngine.simulate(a, b, opts); },
     start() { UI.startGame(); },
     continueGame() { return game.load() && (UI.startGame(), true); },
     tileScreen(x, y) { return UI.tileScreen(x, y); },

@@ -151,7 +151,7 @@
     ctx.fillStyle = `rgba(4,3,2,${0.74 * k})`;
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = 0.55 * k;
-    ctx.strokeStyle = alpha(S.color === '#3fc46a' ? '#ffe6a2' : S.color, 0.9);
+    ctx.strokeStyle = alpha(left ? '#ffe6a2' : S.color, 0.9);
     for (let i = 0; i < 16; i++) {
       const a = (Math.PI * 2 / 16) * i + age * 1.8;
       ctx.beginPath();
@@ -288,9 +288,8 @@
     // 깃발 꽂기
     if (win) {
       const grow = Math.min(1, age / 0.5);
-      const fx = W / 2, fy = baseY + 10;
-      const fh = 34 * grow;
-      flag(ctx, fx, fy, fh, '#3fc46a', t);
+      const winColor = sideOf(battle, battle.pSide).color || '#3fc46a';
+      flag(ctx, W / 2, baseY + 10, 34 * grow, winColor, t);
       for (let i = 0; i < 16; i++) {
         const px0 = (i * 37 + 11) % W;
         const py0 = ((age * 120 + i * 23) % H);
@@ -307,6 +306,54 @@
     ctx.fillStyle = win ? '#ffe9b0' : '#ffb0a4';
     ctx.fillText(msg, W / 2, H * 0.30);
     ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /* ---------- v4 · 군주 책략 연출 ---------- */
+  function strategyFieldFx(ctx, W, H, baseY, id, side, age, color, leftSide) {
+    if (age > 1.6) return;
+    const k = Math.max(0, 1 - age / 1.6);
+    const dir = leftSide ? 1 : -1;
+    const mineX = leftSide ? W * 0.28 : W * 0.72;
+    const foeX = leftSide ? W * 0.72 : W * 0.28;
+    ctx.save();
+    if (id === 'fire') {
+      const fg = ctx.createLinearGradient(0, H, 0, H * 0.45);
+      fg.addColorStop(0, `rgba(255,90,20,${0.42 * k})`);
+      fg.addColorStop(1, 'rgba(255,180,60,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, H * 0.35, W, H * 0.65);
+      for (let i = 0; i < 22; i++) {
+        const bx = foeX + Math.sin(i * 2.7 + age * 9) * W * (0.10 + (i % 4) * 0.06);
+        const by = baseY + 8 - ((age * 90 + i * 13) % (H * 0.55));
+        const fs = 3 + (i % 3) * 2;
+        px(ctx, bx, by, fs, fs * 1.4, i % 2 ? `rgba(255,120,40,${0.85 * k})` : `rgba(255,210,90,${0.8 * k})`);
+      }
+      if (age < 0.16) { ctx.fillStyle = `rgba(255,140,40,${0.35 * (1 - age / 0.16)})`; ctx.fillRect(0, 0, W, H); }
+    } else if (id === 'charge') {
+      for (let i = 0; i < 14; i++) {
+        const y = baseY - 6 - (i % 7) * 5;
+        const x = mineX + dir * ((age * 420 + i * 23) % (W * 0.55));
+        ctx.strokeStyle = `rgba(255,225,120,${0.75 * k})`;
+        ctx.lineWidth = i % 3 ? 1 : 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * (8 + (i % 4) * 5), y); ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(255,240,170,${0.8 * k})`;
+      ctx.lineWidth = 3;
+      for (let r = 0; r < 2; r++) {
+        ctx.beginPath(); ctx.arc(mineX, baseY - 12, 18 + age * 50 + r * 14, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else {
+      for (let i = 0; i < 14; i++) {
+        const x = mineX + ((i % 7) - 3) * 13;
+        const y = baseY - ((age * 70 + i * 11) % 55);
+        const s = 3 + (i % 2) * 2;
+        ctx.fillStyle = `rgba(140,240,185,${0.8 * k})`;
+        ctx.fillRect(x, y, s, s * 0.4); ctx.fillRect(x + s * 0.3, y - s * 0.3, s * 0.4, s);
+      }
+      ctx.strokeStyle = `rgba(150,245,195,${0.85 * k})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(mineX, baseY - 10, 24 + age * 20, -Math.PI * 0.8, Math.PI * 0.8); ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -332,6 +379,7 @@
       dead: [], nA: null, nB: null, tags: [], tagSeen: 0, skillFx: null, victory: null,
       atkAt: { a: -9, b: -9 }, guardAt: { a: -9, b: -9 }, skillAt: { a: -9, b: -9 },
       motion: { move: 0, attack: 0, guard: 0, skill: 0, hit: 0, dead: 0 }, moved: false,
+      stratSeen: 0, stratFx: null,
     };
     const bf = battle._bf;
 
@@ -581,12 +629,36 @@
     if (bf.skillFx) {
       const age = t - bf.skillFx.at;
       const S = sideOf(battle, bf.skillFx.side);
-      skillFieldFx(ctx, W, H, baseY, bf.skillFx.side, bf.skillFx.type, age, S.color === '#3fc46a' ? '#ffe6a2' : S.color, bf.skillFx.side === left);
+      skillFieldFx(ctx, W, H, baseY, bf.skillFx.side, bf.skillFx.type, age, left ? '#ffe6a2' : S.color, bf.skillFx.side === left);
     }
     if (bf.cutin && t - bf.cutin.at < 1.35) {
       ctx.restore(); ctx.save();
       ctx.translate(Math.sin(t * 120) * 1.5, Math.cos(t * 100) * 1.2);
       skillCutin(ctx, W, H, battle, bf.cutin.side, t - bf.cutin.at, bf);
+    }
+
+    // v4 군주 책략 — 발동 순간 전장 전체 연출
+    const strategies = (tl.strategies || []).filter(s => s.t <= t);
+    if (strategies.length > bf.stratSeen) {
+      const s = strategies[strategies.length - 1];
+      bf.stratSeen = strategies.length;
+      bf.stratFx = { id: s.id, side: s.side, at: t, color: s.id === 'fire' ? '#ff8a3d' : s.id === 'charge' ? '#ffd166' : '#8ef0bb' };
+      bf.shake = Math.max(bf.shake, 1.5);
+    }
+    if (bf.stratFx) {
+      const age = t - bf.stratFx.at;
+      strategyFieldFx(ctx, W, H, baseY, bf.stratFx.id, bf.stratFx.side, age, bf.stratFx.color, bf.stratFx.side === left);
+      if (age < 0.9) {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.globalAlpha = Math.max(0, 1 - age / 0.9);
+        ctx.font = `700 ${Math.max(12, Math.round(H * 0.17))}px 'Jua',sans-serif`;
+        ctx.strokeStyle = 'rgba(40,20,4,.85)'; ctx.lineWidth = 4;
+        const label = bf.stratFx.id === 'fire' ? '화공!' : bf.stratFx.id === 'charge' ? '일제 돌격!' : '급속 정비!';
+        ctx.strokeText(label, W / 2, H * 0.2);
+        ctx.fillStyle = bf.stratFx.color;
+        ctx.fillText(label, W / 2, H * 0.2);
+        ctx.globalAlpha = 1;
+      }
     }
 
     // 승리 연출
