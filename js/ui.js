@@ -975,7 +975,10 @@
     if (st.sel) { const t = $(st.sel); if (t) t.classList.add('tut-hl'); }
     box.hidden = false;
     const wrap = $('#mapWrap');
-    if (wrap) wrap.classList.add('tut-on');
+    if (wrap) {
+      wrap.classList.add('tut-on');
+      wrap.style.setProperty('--tutH', box.offsetHeight + 'px');
+    }
   };
   UI.tutNext = function () {
     if (UI.tut.step >= TUT_STEPS.length - 1) return UI.tutDone(false);
