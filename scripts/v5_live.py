@@ -74,7 +74,7 @@ async def main():
         await pg.screenshot(path=os.path.join(OUT, 'live-game-390x844.png'))
 
         # AI 지휘관 — 본진 카드
-        cm = await pg.evaluate("""()=>{const g=YJ.game; const list=g.commanderList(); const b=list.find(c=>c.owner==='wei');
+        cm = await pg.evaluate("""()=>{const g=YJ.game; const list=g.commanderList(); const b=list.find(c=>c.base) || list[0];
           if(!b) return null; YJ.select(b.x,b.y);
           return {n:list.length, hero:b.hero, vis:!document.querySelector('#tileCmdr').hidden,
             txt:document.querySelector('#tileCmdr').textContent.replace(/\\s+/g,' ').trim(),
@@ -86,7 +86,7 @@ async def main():
         await pg.evaluate("YJ.season('autumn')"); await pg.wait_for_timeout(200)
         au = await pg.evaluate("({open:YJ.game.ruinsOpen(),bow:YJ.game.combatMods().bowMult,fx:document.querySelector('#seasonFx').textContent,blocked:YJ.blocked(YJ.riverTiles()[0].x,YJ.riverTiles()[0].y)})")
         check('L10 가을 강풍·유적 개방', au['open'] and abs(au['bow'] - 1.25) < 1e-9 and '화공' in au['fx'] and au['blocked'], au)
-        await pg.evaluate("()=>{const g=YJ.game; g.s.clock=YD.SEASON_SEC*3-2; g._seasonIdx=2; g.s.paused=false;} YJ.skip(3)")
+        await pg.evaluate("()=>{const g=YJ.game; g.s.clock=YD.SEASON_SEC*3-2; g._seasonIdx=2; g.s.paused=false; YJ.skip(3);}")
         await pg.wait_for_timeout(400)
         wi = await pg.evaluate("""()=>({fx:document.querySelector('#seasonFx').textContent,blocked:YJ.blocked(YJ.riverTiles()[0].x,YJ.riverTiles()[0].y),
           ice:YJ.game.isIceTile(YJ.game.tile(YJ.riverTiles()[0].x,YJ.riverTiles()[0].y)),food:YJ.game.prodMultFor('food'),

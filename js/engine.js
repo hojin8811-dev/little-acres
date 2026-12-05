@@ -2023,8 +2023,10 @@
         marchSeq: d.marchSeq || 1, perks: d.perks || this.perkLevels(),
         player: d.player || (() => { const f = YD.FACTIONS.find(x => x.id === d.factionId) || YD.FACTIONS.find(x => x.player) || YD.FACTIONS[0]; return { id: f.id, faction: f.faction, lordId: f.lord, lord: (YD.LORDS[f.lord] || {}).name || '', place: f.place, color: f.color, emblem: f.emblem, motto: f.motto || '' }; })(),
         factionId: d.factionId || (d.player && d.player.id) || 'p',
-        strategy: this.validStrategy(d.strategy), pendingCapture: null,
+        strategy: 'fire', pendingCapture: null,
       };
+      // 세력이 확정된 뒤에 기본/저장 책략을 검증한다 (load 시점에는 이전 s가 없다)
+      this.s.strategy = this.validStrategy(d.strategy);
       if (this.s.over) this.s.paused = true;
       this.emit('loaded');
       return true;
