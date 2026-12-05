@@ -758,6 +758,40 @@ async def main():
           return hits;}""")
         check('R6 게임 화면 OS 이모지 0 (임무·유적·HUD·로그)', len(emo) == 0, emo[:3])
 
+        # ================= S. v7 뒤로가기 가드 · 전투 요약 =================
+        bg = await pg.evaluate("""()=>{
+          const g=YJ.game; g.newGame(8810,'p'); g.s.paused=true; YJ.ui.startGame();
+          g.tile(10,10).owner='p'; g.s.clock=1800; g._seasonIdx=2; YJ.ui.refreshHUD(true);
+          YJ.ui.showRelics();
+          const openBefore = !document.querySelector('#modalWrap').hidden;
+          window.dispatchEvent(new PopStateEvent('popstate'));
+          const closedByBack = document.querySelector('#modalWrap').hidden;
+          // 열린 시트·타일 카드를 먼저 닫고 기본 화면에서 한 번 더
+          YJ.ui.closeDrawer(); document.querySelector('#tileCard').hidden=true; YJ.ui.sel=null;
+          document.querySelector('#toast').hidden=true;
+          window.dispatchEvent(new PopStateEvent('popstate'));
+          const t=document.querySelector('#toast');
+          return {openBefore, closedByBack, armed:!!(window.__YJ_GUARD&&window.__YJ_GUARD.armed),
+                  toast:!t.hidden?t.textContent:'', guardActive:!!(window.__YJ_GUARD&&window.__YJ_GUARD.active)};}""")
+        check('S1 유적 모달은 뒤로가기로 닫힌다(가드 유지)', bg['openBefore'] and bg['closedByBack'] and bg['guardActive'], bg)
+        check('S2 기본 화면 뒤로가기 1회 → 한 번 더 눌러야 종료', bg['armed'] and '한 번 더' in (bg['toast'] or ''), bg)
+        bs = await pg.evaluate("""()=>{const g=YJ.game; g.s.paused=false; g.s.aiMarches=[]; g.s.pendingCapture=null;
+          const s=g.s; const sq=s.squads.find(q=>q.state==='idle')||s.squads[0]; const si=s.squads.indexOf(sq);
+          let tgt=null; s.tiles.forEach((t,i)=>{ if(tgt) return; const x=i%21,y=Math.floor(i/21);
+            if(t.owner!=='p' && g.canAttack(sq,x,y).ok) tgt={x,y}; });
+          if(!tgt) return null; if(!g.sendSquad(si,tgt.x,tgt.y)) return {denied:1,tgt:null};
+          for(let i=0;i<120 && !s.activeBattle;i++) g.tick(0.25);
+          const bt=s.activeBattle; if(!bt) return {noBattle:1};
+          bt.done=true; bt.t=bt.tl.dur; g.finishBattle(bt);
+          // 전과 표시 경로 — 전투 데이터에 특효 태그가 있으면 카드에 한 줄로 뜬다
+          bt.tl.tags=[{side:'a',text:'창병 → 기병 특효 +40%'}];
+          YJ.ui.updateBattleCard();
+          const sum=document.querySelector('#bcSummary');
+          return {fmt:YJ.ui.battleSummary({tl:{tags:[{side:'a',text:'창병 → 기병 특효 +40%'}],skills:[]},pSide:'a'}),
+                  sum:sum.textContent, vis:!sum.hidden};}""")
+        check('S3 전투 요약(전과) — 특효·스킬을 한 줄로', bool(bs) and '전과' in (bs.get('fmt') or '') and '특효' in (bs.get('fmt') or ''), bs and bs.get('fmt'))
+        check('S4 전투 카드에 전과 표시', bool(bs) and bs.get('vis') and '전과' in (bs.get('sum') or ''), bs and bs.get('sum'))
+
         # PC 게임 / 회전
         ctx3 = await b.new_context(viewport={'width': 1280, 'height': 800})
         pg3 = await ctx3.new_page()

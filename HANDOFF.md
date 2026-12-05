@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=7 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v7_check.py` **148/148 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v7_live.py` **31/31 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v7/` |
+| 검증 | `scripts/v7_check.py` **152/152 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v7_live.py` **31/31 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v7/` |
 | 밸런스 | `scripts/sim_v7_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v7/balance.json` · `BALANCE.md` (30분 편차 **26.4%**, 45분 이후 종료 **87%**) |
 | 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 타일 배열 5번째 값 = 수호군 잔량(gm). 2.5초 자동 저장 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
@@ -23,7 +23,7 @@
 - **유적 증축 상향**: `RUIN_UP_COST` = 목재 120+55lv · 철 45+22lv · 두루마리 10+5lv, `RUIN_UP_TIME` = 18+5lv초. Lv.10은 후반 프로젝트.
 - **적 본진 강화**: 수비 = `max(130, 34 + min(80, 세력력×0.95) + min(120, clock/24) + min(80, 내 병사 총합×0.35))`, 레벨 최대 6. 행군 중에도 92%만 감소.
 - **UI**: `#relicBar`(보유 수·버프 요약·패권 카운트다운, 탭 → `UI.showRelics`), 타일 카드 `#tileRelic`(버프 이름·설명·수호군 잔량), 점령/상실 토스트(`UI.onRelic`), 겨울 개막 시 패권전 안내. **OS 이모지 제거**: `index.html` SVG 스프라이트에 세력 문장 5종(`ic-crest-*`)·유적 문장 5종·지형/상태 아이콘 추가, `UI.tileIcon/treasureIcon/eventIcon/affixIcon/perkIcon/factionCrest`와 로그 변환(`UI.logParts`)로 대체. 캔버스 마커(사건·지휘관·자물쇠·눈송이)는 직접 그린다.
-- **검증 도구**: `scripts/v7_check.py`(148항목, P=버프 7 · Q=쟁탈 9 · R=UI 6) · `scripts/v7_live.py`(31항목, L28~L31 유적) · `scripts/sim_v7_balance.py`(`--tag`로 세력별 분할 실행) · `scripts/merge_v7_balance.py`(분할 결과 병합 → BALANCE.md).
+- **검증 도구**: `scripts/v7_check.py`(152항목, P=버프 7 · Q=쟁탈 9 · R=UI 6 · S=뒤로가기·전과 4) · `scripts/v7_live.py`(31항목, L28~L31 유적) · `scripts/sim_v7_balance.py`(`--tag`로 세력별 분할 실행) · `scripts/merge_v7_balance.py`(분할 결과 병합 → BALANCE.md).
 
 ### v6에 들어간 것
 - **세력별 임무 3단계**(`YD.MISSIONS` · `engine.missionState/missionValue/missionTick/grantMission`): 세력마다 목표 3단계(촉 영지12→영웅3→유적, 위 영지10→제련→낙양, 오 요새→방어3→적벽, 동탁 적지6→지휘관2→영지24, 원소 자원900→병사90→영지22). 상단 HUD 아래 **임무 바**(`#missionBar`)에 지금 단계·진행도가 한 줄로 뜨고, 탭하면 3단계 모달. 달성 즉시 자원·두루마리(+3단계 보물) 지급, `s.missions.stage`로 저장. 새 목표 타입은 `missionValue()`의 switch에 한 줄 추가하고 `YD.MISSIONS`에 쓰면 된다.
