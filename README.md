@@ -1,11 +1,19 @@
 # 삼국지-꼬마영지전
 
-> 한 판 60분 · 봄·여름·가을·겨울 사계절 영지 쟁탈 픽셀 전략 웹게임 (v1)
+> 한 판 60분 · 봄·여름·가을·겨울 사계절 영지 쟁탈 픽셀 전략 웹게임 (v2)
 
-**라이브**: https://hojin8811-dev.github.io/little-acres/
+**라이브**: https://hojin8811-dev.github.io/little-acres/?v=2
 
 《9만 에이커》의 **타일 길 뚫기 → 자원·병력 성장 → 유적 쟁탈 → 겨울 결산** 구조를 모바일 한 판 60분 템포로 압축한 삼국지 테마 전략 게임입니다.
 촉(유비) · 위(조조) · 오(손권) · 동탁군 · 원소군 5세력이 21×21 영지에서 낙양을 두고 싸웁니다.
+
+## v2 대형 업데이트
+
+- **⚔️ 도트 미니 전장**: 교전할 때 전투 카드 안에서 도트 병사 대열이 실제로 맞붙습니다. 궁병 화살·기병 돌진·데미지 숫자·분노 100 스킬 컷인까지 전투 시뮬레이션 프레임을 그대로 따라갑니다.
+- **🔊 Web Audio 효과음**: 출진·칼부딪힘·스킬·승전고·적 침공 경보를 오디오 파일 없이 합성합니다. 상단 🔊 버튼으로 끄고 켜며 설정은 저장됩니다.
+- **🧭 살아있는 AI 행군**: 적도 확률 즉시 점령이 아니라 **세력색 행군 화살표**를 띄우고 4~8초 뒤에 칩니다. 내 영지·유적으로 오면 경보 배너와 경보음이 뜨고, [🛡 주둔]으로 부대를 옮겨 실제 방어전을 벌일 수 있습니다.
+- **🎲 돌발 이벤트**: 황건적 잔당 · 유랑 상인 · 고대 유적 탐사 · 계절 보급 마차가 맵에 주기적으로 나타납니다. 공략하면 **보물·영웅·자원**을 얻습니다.
+- **🏆 공적 & 삼국지 도감**: 한 판이 끝나면 점수에 따라 **공적**이 쌓입니다. 타이틀의 [공적 상점]에서 시작 자원 +20%·초기 영웅 지참·본진 수비 강화 등 영구 특전을 사고, [도감]에서 모은 영웅·보물·전용명검·최고 기록을 봅니다.
 
 ## 플레이
 
@@ -23,7 +31,7 @@
 ## PWA · 모바일
 
 - 홈 화면 추가 지원: `manifest.webmanifest`, `icons/icon-192.png` · `icon-512.png` · `apple-touch-icon.png`
-- `sw.js` 서비스 워커로 오프라인 실행(네트워크 우선 + 캐시 폴백)
+- `sw.js` 서비스 워커로 오프라인 실행(내비게이션은 네트워크 우선 + 캐시 폴백)
 - 안드로이드 뒤로가기 가드: 모달 → 타일 카드 → "한 번 더 누르면 나갑니다" 순으로 막습니다.
 
 ## 구조
@@ -31,12 +39,16 @@
 ```
 index.html                화면 골격 (타이틀 / HUD / 지도 / 패널 / 모달)
 css/style.css             도트 감성 UI · 844×390 · 세로 · PC 반응형
-js/data.js                ★ 데이터 레지스트리 (세력·병종·영웅·보물·장비옵션·타일·건물)
-js/engine.js              게임 엔진 (맵 생성 · 생산 · 행군 · 전투 시뮬 · AI · 저장)
-js/ui.js                  캔버스 렌더 · 패널 UI · 전투 연출
+js/data.js                ★ 데이터 레지스트리 (세력·병종·영웅·보물·장비·타일·건물·이벤트·공적특전)
+js/meta.js                회차 메타 — 공적·최고기록·도감 수집 (localStorage yj_meta_v1)
+js/engine.js              게임 엔진 (맵 생성 · 생산 · 행군 · 전투 시뮬 · AI 행군 · 돌발 이벤트 · 저장)
+js/sfx.js                 Web Audio 효과음 합성 + 음소거 저장
+js/battlefx.js            미니 전장 도트 렌더 (병사·화살·돌진·데미지 숫자·스킬 컷인)
+js/ui.js                  캔버스 렌더 · 패널 UI · 경보 배너 · 공적 상점/도감
 js/main.js                부트스트랩 · 뒤로가기 가드 · PWA · 디버그 API
 assets/portraits,sprites  삼국지 캐릭터 아트 (samgukji-jojo1 저장소)
-scripts/v1_check.py       Playwright 검증 (41개 항목)
+scripts/v2_check.py       Playwright 검증 (59개 항목)
+scripts/v2_live.py        라이브 배포 검증
 scripts/shot.py           스크린샷 도우미
 ```
 
@@ -48,15 +60,17 @@ scripts/shot.py           스크린샷 도우미
 YD.registerUnit({ id:'archer2', name:'장궁병', hp:50, atk:12, range:3, unlock:{barracks:4}, cost:{food:9}, bonus:{bow:0.2} });
 YD.registerHero({ id:'macho2', name:'방덕', unit:'cavalry', passive:{type:'atk',value:0.2}, active:{type:'burst',name:'백마 돌격',power:2.6} });
 YD.registerTreasure({ id:'tiger_seal', name:'호부', effect:{type:'atkMult', value:0.12}, source:'ruin' });
+YD.registerEvent({ id:'bandit', name:'산적 소굴', icon:'🏴', weight:1, desc:'…', defense:{unit:'spear',count:9,level:1}, rewards:[{type:'res',res:'iron',amount:[20,40]}] });
 ```
 
 ## 검증
 
 ```bash
-python3 scripts/v1_check.py     # 로컬 서버 자동 기동 → 41개 항목 PASS/FAIL
+python3 scripts/v2_check.py     # 로컬 서버 자동 기동 → 59개 항목 PASS/FAIL
+python3 scripts/v2_live.py      # 라이브 URL 실동작 검증
 ```
 
-검증 항목: 타이틀/새 게임 · 타일 점령 · 건물 증축 · 제련/리롤 · 영웅 영입·빙의 · 보물 · AI 확장 · 배속 · 자동 저장/이어하기 · 뒤로가기 가드 · PWA 메타/아이콘 200 · 확장성 · 콘솔 에러 0 · 844×390 / 390×844 / 1280×800 넘침 0
+검증 항목: 타이틀/새 게임 · 미니 전장 렌더/애니메이션/데미지 숫자/스킬 컷인 · 효과음 토글 · AI 행군 화살표/경보/방어 주둔/방어전 결산 · 돌발 이벤트 생성·공략·보물/영웅 보상 · 공적 지급/저장/상점 특전 적용/도감 · 저장/이어하기 · v1 세이브 호환 · 뒤로가기 가드 · PWA 아이콘 200 · 콘솔 에러 0 · 844×390 / 390×844 / 1280×800 넘침 0
 
 ## 크레딧
 

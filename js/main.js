@@ -69,6 +69,21 @@
     assign(i, heroId) { return game.assignHero(i, heroId); },
     explore() { return game.explore(); },
     treasure(id) { return game.toggleTreasure(id); },
+    defend(i, x, y) { return game.defendSquad(i, x, y); },
+    events() { return game.s ? (game.s.events || []) : []; },
+    eventAt(x, y) { return game.eventAt(x, y); },
+    spawnEvent(type, x, y) { return game.spawnEvent(type, x, y); },
+    aiMarches() { return game.s ? (game.s.aiMarches || []) : []; },
+    forceAiMarch(x, y, aiId) {
+      const s = game.s;
+      const ai = s.ai.find(a => a.alive && (!aiId || a.id === aiId)) || s.ai.find(a => a.alive);
+      if (!ai) return null;
+      return game.startAiMarch(ai, x, y, { dur: 4 });
+    },
+    battle() { return game.s ? game.s.activeBattle : null; },
+    meta() { return global.YJMeta ? YJMeta.read() : null; },
+    buyPerk(id) { return global.YJMeta ? YJMeta.buy(id) : null; },
+    setMuted(b) { if (global.YJSfx) YJSfx.setMuted(b); UI.syncSound(); return global.YJSfx ? YJSfx.isMuted() : null; },
     speed(n) { game.s.speed = n; game.emit('change'); UI.refreshHUD(true); },
     pause(b) { game.s.paused = b === undefined ? !game.s.paused : !!b; game.emit('change'); UI.refreshHUD(true); },
     save() { game.save(); },

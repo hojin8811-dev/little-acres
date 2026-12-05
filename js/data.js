@@ -16,7 +16,7 @@
 
   const YD = {};
   const UNITS = {}, UORDER = [], HEROES = [], TREASURES = [], EQUIP_AFFIXES = [];
-  const TILE_TYPES = {}, BUILDINGS = {};
+  const TILE_TYPES = {}, BUILDINGS = {}, EVENTS = YD.EVENTS = [];
 
   /* ============================================================
    * 1. 계절 — 1판 60분 (계절당 15분)
@@ -277,6 +277,66 @@
   ];
 
   /* ============================================================
+   * 10-1. 돌발 이벤트 — 봄·여름·가을 사이 맵에 나타나는 미션
+   *     이벤트 타일을 공략하면 보물·영웅·자원을 얻는다.
+   * ============================================================ */
+  YD.EVENT_INTERVAL = [75, 115];   // 생성 간격(초)
+  YD.EVENT_MAX = 3;                // 동시에 떠 있는 최대 수
+  YD.EVENT_LIFE = 170;             // 유지 시간(초)
+  EVENTS.push(
+    { id: 'turban', name: '황건적 잔당', icon: '🟡', color: '#e8c84a', weight: 3, rarity: 'common',
+      desc: '각지를 떠도는 황건적 잔당. 소탕하면 군량과 노획물이 쏟아진다.',
+      defense: { unit: 'spear', count: 9, level: 1 }, occupy: true,
+      rewards: [
+        { type: 'res', res: 'food', amount: [130, 230] },
+        { type: 'res', res: 'scroll', amount: [5, 11] },
+        { type: 'res', res: 'iron', amount: [15, 35] },
+      ], hint: '식량 · 두루마리 · 철' },
+
+    { id: 'merchant', name: '유랑 상인', icon: '🛒', color: '#8fd0ff', weight: 2, rarity: 'common',
+      desc: '수레에 값진 물건을 싣고 떠도는 상인. 호위를 물리치면 값을 쳐준다.',
+      defense: { unit: 'shield', count: 10, level: 1 }, occupy: false,
+      rewards: [
+        { type: 'res', res: 'wood', amount: [80, 150] },
+        { type: 'res', res: 'iron', amount: [40, 80] },
+        { type: 'treasure', chance: 0.35 },
+      ], hint: '목재 · 철 · 보물(확률)' },
+
+    { id: 'relic', name: '고대 유적 탐사', icon: '🗿', color: '#c9a7ff', weight: 2, rarity: 'epic',
+      desc: '땅속에서 드러난 옛 제단. 지키는 수호병을 꺾으면 보물이 나온다.',
+      defense: { unit: 'bow', count: 9, level: 2 }, occupy: false,
+      rewards: [
+        { type: 'treasure', chance: 1 },
+        { type: 'res', res: 'scroll', amount: [10, 18] },
+      ], hint: '보물 확정 · 두루마리' },
+
+    { id: 'supply', name: '계절 보급 마차', icon: '🐂', color: '#8ee06a', weight: 1, rarity: 'legend',
+      desc: '조정이 보낸 보급 마차. 길을 막은 산적을 몰아내면 원군이 합류한다.',
+      defense: { unit: 'cavalry', count: 9, level: 2 }, occupy: false,
+      rewards: [
+        { type: 'resAll', amount: [60, 110] },
+        { type: 'hero', chance: 1 },
+      ], hint: '영웅 합류 · 자원' },
+  );
+
+  /* ============================================================
+   * 10-2. 공적 상점 — 판과 판 사이에 남는 영구 특전
+   * ============================================================ */
+  YD.MERIT = { perPoint: 1 / 12, win: 120, lose: 30, tile: 2, ruin: 40, treasure: 15, hero: 10, battle: 1, event: 8 };
+  YD.PERKS = [
+    { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],
+      desc: '새 게임 시작 자원 +20% (단계마다 누적)' },
+    { id: 'starter_hero', name: '명장 지참', icon: '🎖', max: 1, cost: [150],
+      desc: '시작할 때 영웅 1인을 무료로 지참 (상점에서 선택)' },
+    { id: 'home_guard', name: '본진 수비 강화', icon: '🏯', max: 2, cost: [90, 150],
+      desc: '본진 수비대 병력 +40% (단계마다 누적)' },
+    { id: 'squad_cap', name: '병영 확장', icon: '⚔', max: 3, cost: [55, 85, 125],
+      desc: '모든 부대 병사 상한 +5 (단계마다 누적)' },
+    { id: 'march', name: '역참 정비', icon: '🐎', max: 2, cost: [80, 130],
+      desc: '행군 시간 -8% (단계마다 누적)' },
+  ];
+
+  /* ============================================================
    * 11. 스킬 훅 레지스트리
    * ============================================================ */
   YD.PASSIVE_HOOKS = {
@@ -329,6 +389,12 @@
     if (!HEROES.some(x => x.id === h.id)) HEROES.push(h);
     global.dispatchEvent(new CustomEvent('yj:data', { detail: { kind: 'hero', id: h.id } }));
     return h;
+  };
+  YD.registerEvent = function (e) {
+    if (!e || !e.id) throw new Error('event.id required');
+    if (!EVENTS.some(x => x.id === e.id)) EVENTS.push(e);
+    global.dispatchEvent(new CustomEvent('yj:data', { detail: { kind: 'event', id: e.id } }));
+    return e;
   };
   YD.registerTreasure = function (t) {
     if (!t || !t.id) throw new Error('treasure.id required');

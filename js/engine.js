@@ -58,7 +58,7 @@
     if (force.mods && force.mods.regen) d.regen += force.mods.regen;
     d.maxHp = Math.max(1, Math.round(d.count * d.hpPer));
     d.hp = force.hp != null ? clamp(force.hp, 1, d.maxHp) : d.maxHp;
-    d.rage = 0; d.shield = null; d.weaken = null;
+    d.rage = 18; d.shield = null; d.weaken = null;
     d.baseAtk = d.atkPer;
     d.side = side;
     return d;
@@ -83,9 +83,10 @@
       if (s.weaken && s.weaken.until > t) mul *= 1 - s.weaken.value;
       return (live * s.atkPer / s.atkInterval) * mul + s.flatDmg;
     };
-    const applyDmg = (foe, dmg) => {
+    const applyDmg = (foe, dmg, atkUnit) => {
       const r = reduce(foe);
-      const final = dmg * (1 - r) * (1 - (foe.def || 0));
+      const resist = Math.min(0.6, (foe.resist && atkUnit && foe.resist[atkUnit]) || 0);
+      const final = dmg * (1 - r) * (1 - (foe.def || 0)) * (1 - resist);
       foe.hp = Math.max(0, foe.hp - final);
       return final;
     };
@@ -96,12 +97,13 @@
       const fn = YD.ACTIVE_SKILLS[h.active.type];
       if (!fn) { self.rage = 0; return; }
       const text = [];
+      self.dps = dpsOf(self);
+      self.rage = 0;
       fn({
         self, foe, t, skill: h.active, hero: h,
-        hit: (target, dmg) => { const f = applyDmg(target, dmg); text.push(Math.round(f)); },
+        hit: (target, dmg) => { const f = applyDmg(target, dmg, self.unit); text.push(Math.round(f)); },
         line: (s) => { lines.push({ t, text: s, skill: true }); events.push({ t, type: 'skill', side: self.side, text: s }); },
       });
-      self.rage = 0;
       if (self.lifesteal && foe.hp < foe.maxHp) {
         // 흡혈은 일반 공격에서만
       }
@@ -118,17 +120,17 @@
       let dmgA = 0, dmgB = 0;
       if (aReady) dmgA = adps * dt * counter(a, b) * (t <= a.firstStrike ? 1.15 : 1);
       if (bReady) dmgB = bdps * dt * counter(b, a) * (t <= b.firstStrike ? 1.15 : 1);
-      const fA = dmgA ? applyDmg(b, dmgA) : 0;
-      const fB = dmgB ? applyDmg(a, dmgB) : 0;
+      const fA = dmgA ? applyDmg(b, dmgA, a.unit) : 0;
+      const fB = dmgB ? applyDmg(a, dmgB, b.unit) : 0;
       if (a.lifesteal && fA) a.hp = Math.min(a.maxHp, a.hp + fA * a.lifesteal);
       if (b.lifesteal && fB) b.hp = Math.min(b.maxHp, b.hp + fB * b.lifesteal);
       if (a.regen) a.hp = Math.min(a.maxHp, a.hp + a.regen * dt);
       if (b.regen) b.hp = Math.min(b.maxHp, b.hp + b.regen * dt);
       // 분노
-      if (aReady && b.hp > 0) a.rage = Math.min(100, a.rage + dt * (7 + (a.rageSpeed - 1) * 7));
-      if (bReady && a.hp > 0) b.rage = Math.min(100, b.rage + dt * (7 + (b.rageSpeed - 1) * 7));
-      if (fA) a.rage = Math.min(100, a.rage + dt * 5 * a.rageSpeed);
-      if (fB) b.rage = Math.min(100, b.rage + dt * 5 * b.rageSpeed);
+      if (aReady && b.hp > 0) a.rage = Math.min(100, a.rage + dt * (9 + (a.rageSpeed - 1) * 9));
+      if (bReady && a.hp > 0) b.rage = Math.min(100, b.rage + dt * (9 + (b.rageSpeed - 1) * 9));
+      if (fA) a.rage = Math.min(100, a.rage + dt * 6 * a.rageSpeed);
+      if (fB) b.rage = Math.min(100, b.rage + dt * 6 * b.rageSpeed);
       if (a.rage >= 100) runSkill(a, b);
       if (b.rage >= 100 && b.hp > 0) runSkill(b, a);
       if (t - lastLog >= 1.6) {
@@ -214,26 +216,38 @@
           if (n.t !== 'ruin' && n.t !== 'base' && !n.owner) n.owner = b.id;
         });
       });
+      const perks = this.perkLevels();
+      const res0 = { food: 200, wood: 200, iron: 120, scroll: 16 };
+      const rmul = 1 + 0.2 * (perks.start_res || 0);
+      Object.keys(res0).forEach(k => { res0[k] = Math.round(res0[k] * rmul); });
+      const metaNow = global.YJMeta ? global.YJMeta.read() : null;
+      const starter = metaNow && (metaNow.perks.starter_hero || 0) > 0 && metaNow.starterHero && YD.HEROES.some(h => h.id === metaNow.starterHero) ? metaNow.starterHero : null;
+      let heroPool0 = YD.HEROES.map(h => h.id);
+      if (starter) { heroPool0 = heroPool0.filter(id => id !== starter); global.YJMeta.collect('heroes', starter); }
       this.s = {
         v: 1, seed, clock: 0, speed: 1, paused: false, started: true, over: null,
-        res: { food: 200, wood: 200, iron: 120, scroll: 16 },
+        res: res0,
         tiles,
         buildings: { capital: { lv: 1, up: null }, barracks: { lv: 1, up: null }, smithy: { lv: 1, up: null } },
         forts: [],
         squads: [{
           id: 'sq1', unit: 'shield', count: 12, level: 1, x: bases[0].x, y: bases[0].y,
-          hp: null, hero: null, gear: {}, march: null, state: 'idle',
+          hp: null, hero: starter, gear: {}, march: null, state: 'idle',
         }],
         squadSeq: 2,
-        heroPool: YD.HEROES.map(h => h.id),
-        heroesOwned: [],
+        heroPool: heroPool0,
+        heroesOwned: starter ? [starter] : [],
         treasuresOwned: [], treasuresActive: [],
         ai: bases.slice(1).map((b, i) => ({
           id: b.id, faction: b.faction, lord: b.lord, emblem: b.emblem, place: b.place,
           name: b.name, color: b.color, x: b.x, y: b.y,
           power: 6, next: 6 + i * 1.5, alive: true, aggression: b.aggression || 0.4,
+          unit: ['cavalry', 'bow', 'spear', 'cavalry'][i % 4],
         })),
-        log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0 },
+        events: [], eventSeq: 1, nextEvent: 38,
+        aiMarches: [], marchSeq: 1,
+        perks,
+        log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0 },
         achievements: [], activeBattle: null, battleSeq: 0,
         pointsTick: 0,
       };
@@ -250,6 +264,12 @@
     seasonLeft() { return YD.SEASON_SEC - (this.s.clock % YD.SEASON_SEC); }
     ruinsOpen() { return !!this.season().ruinOpen; }
     fmtTime(s) { return fmtTime(s); }
+
+    perkLevels() {
+      if (!global.YJMeta) return {};
+      try { return Object.assign({}, global.YJMeta.read().perks || {}); } catch (e) { return {}; }
+    }
+    perk(key) { return (this.s.perks && this.s.perks[key]) || 0; }
 
     ownerColor(owner) {
       if (!owner) return null;
@@ -415,7 +435,7 @@
     squadMax() {
       let n = 12;
       YD.SQUAD_MAX_COUNT.forEach(r => { if (this.s.buildings.barracks.lv >= r.barracks) n = r.max; });
-      return n;
+      return n + 5 * this.perk('squad_cap');
     }
     unlockedUnits() {
       return YD.UNIT_ORDER.map(id => YD.UNITS[id]).filter(u => YD.unitUnlocked(u, this.s.buildings.barracks.lv));
@@ -498,6 +518,7 @@
       const id = this.s.heroPool.splice(Math.floor(Math.random() * this.s.heroPool.length), 1)[0];
       const h = YD.HEROES.find(x => x.id === id);
       this.s.heroesOwned.push(id);
+      if (global.YJMeta) global.YJMeta.collect('heroes', id);
       this.pushLog(`영웅 ${h.icon} ${h.name} 영입!`, 'hero');
       this.emit('change');
       return h;
@@ -553,6 +574,7 @@
       this.pay(cost);
       sq.gear = sq.gear || {};
       sq.gear[slotId] = this.rollAffix(slotId);
+      this.noteGear(sq.gear[slotId]);
       this.pushLog(`${YD.UNITS[sq.unit].name} 부대 ${this.equipText(sq.gear[slotId])} 제련!`, 'gear');
       this.emit('change');
       return sq.gear[slotId];
@@ -565,6 +587,7 @@
       this.pay(cost);
       const before = this.equipText(sq.gear[slotId]);
       sq.gear[slotId] = this.rollAffix(slotId);
+      this.noteGear(sq.gear[slotId]);
       this.pushLog(`리롤: ${before} → ${this.equipText(sq.gear[slotId])}`, 'gear');
       this.emit('change');
       return true;
@@ -576,6 +599,10 @@
       const val = A.pct ? Math.round(v * 100) + '%' : v;
       return `${g.name ? g.name + ' · ' : ''}${A.icon} ${A.name} ${val}`;
     }
+    noteGear(g) {
+      if (!g || !global.YJMeta) return;
+      global.YJMeta.collect('gear', g.name || '장비', { affix: this.equipText(g), tier: g.tier || 0, id: g.affix });
+    }
 
     /* --- 보물 --- */
     treasureSlots() { return YD.TREASURE_SLOTS; }
@@ -585,6 +612,7 @@
       if (!tr) return false;
       this.s.treasuresOwned.push(id);
       if (this.s.treasuresActive.length < YD.TREASURE_SLOTS) this.s.treasuresActive.push(id);
+      if (global.YJMeta) global.YJMeta.collect('treasures', tr.id);
       this.pushLog(`보물 ${tr.icon} ${tr.name} 획득! (${tr.desc})`, 'treasure');
       this.emit('treasure', tr);
       this.emit('change');
@@ -635,8 +663,142 @@
       });
     }
 
+    /* --- 돌발 이벤트 --- */
+    eventAt(x, y) {
+      return (this.s.events || []).find(e => e.x === x && e.y === y && !e.gone) || null;
+    }
+    distToOwned(x, y) {
+      let d = 99;
+      this.s.tiles.forEach((t, i) => {
+        if (t.owner !== 'p') return;
+        d = Math.min(d, Math.abs(i % W - x) + Math.abs(Math.floor(i / W) - y));
+      });
+      return d;
+    }
+    pickEventType() {
+      const bag = [];
+      (YD.EVENTS || []).forEach(e => { for (let i = 0; i < (e.weight || 1); i++) bag.push(e); });
+      return bag.length ? bag[Math.floor(Math.random() * bag.length)] : null;
+    }
+    spawnEvent(typeId, x, y) {
+      if (!this.s) return null;
+      if (!this.s.events) this.s.events = [];
+      const E = typeId ? YD.EVENTS.find(e => e.id === typeId) : this.pickEventType();
+      if (!E) return null;
+      let tx = x, ty = y;
+      if (tx == null || ty == null) {
+        const cands = [];
+        this.s.tiles.forEach((t, i) => {
+          if (t.owner || t.t === 'base' || t.t === 'ruin') return;
+          if (this.eventAt(i % W, Math.floor(i / W))) return;
+          const px = i % W, py = Math.floor(i / W);
+          const d = this.distToOwned(px, py);
+          if (d < 2 || d > 7) return;
+          cands.push({ x: px, y: py, score: Math.random() * 10 - d });
+        });
+        if (!cands.length) return null;
+        cands.sort((a, b) => b.score - a.score);
+        tx = cands[0].x; ty = cands[0].y;
+      }
+      const ev = { id: ++this.s.eventSeq, type: E.id, x: tx, y: ty, born: this.s.clock, life: YD.EVENT_LIFE };
+      this.s.events.push(ev);
+      this.pushLog(`${E.icon} 돌발 이벤트 — ${E.name} (${tx},${ty}) · ${E.desc}`, 'warn');
+      this.emit('eventSpawn', ev);
+      this.emit('change');
+      return ev;
+    }
+    removeEvent(ev) {
+      if (!ev || !this.s) return;
+      this.s.events = (this.s.events || []).filter(e => e !== ev && e.id !== ev.id);
+      this.emit('change');
+    }
+    eventTick(dt) {
+      const s = this.s;
+      if (!s) return;
+      if (!s.events) s.events = [];
+      if (s.nextEvent == null) s.nextEvent = 40;
+      s.nextEvent -= dt;
+      if (s.nextEvent <= 0) {
+        const iv = YD.EVENT_INTERVAL || [75, 115];
+        s.nextEvent = iv[0] + Math.random() * (iv[1] - iv[0]);
+        if (s.events.length < (YD.EVENT_MAX || 3)) this.spawnEvent();
+      }
+      s.events.forEach(ev => {
+        if (!ev.life) return;
+        if (s.clock - ev.born <= ev.life) return;
+        if (s.activeBattle && !s.activeBattle.done && s.activeBattle.event && s.activeBattle.event.id === ev.id) return;
+        ev.gone = true;
+        const E = YD.EVENTS.find(e => e.id === ev.type);
+        this.pushLog(`${E ? E.icon + ' ' + E.name : '돌발 이벤트'}이(가) 사라졌습니다`, 'ai');
+      });
+      if (s.events.some(e => e.gone)) {
+        s.events = s.events.filter(e => !e.gone);
+        this.emit('change');
+      }
+    }
+    rollRange(a) {
+      const min = (a && a[0]) || 10, max = (a && a[1]) || min + 10;
+      return Math.round(min + Math.random() * (max - min));
+    }
+    unlockRandomHero() {
+      const pool = YD.HEROES.filter(h => !this.s.heroesOwned.includes(h.id));
+      if (!pool.length) return null;
+      const h = pool[Math.floor(Math.random() * pool.length)];
+      this.s.heroPool = (this.s.heroPool || []).filter(id => id !== h.id);
+      this.s.heroesOwned.push(h.id);
+      if (global.YJMeta) global.YJMeta.collect('heroes', h.id);
+      this.pushLog(`영웅 ${h.icon} ${h.name}이(가) 합류했습니다!`, 'hero');
+      this.emit('heroUnlock', h);
+      this.emit('change');
+      return h;
+    }
+    grantEventReward(ev) {
+      const E = (ev && YD.EVENTS.find(e => e.id === ev.type)) || {};
+      const gains = [];
+      (E.rewards || []).forEach(r => {
+        if (r.type === 'res') {
+          const amount = this.rollRange(r.amount);
+          this.s.res[r.res] = (this.s.res[r.res] || 0) + amount;
+          gains.push({ kind: 'res', res: r.res, amount, text: `${this.label(r.res)} +${amount}` });
+        } else if (r.type === 'resAll') {
+          const amount = this.rollRange(r.amount);
+          ['food', 'wood', 'iron'].forEach(k => { this.s.res[k] = (this.s.res[k] || 0) + amount; });
+          gains.push({ kind: 'resAll', amount, text: `식량·목재·철 +${amount}` });
+        } else if (r.type === 'treasure') {
+          if (Math.random() > (r.chance == null ? 1 : r.chance)) return;
+          const pool = YD.TREASURES.filter(t => !this.s.treasuresOwned.includes(t.id));
+          if (!pool.length) return;
+          const t = pool[Math.floor(Math.random() * pool.length)];
+          this.addTreasure(t.id);
+          gains.push({ kind: 'treasure', id: t.id, text: `${t.icon} ${t.name} 획득` });
+        } else if (r.type === 'hero') {
+          if (Math.random() > (r.chance == null ? 1 : r.chance)) return;
+          const h = this.unlockRandomHero();
+          if (h) gains.push({ kind: 'hero', id: h.id, text: `🎖 ${h.name} 합류` });
+          else {
+            const amount = this.rollRange([30, 60]);
+            this.s.res.scroll += amount;
+            gains.push({ kind: 'res', res: 'scroll', amount, text: `두루마리 +${amount}` });
+          }
+        }
+      });
+      this.emit('change');
+      return gains;
+    }
+
     /* --- 행군/전투 --- */
     tileDefenseForce(tile, x, y) {
+      const ev = this.eventAt(x, y);
+      if (ev) {
+        const E = YD.EVENTS.find(e => e.id === ev.type) || YD.EVENTS[0] || {};
+        const d = E.defense || { unit: 'spear', count: 12, level: 2 };
+        const scale = 1 + Math.min(0.85, this.s.clock / 1400);
+        return {
+          unit: d.unit, count: Math.max(6, Math.round(d.count * scale)),
+          level: d.level + Math.floor(this.s.clock / 900),
+          name: E.name || '돌발 이벤트', event: ev, garrison: true,
+        };
+      }
       const stationed = this.s.squads.find(s => s.state === 'idle' && s.x === x && s.y === y && s.count > 0);
       if (tile.owner === 'p' && stationed) {
         return { unit: stationed.unit, count: stationed.count, level: stationed.level, hero: stationed.hero, gear: stationed.gear, hp: stationed.hp, name: `${YD.UNITS[stationed.unit].name} 주둔군`, stationSquad: stationed };
@@ -652,7 +814,7 @@
       let count = 2 + tile.lv * 3;
       let level = Math.max(1, tile.lv - 1);
       if (tile.t === 'base') {
-        if (tile.owner === 'p') { count = 12 + this.s.buildings.capital.lv * 8; level = Math.max(2, this.s.buildings.capital.lv + 1); }
+        if (tile.owner === 'p') { count = Math.round((12 + this.s.buildings.capital.lv * 8) * (1 + 0.4 * this.perk('home_guard'))); level = Math.max(2, this.s.buildings.capital.lv + 1); }
         else {
           const ai = this.s.ai.find(a => a.id === tile.owner);
           const pw = ai ? ai.power : 10;
@@ -691,6 +853,11 @@
       if (!t) return { ok: false, why: '맵 밖' };
       if (t.owner === 'p') return { ok: false, why: '이미 내 영지' };
       if (t.t === 'ruin' && !this.ruinsOpen()) return { ok: false, why: '유적은 가을에 개방됩니다' };
+      const ev = this.eventAt(x, y);
+      if (ev) {
+        if (this.distToOwned(x, y) > 6) return { ok: false, why: '돌발 이벤트는 내 영지 6칸 이내에서만 공략할 수 있습니다' };
+        return { ok: true, event: true };
+      }
       const adjOwn = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
         const n = this.tile(x+dx, y+dy); return n && n.owner === 'p';
       });
@@ -707,6 +874,7 @@
       sec *= 1 / (U.move || 1);
       if (this.s.forts.some(f => Math.abs(f.x - x) + Math.abs(f.y - y) <= 3)) sec *= 0.5;
       sec *= 1 - this.treasuryEffect('marchSpeed');
+      sec *= 1 - 0.08 * this.perk('march');
       return Math.max(0.9, sec);
     }
 
@@ -722,11 +890,32 @@
       return true;
     }
 
+    canDefend(sq, x, y) {
+      if (!sq || sq.state !== 'idle' || sq.march) return { ok: false, why: '주둔시킬 수 있는 부대가 없습니다' };
+      const t = this.tile(x, y);
+      if (!t) return { ok: false, why: '맵 밖' };
+      if (t.owner !== 'p') return { ok: false, why: '내 영지에만 주둔할 수 있습니다' };
+      if (sq.x === x && sq.y === y) return { ok: false, why: '이미 주둔 중입니다' };
+      return { ok: true };
+    }
+    defendSquad(sqIdx, x, y) {
+      const sq = this.s.squads[sqIdx]; if (!sq) return false;
+      const c = this.canDefend(sq, x, y);
+      if (!c.ok) { this.emit('deny', c.why); return false; }
+      const dur = Math.max(0.8, this.marchTime(sq, x, y) * 0.75);
+      sq.march = { from: { x: sq.x, y: sq.y }, to: { x, y }, t: 0, dur, defend: true };
+      sq.state = 'march';
+      this.pushLog(`${YD.UNITS[sq.unit].icon} ${YD.UNITS[sq.unit].name} 부대 방어 주둔 → (${x},${y}) · ${dur.toFixed(1)}초`, 'army');
+      this.emit('change');
+      return true;
+    }
+
     resolveArrival(sq) {
       const m = sq.march;
       const x = m.to.x, y = m.to.y;
       sq.x = x; sq.y = y; sq.march = null; sq.state = 'battle';
       const tile = this.tile(x, y);
+      const ev = this.eventAt(x, y);
       const def = this.tileDefenseForce(tile, x, y);
       const atkForce = {
         unit: sq.unit, count: sq.count, level: sq.level, hero: sq.hero, gear: sq.gear,
@@ -738,10 +927,17 @@
         name: def.name, mods: this.combatMods(),
       };
       const tl = simulateBattle(atkForce, defForce);
+      const E = ev ? (YD.EVENTS.find(e => e.id === ev.type) || {}) : null;
       const battle = {
         id: ++this.s.battleSeq, tl, t: 0, x, y,
         sq, tile, def, attacker: 'p', defender: tile.owner || 'neutral',
-        aName: atkForce.name, bName: defForce.name, done: false, visible: true,
+        kind: ev ? 'event' : 'player', event: ev || null,
+        aName: atkForce.name, bName: defForce.name,
+        aUnit: atkForce.unit, bUnit: defForce.unit,
+        heroA: sq.hero || null, heroB: def.hero || null,
+        colorA: '#3fc46a',
+        colorB: ev ? (E.color || '#c9a7ff') : (this.ownerColor(tile.owner) || '#e8524a'),
+        pSide: 'a', done: false, visible: true,
       };
       this.s.activeBattle = battle;
       this.s.stats.battles++;
@@ -750,17 +946,20 @@
     }
 
     finishBattle(battle) {
+      if (battle.kind === 'ai') return this.finishAiBattle(battle);
+      if (battle.kind === 'event') return this.finishEventBattle(battle);
+      return this.finishPlayerBattle(battle);
+    }
+
+    finishPlayerBattle(battle) {
       const tl = battle.tl, sq = battle.sq, tile = battle.tile;
       const win = tl.winner === 'a';
-      const aLive = Math.max(0, tl.a.live);
       this.s.stats.wins += win ? 1 : 0;
       this.s.stats.losses += win ? 0 : 1;
       if (win) {
         const prevOwner = tile.owner;
         tile.owner = 'p';
         sq.hp = Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp);
-        sq.x = tile.x != null ? tile.x : battle.x;
-        // 타일 좌표는 battle에서
         sq.x = battle.x; sq.y = battle.y;
         this.s.stats.cap++;
         this.pushLog(`점령 성공! ${this.ruinName(battle.x, battle.y) ? this.ruinName(battle.x, battle.y) + ' ' : ''}(${battle.x},${battle.y}) Lv.${tile.lv} · 잔존 ${sq.count}명`, 'win');
@@ -786,21 +985,169 @@
         this.pushLog(`공격 실패 — 병사 ${Math.round(sq.count / 0.55)}명 중 ${sq.count}명 생환, 본진 후퇴`, 'lose');
       }
       sq.state = 'idle';
+      this.emit('capture', { win, x: battle.x, y: battle.y });
+      this.emit('change');
+      this.checkEnd();
+    }
+
+    /* --- 돌발 이벤트 공략 결과 --- */
+    finishEventBattle(battle) {
+      const tl = battle.tl, sq = battle.sq, ev = battle.event;
+      const win = tl.winner === 'a';
+      const E = ev ? (YD.EVENTS.find(e => e.id === ev.type) || {}) : {};
+      this.s.stats.wins += win ? 1 : 0;
+      this.s.stats.losses += win ? 0 : 1;
+      if (win) {
+        sq.hp = Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp);
+        sq.x = battle.x; sq.y = battle.y;
+        this.s.stats.events = (this.s.stats.events || 0) + 1;
+        const gained = this.grantEventReward(ev);
+        if (E.occupy) { battle.tile.owner = 'p'; this.s.stats.cap++; }
+        this.pushLog(`🎲 ${E.name || '돌발 이벤트'} 클리어! (${battle.x},${battle.y})`, 'win');
+        this.removeEvent(ev);
+        this.emit('eventDone', { ev, type: ev && ev.type, gained, x: battle.x, y: battle.y, name: E.name });
+      } else {
+        sq.count = Math.max(1, Math.round(sq.count * 0.6));
+        sq.hp = this.hpPer(sq) * sq.count * 0.5;
+        const home = this.baseTile('p');
+        sq.x = home.x; sq.y = home.y;
+        this.pushLog(`🎲 ${E.name || '돌발 이벤트'} 공략 실패 — 본진 후퇴`, 'lose');
+      }
+      sq.state = 'idle';
+      this.emit('change');
+      this.checkEnd();
+    }
+
+    /* --- AI 행군 결산 --- */
+    finishAiBattle(battle) {
+      const tl = battle.tl, m = battle.march, tile = battle.tile;
+      const ai = this.s.ai.find(a => a.id === m.ai);
+      const win = tl.winner === 'a';
+      const x = battle.x, y = battle.y;
+      const prev = tile.owner;
+      if (win) {
+        if (!ai || !ai.alive) return;
+        tile.owner = ai.id;
+        if (tile.t === 'ruin') tile.rl = Math.max(tile.rl, 1);
+        if (battle.sq) {
+          battle.sq.count = Math.max(1, Math.round(battle.sq.count * 0.5));
+          battle.sq.hp = this.hpPer(battle.sq) * battle.sq.count * 0.45;
+          const home = this.baseTile('p');
+          battle.sq.x = home.x; battle.sq.y = home.y; battle.sq.state = 'idle';
+        }
+        this.pushLog(`${ai.name}이(가) (${x},${y}) ${this.tileName(x, y)} 점령${prev === 'p' ? ' — 내 영지 상실!' : ''}`, prev === 'p' ? 'lose' : 'ai');
+        if (tile.t === 'base' && prev && prev !== 'p') {
+          const victim = this.s.ai.find(a => a.id === prev);
+          if (victim) { victim.alive = false; this.pushLog(`${victim.name} 본진이 함락되었습니다`, 'ai'); }
+        }
+        ai.power = Math.max(6, ai.power * 0.92);
+        this.emit('alarmClear', { x, y });
+      } else {
+        if (ai) ai.power = Math.max(6, ai.power * 0.70);
+        if (battle.sq) {
+          const maxHp = battle.sq.count * this.hpPer(battle.sq);
+          battle.sq.hp = Math.max(1, Math.min(maxHp, tl.b.hp));
+        }
+        this.s.stats.defends = (this.s.stats.defends || 0) + 1;
+        if (battle.defender === 'p') this.pushLog(`${ai ? ai.name : '적군'}의 행군을 격퇴했습니다! (${x},${y})`, 'win');
+        else this.pushLog(`${ai ? ai.name : '적군'}의 행군이 (${x},${y})에서 막혔습니다`, 'ai');
+        this.emit('defendWin', { x, y });
+      }
       this.emit('change');
       this.checkEnd();
     }
 
     /* --- AI --- */
+    aiOrigin(ai, x, y) {
+      let best = { x: ai.x, y: ai.y }, bd = 999;
+      this.s.tiles.forEach((t, i) => {
+        if (t.owner !== ai.id) return;
+        const tx = i % W, ty = Math.floor(i / W);
+        const d = Math.abs(tx - x) + Math.abs(ty - y);
+        if (d < bd) { bd = d; best = { x: tx, y: ty }; }
+      });
+      return best;
+    }
+    startAiMarch(ai, x, y, opts) {
+      const s = this.s;
+      if (!ai || !ai.alive) return null;
+      opts = opts || {};
+      const from = this.aiOrigin(ai, x, y);
+      const dist = Math.abs(from.x - x) + Math.abs(from.y - y);
+      const dur = opts.dur || clamp(4 + dist * 0.30 + Math.random() * 1.2, 4, 8);
+      const m = {
+        id: 'am' + (s.marchSeq++), ai: ai.id, from,
+        to: { x, y }, t: 0, dur, color: ai.color, power: ai.power,
+      };
+      s.aiMarches.push(m);
+      const tile = this.tile(x, y);
+      const isPlayer = !!tile && tile.owner === 'p';
+      const isRuin = !!tile && tile.t === 'ruin';
+      if (isPlayer || isRuin) {
+        this.pushLog(`⚠ ${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 방면으로 행군 중 — ${Math.round(dur)}초`, 'warn');
+        this.emit('alarm', { aiId: ai.id, aiName: ai.name, color: ai.color, x, y, dur, march: m });
+      } else {
+        this.pushLog(`${ai.name} 군세가 (${x},${y})로 행군을 시작했습니다`, 'ai');
+      }
+      this.emit('change');
+      return m;
+    }
+    resolveAiMarch(m) {
+      const s = this.s;
+      const ai = s.ai.find(a => a.id === m.ai);
+      if (!ai || !ai.alive) return null;
+      const tile = this.tile(m.to.x, m.to.y);
+      if (!tile || tile.owner === ai.id) return null;
+      const x = m.to.x, y = m.to.y;
+      const stationed = this.s.squads.find(sq => sq.state === 'idle' && sq.x === x && sq.y === y && !sq.march && sq.count > 0);
+      const unit = ai.unit || 'cavalry';
+      const count = clamp(Math.round(5 + m.power * 0.35), 5, 36);
+      const level = clamp(1 + Math.floor(m.power / 18), 1, 4);
+      const atkForce = { unit, count, level, hero: null, gear: {}, name: `${ai.name} 군세`, mods: {} };
+      const def = this.tileDefenseForce(tile, x, y);
+      const defForce = {
+        unit: def.unit, count: def.count, level: def.level, hero: def.hero || null,
+        gear: def.gear || {}, hp: def.hp != null ? def.hp : null, name: def.name, mods: this.combatMods(),
+      };
+      const tl = simulateBattle(atkForce, defForce);
+      const isPlayer = tile.owner === 'p';
+      const battle = {
+        id: ++s.battleSeq, tl, t: 0, x, y, tile, def,
+        kind: 'ai', march: m, sq: stationed || null,
+        attacker: ai.id, defender: tile.owner || 'neutral',
+        aName: atkForce.name, bName: defForce.name,
+        aUnit: atkForce.unit, bUnit: defForce.unit,
+        heroA: null, heroB: def.hero || null,
+        colorA: ai.color, colorB: '#3fc46a',
+        pSide: isPlayer ? 'b' : 'a', event: null, done: false,
+      };
+      s.activeBattle = battle;
+      s.stats.battles++;
+      if (isPlayer) this.pushLog(`${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 공격!`, 'lose');
+      this.emit('battle', battle);
+      return battle;
+    }
+
     aiTick(dt) {
       const s = this.s;
+      if (!s.aiMarches) s.aiMarches = [];
+      // 1) 진행 중인 행군 → 도착 시 실제 교전
+      for (let i = s.aiMarches.length - 1; i >= 0; i--) {
+        const m = s.aiMarches[i];
+        if (s.activeBattle && !s.activeBattle.done) continue; // 전투 연출이 끝날 때까지 대기
+        m.t += dt;
+        if (m.t >= m.dur) { s.aiMarches.splice(i, 1); this.resolveAiMarch(m); }
+      }
+
+      // 2) 새 행군 결정
       s.ai.forEach(ai => {
         if (!ai.alive) return;
-        ai.power += dt * 0.055;
+        ai.power += dt * 0.07;
         ai.next -= dt;
         if (ai.next > 0) return;
         const ownCount = s.tiles.filter(t => t.owner === ai.id).length;
-        ai.next = Math.max(9, 14 + ownCount * 0.8 - ai.aggression * 4) + Math.random() * 4;
-        // 후보: AI 영지와 인접한 비(非)AI 타일
+        ai.next = Math.max(10, 15 + ownCount * 0.8 - ai.aggression * 5) + Math.random() * 5;
+        if (s.aiMarches.some(m => m.ai === ai.id)) return; // 세력당 한 번에 하나
         const own = [];
         s.tiles.forEach((t, i) => { if (t.owner === ai.id) own.push(i); });
         if (!own.length) { ai.alive = false; return; }
@@ -808,22 +1155,22 @@
         own.forEach(i => {
           const x = i % W, y = Math.floor(i / W);
           [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => {
-            const nx = x+dx, ny = y+dy;
-            if (!inMap(nx,ny)) return;
-            const j = idx(nx,ny), t = s.tiles[j];
+            const nx = x + dx, ny = y + dy;
+            if (!inMap(nx, ny)) return;
+            const j = idx(nx, ny), t = s.tiles[j];
             if (t.owner === ai.id) return;
+            if (this.eventAt(nx, ny)) return;
             if (t.t === 'ruin' && !this.ruinsOpen()) return;
-            const key = nx+','+ny;
-            if (!cands.has(key)) cands.set(key, { x: nx, y: ny, t, score: 0 });
+            const key = nx + ',' + ny;
+            if (!cands.has(key)) cands.set(key, { x: nx, y: ny, t });
           });
         });
         const list = [...cands.values()];
         if (!list.length) return;
-        // 유적 우선, 그다음 레벨 높은 땅, 가끔 플레이어 영지 공격
         list.sort((p, q) => {
           const sp = (p.t.t === 'ruin' ? 60 : 0) + p.t.lv * 4 + (p.t.owner === 'p' ? 8 + ai.aggression * 20 : 0) + Math.random() * 6;
-          const sq = (q.t.t === 'ruin' ? 60 : 0) + q.t.lv * 4 + (q.t.owner === 'p' ? 8 + ai.aggression * 20 : 0) + Math.random() * 6;
-          return sq - sp;
+          const sq2 = (q.t.t === 'ruin' ? 60 : 0) + q.t.lv * 4 + (q.t.owner === 'p' ? 8 + ai.aggression * 20 : 0) + Math.random() * 6;
+          return sq2 - sp;
         });
         const pick = list[0];
         const def = this.tileDefenseForce(pick.t, pick.x, pick.y);
@@ -832,40 +1179,22 @@
         const myPower = ai.power * 22;
         const isPlayerTile = pick.t.owner === 'p';
         const isBase = pick.t.t === 'base';
-        const need = isBase ? 4.0 : (isPlayerTile ? 1.7 : 1.15);
+        const need = isBase ? 3.4 : (isPlayerTile ? 1.25 : 1.1);
         if (myPower < defPower * need) {
-          if (isPlayerTile && myPower > defPower * 0.8) {
-            this.pushLog(`${ai.name}이(가) (${pick.x},${pick.y})를 노리고 있습니다`, 'warn');
-          }
-          return;
-        }
-        if (isPlayerTile && Math.random() > (isBase ? 0.10 : 0.35)) return;
-        const prev = pick.t.owner;
-        pick.t.owner = ai.id;
-        if (pick.t.t === 'ruin') pick.t.rl = Math.max(pick.t.rl, 1);
-        if (prev === 'p' && pick.t.t !== 'base') {
-          const stationed = this.s.squads.find(sq => sq.state === 'idle' && sq.x === pick.x && sq.y === pick.y);
-          if (stationed) {
-            stationed.count = Math.max(1, Math.round(stationed.count * 0.55));
-            stationed.hp = this.hpPer(stationed) * stationed.count * 0.5;
-            const home = this.baseTile('p');
-            stationed.x = home.x; stationed.y = home.y;
-            this.pushLog(`${YD.UNITS[stationed.unit].name} 부대가 본진으로 후퇴했습니다`, 'lose');
+          const raid = isPlayerTile && !isBase && myPower > defPower * 0.5 && Math.random() < 0.18;
+          if (!raid) {
+            if (isPlayerTile && myPower > defPower * 0.7) {
+              this.pushLog(`${ai.name}이(가) (${pick.x},${pick.y})를 노리고 있습니다`, 'warn');
+            }
+            return;
           }
         }
-        this.pushLog(`${ai.name}이(가) (${pick.x},${pick.y}) ${this.tileName(pick.x, pick.y)} 점령${prev === 'p' ? ' — 내 영지 상실!' : ''}`, prev === 'p' ? 'lose' : 'ai');
-        ai.power = Math.max(6, ai.power * 0.94);
-        if (pick.t.t === 'base' && prev === 'p') {
-          this.s.over = { win: false, why: '본진이 함락되었습니다' };
-          this.emit('over', this.s.over);
-        }
-        if (pick.t.t === 'base' && prev && prev !== 'p') {
-          const victim = this.s.ai.find(a => a.id === prev);
-          if (victim) victim.alive = false;
-        }
-        this.emit('change');
+        if (isPlayerTile && Math.random() > (isBase ? 0.35 : 0.7)) return;
+        this.startAiMarch(ai, pick.x, pick.y);
+        ai.power = Math.max(6, ai.power * 0.97);
       });
-      // AI 유적 증축
+
+      // 3) AI 유적 증축
       if (Math.floor(this.s.clock * 10) % 40 === 0) {
         s.tiles.forEach(t => {
           if (t.t === 'ruin' && t.owner && t.owner !== 'p' && t.rl < 10) {
@@ -895,11 +1224,21 @@
     endGame(win, why) {
       if (this.s.over) return;
       const rank = this.ranking();
-      this.s.over = { win, why, rank };
+      this.s.over = { win, why, rank, merit: null };
       this.s.paused = true;
       this.pushLog(win ? `승리! ${why}` : `패배 — ${why}`, win ? 'win' : 'lose');
+      this.awardMerits();
       this.emit('over', this.s.over);
       this.save(true);
+    }
+    awardMerits() {
+      if (!global.YJMeta || !this.s.over || this.s.over.merit) return null;
+      const r = global.YJMeta.award(this);
+      if (r) {
+        this.s.over.merit = r;
+        this.pushLog(`🏆 공적 +${r.total} 획득 (누적 ${r.merits})`, 'hero');
+      }
+      return r;
     }
 
     /* --- 유적 증축 --- */
@@ -969,12 +1308,25 @@
         }
       });
 
-      // 행군
+      // 행군 (공격 · 방어 주둔)
       s.squads.forEach(sq => {
-        if (sq.march) {
-          sq.march.t += dt;
-          if (sq.march.t >= sq.march.dur) this.resolveArrival(sq);
-        }
+        if (!sq.march) return;
+        sq.march.t += dt;
+        if (sq.march.t < sq.march.dur) return;
+        if (sq.march.defend) {
+          const m = sq.march;
+          sq.march = null; sq.state = 'idle';
+          const dtile = this.tile(m.to.x, m.to.y);
+          if (!dtile || dtile.owner !== 'p') {
+            const home0 = this.baseTile('p');
+            sq.x = home0.x; sq.y = home0.y;
+            this.pushLog(`${YD.UNITS[sq.unit].name} 부대가 도착 전에 땅을 잃어 본진으로 복귀했습니다`, 'lose');
+          } else {
+            sq.x = m.to.x; sq.y = m.to.y;
+            this.pushLog(`${YD.UNITS[sq.unit].icon} ${YD.UNITS[sq.unit].name} 부대가 (${sq.x},${sq.y})에 방어 주둔했습니다`, 'army');
+          }
+          this.emit('change');
+        } else this.resolveArrival(sq);
       });
 
       // 전투 재생
@@ -1001,6 +1353,9 @@
       // AI
       this.aiTick(dt);
 
+      // 돌발 이벤트 (생성 · 소멸)
+      this.eventTick(dt);
+
       // 업적 · 승리 판정 (1초 간격)
       if (!this._lastSec || s.clock - this._lastSec >= 1) {
         this._lastSec = s.clock;
@@ -1019,19 +1374,23 @@
       const s = this.s;
       return {
         v: s.v, seed: s.seed, clock: s.clock, speed: s.speed, started: s.started,
-        over: s.over ? { win: s.over.win, why: s.over.why } : null,
+        over: s.over ? { win: s.over.win, why: s.over.why, merit: s.over.merit || null } : null,
         res: s.res,
         tiles: s.tiles.map(t => [t.t, t.lv, t.owner, t.rl || 0]),
         buildings: s.buildings, forts: s.forts,
         squads: s.squads.filter(sq => !sq.march || true).map(sq => ({
           id: sq.id, unit: sq.unit, count: sq.count, level: sq.level, x: sq.x, y: sq.y,
           hp: sq.hp, hero: sq.hero, gear: sq.gear, state: sq.state,
-          march: sq.march ? { from: sq.march.from, to: sq.march.to, t: Math.min(sq.march.t, sq.march.dur), dur: sq.march.dur } : null,
+          march: sq.march ? { from: sq.march.from, to: sq.march.to, t: Math.min(sq.march.t, sq.march.dur), dur: sq.march.dur, defend: !!sq.march.defend } : null,
         })),
         squadSeq: s.squadSeq,
         heroPool: s.heroPool, heroesOwned: s.heroesOwned,
         treasuresOwned: s.treasuresOwned, treasuresActive: s.treasuresActive,
         ai: s.ai, log: s.log.slice(-40), stats: s.stats, achievements: s.achievements,
+        events: (s.events || []).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, born: e.born, life: e.life })),
+        nextEvent: s.nextEvent, eventSeq: s.eventSeq,
+        aiMarches: (s.aiMarches || []).map(m => ({ id: m.id, ai: m.ai, from: m.from, to: m.to, t: Math.min(m.t, m.dur), dur: m.dur, color: m.color, power: m.power })),
+        marchSeq: s.marchSeq, perks: s.perks,
       };
     }
     save(silent) {
@@ -1064,8 +1423,12 @@
         squads: d.squads.map(sq => Object.assign({}, sq, { state: sq.march ? 'march' : 'idle' })),
         squadSeq: d.squadSeq, heroPool: d.heroPool, heroesOwned: d.heroesOwned,
         treasuresOwned: d.treasuresOwned || [], treasuresActive: d.treasuresActive || [],
-        ai: d.ai, log: d.log || [], stats: d.stats || { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0 },
+        ai: d.ai, log: d.log || [], stats: d.stats || { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0 },
         achievements: d.achievements || [], activeBattle: null, battleSeq: 0,
+        events: (d.events || []).map(e => Object.assign({}, e)),
+        nextEvent: d.nextEvent == null ? 40 : d.nextEvent, eventSeq: d.eventSeq || 1,
+        aiMarches: (d.aiMarches || []).map(m => Object.assign({}, m)),
+        marchSeq: d.marchSeq || 1, perks: d.perks || this.perkLevels(),
       };
       if (this.s.over) this.s.paused = true;
       this.emit('loaded');
