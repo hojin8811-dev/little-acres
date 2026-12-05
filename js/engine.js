@@ -469,7 +469,7 @@
     prodMultFor(res) {
       const season = this.season();
       let m = (season.prodMult && season.prodMult[res]) || 1;
-      if (res === 'food' && season.id === 'winter' && !this.hasTreasure('frost_lantern')) m = Math.min(m, 0.7);
+      if (res === 'food' && season.id === 'winter') m = this.hasTreasure('frost_lantern') ? 1 : Math.min(m, 0.7);
       this.s.treasuresActive.forEach(id => {
         const tr = YD.TREASURES.find(x => x.id === id);
         if (tr && tr.effect.type === 'prodMult' && (!tr.effect.resource || tr.effect.resource === res)) m *= 1 + tr.effect.value;
@@ -1476,7 +1476,7 @@
       const def = this.tileDefenseForce(tile, x, y);
       const defForce = {
         unit: def.unit, count: def.count, level: def.level, hero: def.hero || null,
-        gear: def.gear || {}, hp: def.hp != null ? def.hp : null, name: def.name, mods: this.combatMods(false),
+        gear: def.gear || {}, hp: def.hp != null ? def.hp : null, name: def.name, mods: tile.owner === 'p' ? this.combatMods() : this.combatMods(false),
       };
       const tl = simulateBattle(atkForce, defForce, { wind: !!this.season().wind });
       const isPlayer = tile.owner === 'p';

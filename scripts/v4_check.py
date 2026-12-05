@@ -139,6 +139,8 @@ async def main():
           g.s.clock=YD.SEASON_SEC+1; const mSummer=g.marchTime(sq,t.x,t.y); const fSummer=g.prodMultFor('food');
           g.s.clock=YD.SEASON_SEC*2+1; const autumn={ruin:g.ruinsOpen(),bow:g.combatMods().bowMult,wind:g.season().wind};
           g.s.clock=YD.SEASON_SEC*3+1; const winter={food:g.prodMultFor('food'),ice:g.season().ice};
+          g.s.treasuresOwned=['frost_lantern']; g.s.treasuresActive=['frost_lantern']; const lantern=g.prodMultFor('food');
+          g.s.treasuresOwned=[]; g.s.treasuresActive=[];
           const river=YJ.riverTiles().find(r=>r.t==='river');
           const blockedAutumn=(()=>{g.s.clock=YD.SEASON_SEC*2+1; return g.isBlocked(g.tile(river.x,river.y));})();
           const blockedWinter=(()=>{g.s.clock=YD.SEASON_SEC*3+1; return g.isBlocked(g.tile(river.x,river.y));})();
@@ -146,7 +148,7 @@ async def main():
           const rr=YJ.riverTiles().find(r=>r.t==='river'&&r.y>0&&g.tile(r.x,r.y-1)&&!g.tile(r.x,r.y-1).owner);
           let iceRoute=false;
           if(rr){ g.s.clock=YD.SEASON_SEC*3+1; const tl=g.tile(rr.x,rr.y); tl.t='river'; tl.owner='p'; const sq=s.squads[0]; sq.x=rr.x; sq.y=rr.y; iceRoute=g.canAttack(sq,rr.x,rr.y-1).ok; tl.owner=null; sq.x=b.x; sq.y=b.y; }
-          return {mSpring:+mSpring.toFixed(3),mSummer:+mSummer.toFixed(3),fSpring,fSummer,autumn,winter,blockedAutumn,blockedWinter,iceRoute,rr};
+          return {mSpring:+mSpring.toFixed(3),mSummer:+mSummer.toFixed(3),fSpring,fSummer,autumn,winter,lantern,blockedAutumn,blockedWinter,iceRoute,rr};
         }""")
         check('C1 봄 행군 +10%', abs(season['mSpring'] - season['mSummer'] * 0.9) < 0.002, season)
         check('C2 여름 식량 +15%', abs(season['fSummer'] - 1.15) < 1e-9 and season['fSpring'] == 1, season)
@@ -165,6 +167,7 @@ async def main():
         # 계절별 지도 색/아이스 타일
         ice = await pg.evaluate("(()=>{const t=YJ.riverTiles()[0]; const tt=YJ.game.tile(t.x,t.y); return {ice:YJ.game.isIceTile(tt), type:tt.t, count:YJ.riverTiles().length}})()")
         check('C8 겨울 얼음 타일 렌더 상태', ice['ice'] and ice['count'] >= 20, ice)
+        check('C9 서리 등불 겨울 식량 감소 무효', abs(season['lantern'] - 1) < 1e-9, season['lantern'])
 
         # ================= D. 군주 책략 =================
         flip = await pg.evaluate("""()=>{

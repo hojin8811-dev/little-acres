@@ -68,5 +68,5 @@ OS 이모지 대신 **직접 그린 인라인 SVG 아이콘 40여 종**(자원·
 
 - 구조: `index.html` · `css/style.css` · `js/{data,engine,ui,battlefx,sfx,meta,main}.js`
 - 데이터만 고치면 새 병종·영웅·보물·이벤트·**장수·책략·세력 특전**이 자동 반영됩니다 (`js/data.js`).
-- 검증: `scripts/v4_check.py` **77/77 PASS** (390×844 주 뷰포트 + PC 1280×800 + 가로 844×390), `scripts/v4_live.py` **21/21 PASS** (라이브)
+- 검증: `scripts/v4_check.py` **78/78 PASS** (390×844 주 뷰포트 + PC 1280×800 + 가로 844×390), `scripts/v4_live.py` **21/21 PASS** (라이브)
 - 캐시: `sw.js` `CACHE='yj-v4'` + `?v=4` — 파일을 고치면 둘을 함께 올립니다.
