@@ -123,6 +123,8 @@ async def main():
         check('C3 효과음 6종 준비', need.issubset(set(s2['names'])) and s2['ctx'], s2['names'])
 
         await pg.evaluate("YJ.give({food:2500,wood:2500,iron:2500,scroll:2500})")
+        # 검증 중 AI 자동 행군이 끼어들지 않게 잠시 억제 (D10에서 복원)
+        await pg.evaluate("()=>{YJ.state.ai.forEach(a=>{a.next=1e6}); YJ.state.aiMarches=[];}")
         await pg.evaluate("()=>{YJ.state.heroesOwned=['zhugeliang'];YJ.state.squads[0].hero='zhugeliang';YJ.state.heroPool=YJ.state.heroPool.filter(x=>x!=='zhugeliang');YJ.game.emit('change');}")
         await pg.click('.spd[data-speed="3"]')
         target = await pg.evaluate("""() => { const g = YJ.game, s = g.activeSquad();
@@ -221,6 +223,20 @@ async def main():
             if resv['marches'] == 0: break
         check('D9 행군 결산/경보 해제', resv and resv['marches'] == 0 and not resv['banner'], resv)
 
+        # 빈집 역공: 그 세력이 행군 중이면 자기 영지 수비가 약해진다
+        ai_tile = await pg.evaluate("""()=>{const busy=new Set(YJ.aiMarches().map(m=>m.ai));
+          for(let i=0;i<YJ.state.tiles.length;i++){const t=YJ.state.tiles[i];
+            if(t.owner && t.owner!=='p' && !busy.has(t.owner))
+              return {x:i%21,y:Math.floor(i/21),owner:t.owner};}
+          return null;}""")
+        bp = await pg.evaluate("(t)=>YJ.game.tilePower(t.x,t.y)", ai_tile) if ai_tile else 0
+        m2 = await pg.evaluate("(a)=>YJ.forceAiMarch(a.x,a.y,a.owner)", ai_tile) if ai_tile else None
+        await pg.wait_for_timeout(350)
+        ap = await pg.evaluate("(t)=>YJ.game.tilePower(t.x,t.y)", ai_tile) if ai_tile else 0
+        if m2:
+            await pg.evaluate("(id)=>{YJ.state.aiMarches=YJ.state.aiMarches.filter(m=>m.id!==id);}", m2['id'])
+        check('D12 빈집 역공(행군 중 AI 수비 약화)', bool(m2) and ap < bp, f'{bp} → {ap}')
+
         # ================= E. 돌발 이벤트 =================
         ev = await pg.evaluate("""() => { const g=YJ.game, s=g.activeSquad();
           for (let y=19;y>=2;y--) for (let x=19;x>=2;x--){ const t=g.tile(x,y);
@@ -277,6 +293,7 @@ async def main():
 
         # ================= D-2. AI 확장 =================
         counts0 = await pg.evaluate("YJ.counts()")
+        await pg.evaluate("YJ.state.ai.forEach(a=>{a.next=0.5+Math.random()})")
         await pg.evaluate("YJ.skip(90)")
         counts1 = await pg.evaluate("YJ.counts()")
         ai0 = sum(v for k, v in counts0.items() if k not in ('p', 'neutral'))

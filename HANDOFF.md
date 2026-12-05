@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=2 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v2_check.py` **59/59 PASS** (로컬), `scripts/v2_live.py` (라이브), 스크린샷 `preview/v2/` |
+| 검증 | `scripts/v2_check.py` **60/60 PASS** (로컬), `scripts/v2_live.py` (라이브), 스크린샷 `preview/v2/` |
 | 세이브 | localStorage 키 `yj_save_v1` (v1 세이브 그대로 호환 · 2.5초 자동 저장) |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전) |
 | 캐시 | `sw.js` `CACHE = 'yj-v2'` + `?v=2` — **파일을 고치면 둘을 함께 올릴 것** |
@@ -16,7 +16,7 @@
 ### v2에 들어간 것
 - **도트 미니 전장** (`js/battlefx.js`): 전투 카드 안 캔버스에 병사 대열·궁병 화살·기병 돌진·데미지 플로팅 숫자·분노 스킬 컷인. `simulateBattle`의 프레임을 그대로 그려 HP바와 어긋나지 않는다. 카드의 ✕로 잠시 치울 수 있다.
 - **Web Audio 효과음** (`js/sfx.js`): 출진·칼부딪힘·스킬·점령·승전고·패배·경보·이벤트·업그레이드 9종 합성. 첫 제스처에서 컨텍스트 활성화, 기본 ON, 🔊 토글 상태 저장(`yj_sound`).
-- **AI 행군** (`engine.aiTick` → `startAiMarch` → `resolveAiMarch`): AI도 세력색 화살표를 띄우고 4~8초 뒤 실제 교전. 플레이어 영지/유적이 대상이면 `alarm` 이벤트 → 경보 배너+경보음. `defendSquad`로 아군 부대를 주둔시켜 방어전(`kind:'ai'`, `pSide:'b'`)을 치른다.
+- **AI 행군** (`engine.aiTick` → `startAiMarch` → `resolveAiMarch`): AI도 세력색 화살표를 띄우고 4~8초 뒤 실제 교전. 플레이어 영지/유적이 대상이면 `alarm` 이벤트 → 경보 배너+경보음. `defendSquad`로 아군 부대를 주둔시켜 방어전(`kind:'ai'`, `pSide:'b'`)을 치른다. 행군 중인 세력의 영지는 수비 병력이 40% 줄어(`aiIsMarching`) 빈집 역공이 가능하다.
 - **돌발 이벤트** (`YD.EVENTS` · `eventTick` · `grantEventReward`): 75~115초 간격, 최대 3개, 170초 유지. 황건적(영지 획득+자원) · 유랑 상인(자원/보물) · 고대 유적(보물 확정) · 보급 마차(영웅 확정). 내 영지 6칸 이내에서만 공략 가능.
 - **회차 메타** (`js/meta.js` · `YD.PERKS`): 결산 시 공적 지급(점수/승리/영지/유적/보물/영웅/교전/이벤트), 최고 점수·최근 12판 기록, 영웅·보물·전용명검 도감. 공적 상점 5종(원로의 비축·명장 지참·본진 수비 강화·병영 확장·역참 정비)이 새 게임 시작에 적용된다.
 - **전투 버그 수정**: v1에서 영웅 액티브 스킬이 `self.dps` 미정의로 `NaN` 피해를 내 오히려 패배하던 문제, 방패병의 궁병 피해 감소(`resist`)가 적용되지 않던 문제를 고쳤다.
@@ -142,7 +142,7 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 - AI 세력 수가 늘면 `aiTick`이 그대로 처리합니다(승리 조건 "적 본진 전멸"도 자동).
 
 ### 2-8. 추가 후 체크리스트
-1. `python3 scripts/v2_check.py` → 59/59 유지 확인
+1. `python3 scripts/v2_check.py` → 60/60 유지 확인
 2. `sw.js`의 `CACHE`와 `index.html`·`sw.js`의 `?v=` 쿼리 갱신
 3. 세이브 호환: 기존 세이브에 새 id가 없어도 로드됩니다. **id를 바꾸면** 옛 세이브의 해당 항목이 사라집니다.
 4. 커밋 메시지 예: `feat(v2.1): 산적 소굴 이벤트 추가`
@@ -164,7 +164,7 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 | `js/battlefx.js` | `YJBattle.draw` — 미니 전장 도트 렌더 |
 | `js/ui.js` | `UI.draw`(캔버스) · `UI.renderPanel`(탭 5종) · 경보 배너 · 공적 상점/도감 |
 | `js/main.js` | `YJ` 디버그 API(`YJ.state`, `YJ.skip`, `YJ.give`, `YJ.forceAiMarch`, `YJ.spawnEvent`, `YJ.meta`, `YJ.buyPerk`, `YJ.overflow`), 뒤로가기 가드 |
-| `scripts/v2_check.py` | 로컬 검증 59항목 |
+| `scripts/v2_check.py` | 로컬 검증 60항목 |
 | `scripts/v2_live.py` | 라이브 URL 실동작 검증 |
 | `scripts/play_sim.py` | 점령→성장→유적→겨울 자동 플레이 시뮬레이션 |
 

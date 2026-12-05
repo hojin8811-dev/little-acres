@@ -819,6 +819,7 @@
           const ai = this.s.ai.find(a => a.id === tile.owner);
           const pw = ai ? ai.power : 10;
           count = 14 + Math.round(Math.min(40, pw * 0.6)); level = Math.min(5, 1 + Math.floor(pw / 14));
+          if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.6));
         }
       } else if (tile.t === 'ruin') {
         count = 6 + tile.rl * 5; level = 1 + tile.rl;
@@ -827,6 +828,7 @@
         const pw = ai ? ai.power : 4;
         count = Math.round(5 + tile.lv * 3 + Math.min(25, pw * 0.35));
         level = Math.max(1, Math.min(4, 1 + Math.floor(Math.min(30, pw) / 10)));
+        if (this.aiIsMarching(tile.owner)) count = Math.max(2, Math.round(count * 0.6));
       }
       return { unit, count, level, name: `${tt.name} 수비대`, garrison: true };
     }
@@ -840,6 +842,7 @@
       if (h && h.passive) p *= 1.15;
       return Math.round(p);
     }
+    aiIsMarching(id) { return (this.s.aiMarches || []).some(m => m.ai === id); }
     tilePower(x, y) {
       const t = this.tile(x, y); if (!t) return 0;
       const d = this.tileDefenseForce(t, x, y);
