@@ -54,23 +54,25 @@
     { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true, aiId: 'shu',
       startHero: 'guanyu',    officers: ['guanyu', 'jangbi', 'zhaoyun'], strategy: 'oath',
       motto: '인의의 군주 · 관우와 함께 신야에서',
-      bonus: { id: 'shu', captureChance: 0.25, recruitCost: 0.15, short: '등용 +25%', short2: '모집 -15%',
-        desc: '포로 등용 확률 +25% · 병력 모집 비용 -15%' } },
+      bonus: { id: 'shu', captureChance: 0.25, recruitCost: 0.10, atk: 0.16,
+        short: '등용 +25%', short2: '공격 +16%',
+        desc: '포로 등용 확률 +25% · 모집 비용 -10% · 모든 부대 공격력 +16%' } },
     { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42,
       startHero: 'hahoudun',  officers: ['hahoudun', 'zhangliao', 'xuhuang', 'zhanghe'], strategy: 'tiger',
       motto: '난세의 간웅 · 하후돈과 함께 허도에서',
-      bonus: { id: 'wei', march: 0.82, craft: 0.20, short: '행군 +18%', short2: '대장간 -20%',
-        desc: '모든 행군 속도 +18% · 대장간 철 소모 -20%' } },
+      bonus: { id: 'wei', march: 0.94, craft: 0.30, short: '행군 +6%', short2: '제련 -30%',
+        desc: '모든 행군 속도 +6% · 대장간 철 소모 -30% · 제련 비용 -30%' } },
     { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52,
       startHero: 'zhouyu',    officers: ['zhouyu', 'ganning', 'taishici'], strategy: 'firestorm',
       motto: '강동의 호걸 · 주유와 함께 시상에서',
-      bonus: { id: 'wu', bow: 0.15, defense: 0.20, short: '궁병 +15%', short2: '수비 +20%',
-        desc: '궁병 피해 +15% · 요새·수비 병력 +20%' } },
+      bonus: { id: 'wu', bow: 0.12, defense: 0.14, short: '궁병 +12%', short2: '수비 +14%',
+        desc: '궁병 피해 +12% · 요새·수비 병력 +14%' } },
     { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.58,
       startHero: 'lvbu',      officers: ['lvbu', 'huaxiong'], strategy: 'plunder',
       motto: '폭군의 횡포 · 여포와 함께 장안에서',
-      bonus: { id: 'dong', loot: 0.35, march: 0.86, short: '전리품 +35%', short2: '행군 +16%',
-        desc: '점령·전투 전리품 자원 +35% · 약탈 행군 속도 +16%' } },
+      bonus: { id: 'dong', loot: 0.55, march: 0.80, replenish: 0.14, atk: 0.10,
+        short: '전리품 +55%', short2: '약탈 보충 +14%',
+        desc: '점령·전투 전리품 자원 +55% · 약탈 행군 +20% · 승리 후 병사 보충 14% · 공격력 +10%' } },
     { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46,
       startHero: 'yanliang',  officers: ['yanliang', 'wenchou'], strategy: 'muster',
       motto: '명가의 대장군 · 안량과 함께 업에서',
@@ -317,12 +319,15 @@
   tile({ id: 'gorge', name: '협곡', icon: '⛰', ground: '#5a5348', ground2: '#4c463d',
     resource: null, yield: 0, block: true, ice: true,
     desc: '험준한 협곡. 겨울에 얼어 우회 진격로가 열린다.' });
-  /* v5 · 여울 — 사계절 건널 수 있는 얕은 나루 (북방 세력의 초반 진출로) */
+  /* v5 · 여울 — 사계절 건널 수 있는 얕은 나루 (북방 세력의 초반 진출로)
+   * v6 · 나루를 5개로 — 하천이 북쪽 세력의 진출을 막아 땅이 모자라던 문제를 푼다. */
   tile({ id: 'ford', name: '여울', icon: '🪨', ground: '#3f748f', ground2: '#37677f',
     resource: null, yield: 0, block: false, ford: true,
     desc: '강을 건널 수 있는 얕은 여울. 사계절 통행할 수 있다.' });
-  YD.FORDS = [[6, 7], [10, 8], [14, 7]];
-  YD.HOME_TERRAIN = ['farm', 'forest', 'mine', 'forest', 'farm'];
+  YD.FORDS = [[6, 7], [8, 8], [10, 8], [12, 8], [14, 7]];
+  /* v6 · 고향 땅 — 모든 세력이 본진 주변에 똑같은 구성(둔전 4 · 산림 3 · 철광 3)을
+   * 보장받는다. 시드마다 지형 블롭이 어디에 깔리든 시작 자원 수급이 같아진다. */
+  YD.HOME_TERRAIN = ['farm', 'forest', 'mine', 'farm', 'forest', 'mine', 'farm', 'forest', 'farm', 'mine'];
 
   /* ============================================================
    * 8. 건물 — 비용/시간 함수도 데이터
@@ -362,6 +367,78 @@
     { id: 'land10', name: '영지 개간', icon: '🏞', cond: { type: 'tiles', value: 10 }, reward: { treasure: 'jade_seal' } },
     { id: 'ruin1', name: '낙양 입성', icon: '🏯', cond: { type: 'ruins', value: 1 }, reward: { treasure: 'uicheon' } },
   ];
+
+  /* ============================================================
+   * 10-0b. v6 · 세력별 임무 — 《9만 에이커》식 3단계 목표
+   *   goal.type 은 engine.missionValue()가 읽는다.
+   *     tiles 영지 · heroes 보유 영웅 · ruins 내 유적 · commanders 격파한 지휘관
+   *     enemyCap 빼앗은 적 영지 · bases 함락한 적 본진 · defends 막아낸 행군
+   *     gear 제련한 장비 · forts 요새 · soldiers 병사 합계 · res 식량+목재+철
+   *     spot 지정 거점 점유(x,y) · building 건물 레벨(key)
+   * ============================================================ */
+  YD.MISSIONS = {
+    shu: {
+      title: '인의의 길', icon: '🐉', color: '#3fc46a',
+      motto: '백성을 품고 인재를 모아 유적에 깃든다',
+      stages: [
+        { name: '영지를 넓혀라', goal: { type: 'tiles', n: 12 },
+          reward: { food: 160, wood: 140, scroll: 6 } },
+        { name: '인재를 모아라', goal: { type: 'heroes', n: 3 },
+          reward: { iron: 110, scroll: 10 } },
+        { name: '유적을 차지하라', goal: { type: 'ruins', n: 1 },
+          reward: { food: 300, wood: 300, iron: 220, scroll: 16, treasure: true } },
+      ],
+    },
+    wei: {
+      title: '중원의 주인', icon: '🐯', color: '#4b8bf5',
+      motto: '빠르게 뻗고, 벼리고, 낙양에 깃발을 꽂는다',
+      stages: [
+        { name: '빠르게 개척하라', goal: { type: 'tiles', n: 10 },
+          reward: { food: 140, wood: 160, scroll: 6 } },
+        { name: '무기를 벼려라', goal: { type: 'gear', n: 1 },
+          reward: { iron: 140, scroll: 8 } },
+        { name: '낙양을 차지하라', goal: { type: 'spot', x: 10, y: 10, name: '낙양' },
+          reward: { food: 300, wood: 300, iron: 220, scroll: 16, treasure: true } },
+      ],
+    },
+    wu: {
+      title: '강동의 방패', icon: '🐢', color: '#e8524a',
+      motto: '성을 세우고 막아내고 적벽에서 불을 놓는다',
+      stages: [
+        { name: '요새를 세워라', goal: { type: 'forts', n: 1 },
+          reward: { wood: 200, iron: 140, scroll: 6 } },
+        { name: '행군을 막아내라', goal: { type: 'defends', n: 3 },
+          reward: { food: 220, scroll: 10 } },
+        { name: '적벽을 차지하라', goal: { type: 'spot', x: 10, y: 13, name: '적벽' },
+          reward: { food: 300, wood: 300, iron: 220, scroll: 16, treasure: true } },
+      ],
+    },
+    dong: {
+      title: '폭군의 약탈', icon: '🐺', color: '#a569d6',
+      motto: '빼앗고 부수고, 천하의 패권을 쥔다',
+      stages: [
+        { name: '적지를 약탈하라', goal: { type: 'enemyCap', n: 6 },
+          reward: { food: 220, iron: 120, scroll: 6 } },
+        { name: '지휘관을 꺾어라', goal: { type: 'commanders', n: 2 },
+          reward: { food: 240, iron: 180, scroll: 10 } },
+        { name: '패권을 쥐어라', goal: { type: 'tiles', n: 24 },
+          reward: { food: 300, wood: 300, iron: 220, scroll: 16, treasure: true } },
+      ],
+    },
+    yuan: {
+      title: '명문의 제패', icon: '🦅', color: '#e3b53f',
+      motto: '곳간을 채우고 군세를 키워 북방을 제패한다',
+      stages: [
+        { name: '곳간을 채워라', goal: { type: 'res', n: 900 },
+          reward: { scroll: 8, food: 160 } },
+        { name: '군세를 키워라', goal: { type: 'soldiers', n: 90 },
+          reward: { food: 240, iron: 150, scroll: 10 } },
+        { name: '북방을 제패하라', goal: { type: 'tiles', n: 22 },
+          reward: { food: 300, wood: 300, iron: 220, scroll: 16, treasure: true } },
+      ],
+    },
+  };
+  YD.missionFor = function (facKey) { return YD.MISSIONS[facKey] || null; };
 
   /* ============================================================
    * 10-1. 돌발 이벤트 — 봄·여름·가을 사이 맵에 나타나는 미션
@@ -467,6 +544,10 @@
   YD.COMMANDER = {
     eliteLv: 4,          // 이 레벨 이상의 적 영지 타일을 정예 타일로 본다
     eliteMax: 2,         // 세력당 지휘관이 붙는 정예 타일 수 (장수 1인당 1타일)
+    elitePer: 10,        // v6 · 영지 10칸마다 지휘관 타일 +1 (영토가 커지면 지휘관도 늘어난다)
+    eliteMaxCap: 7,      // 그 상한 — 장수가 모자라면 한 장수가 여러 전선을 지휘한다
+    eliteLvBig: 3,       // v6 · 영지 24칸을 넘으면 Lv.3 타일도 정예로 본다
+    eliteLvBigAt: 24,
     baseCount: 0.10,     // 지휘관 있는 본진 수비 병력 +10%
     eliteCount: 0.08,    // 지휘관 있는 정예 타일 수비 병력 +8%
     eliteCapture: 0.55,  // 정예 지휘관 격파 시 생포 확률(세력 특전 배율 적용)
@@ -486,6 +567,11 @@
     marchCountMul: 0.38,
     marchCountCap: 44,
     marchLevelDiv: 14,
+    /* v6 · 견제 — 내 영지가 커질수록 나머지 세력이 힘을 합쳐 성장한다.
+     * bandRef칸까지는 그대로, 그 뒤로는 칸당 bandRate만큼 성장이 빨라진다(bandMax 상한). */
+    bandRef: 110,
+    bandRate: 1 / 150,
+    bandMax: 2.1,
   };
   YD.PERKS = [
     { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],

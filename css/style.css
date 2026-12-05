@@ -1045,3 +1045,46 @@ body[data-season="winter"] .season-icon{color:#9fdcff}
   #pcAside .pc-tip{margin:6px 0 0;font-size:10.5px;color:#9d8a6a;line-height:1.6}
   #pcAside .pc-tip b{color:#e8c86a}
 }
+
+/* ===================== v6 · 세력 임무 (상단 콤팩트 바 + 모달) ===================== */
+#missionBar{display:flex;align-items:center;gap:6px;width:100%;height:23px;flex:0 0 auto;
+  padding:0 9px;border:0;border-top:1px solid rgba(0,0,0,.5);border-bottom:1px solid #0b0704;
+  background:linear-gradient(180deg,#241708,#180f06 70%,#120b05);
+  color:#e7d3a6;font:11px/1 'Gowun Dodum',sans-serif;text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,224,160,.10)}
+#missionBar[hidden]{display:none}
+#missionBar .mb-ic{font-size:11px;line-height:1;filter:drop-shadow(0 1px 0 #000)}
+#missionBar .mb-title{color:var(--mc,#e8c86a);font-weight:700;max-width:42%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+#missionBar .mb-goal{color:#c9b58e;font-variant-numeric:tabular-nums;white-space:nowrap}
+#missionBar .mb-fill{position:relative;flex:1;min-width:24px;height:4px;border-radius:2px;
+  background:#0d0803;box-shadow:inset 0 1px 2px rgba(0,0,0,.8);overflow:hidden}
+#missionBar .mb-fill i{display:block;height:100%;width:4%;border-radius:2px;
+  background:linear-gradient(90deg,#a5762a,var(--mc,#e8c86a));transition:width .25s ease}
+#missionBar .mb-step{color:#8f7a55;font-size:9.5px;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+#missionBar.done .mb-fill i{background:linear-gradient(90deg,#3d8a5c,#8ef0bb)}
+#missionBar.pulse{animation:mbPulse 1.5s ease-out}
+@keyframes mbPulse{0%{background:linear-gradient(180deg,#4a3410,#2a1c07);box-shadow:inset 0 0 0 1px #ffd98a}
+  60%{background:linear-gradient(180deg,#3a2a0c,#22160a)}100%{background:linear-gradient(180deg,#241708,#180f06 70%,#120b05)}}
+
+.ms-motto{margin:2px 0 8px;color:#b9a482;font-size:11px;line-height:1.5}
+.ms-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.ms-row{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;
+  background:rgba(255,225,160,.045);border:1px solid rgba(232,200,106,.16)}
+.ms-row.cur{border-color:rgba(232,200,106,.55);background:rgba(255,220,140,.10)}
+.ms-row.done{opacity:.72}
+.ms-no{flex:0 0 18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#1a1107;background:linear-gradient(#e8c86a,#b9882f)}
+.ms-row.done .ms-no{background:linear-gradient(#8ef0bb,#3d8a5c);color:#08200f}
+.ms-body{flex:1;min-width:0}
+.ms-top{display:flex;align-items:baseline;gap:6px}
+.ms-top b{font-size:12px;color:#f0e0b8}
+.ms-val{margin-left:auto;font-size:10.5px;color:#c9b58e;font-variant-numeric:tabular-nums}
+.ms-bar{position:relative;height:4px;margin:4px 0 3px;border-radius:2px;background:#0d0803;overflow:hidden}
+.ms-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#a5762a,#e8c86a)}
+.ms-row.done .ms-bar i{background:linear-gradient(90deg,#3d8a5c,#8ef0bb)}
+.ms-rw{font-size:10px;color:#9d8a6a}
+.ms-tip{margin:6px 0 0;font-size:10.5px;line-height:1.6;color:#9d8a6a}
+@media (max-height:460px){#missionBar{height:20px;font-size:10px}}
+/* v6 — 경보 배너가 떠 있으면 겨울 개통 배너는 그 아래로 내려간다 */
+#mapWrap.alarm-on #iceBanner{top:42px}

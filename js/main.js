@@ -76,6 +76,17 @@
     resolveCapture(r) { return game.resolveCapture(r); },
     forceCapture(f) { return game.forceCapture(f); },
     strategy(id) { if (id) game.s.strategy = id; UI.updateStrategyBtn(); return game.s.strategy; },
+    missions() { return game.missionState(); },
+    missionDef() { return game.missionDef(); },
+    missionValue(type) { return game.missionValue({ type }); },
+    missionAdvance() { game.missionTick(); return game.missionState(); },
+    missionBar() {
+      const el = document.getElementById('missionBar');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { hidden: el.hidden, text: el.textContent.replace(/\s+/g, ' ').trim(), cls: el.className,
+        w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) };
+    },
     strategies() { return game.strategyList(); },
     canStrategy(id) { return game.canUseStrategy(id); },
     commanders(owner) { return game.commanderList(owner).filter(o => !owner || game.tile(o.x, o.y).owner === owner); },

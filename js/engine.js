@@ -286,7 +286,8 @@
     /* --- 새 게임 --- */
     newGame(seed, factionId) {
       seed = seed || (Date.now() % 1000000);
-      this._cm = null;
+      // 새 판은 이전 판의 틱 상태를 물려받지 않는다 (계절 인덱스·판정 타이머·지휘관 캐시)
+      this._cm = null; this._seasonIdx = null; this._lastSec = 0; this._saveAcc = 0;
       const rnd = mulberry32(seed);
       const pf = YD.FACTIONS.find(f => f.id === factionId) || YD.FACTIONS.find(f => f.player) || YD.FACTIONS[0];
       const tiles = [];
@@ -306,19 +307,27 @@
       // 유적 (낙양 · 허창 · 성도 · 건업 · 적벽)
       const ruins = YD.RUIN_SITES.map(r => [r.x, r.y]);
       YD.RUIN_SITES.forEach(r => { const tl = tiles[idx(r.x, r.y)]; tl.t = 'ruin'; tl.rl = r.rl || 1; tl.lv = 4; tl.spot = r.name; });
-      // 지형 블롭
-      const blobs = [
-        { t: 'forest', n: 9 }, { t: 'mine', n: 7 }, { t: 'farm', n: 9 },
-        { t: 'forest', n: 7 }, { t: 'farm', n: 7 }, { t: 'mine', n: 6 },
-        { t: 'forest', n: 5 }, { t: 'farm', n: 6 }, { t: 'mine', n: 5 },
-      ];
-      blobs.forEach(bl => {
-        let cx = 2 + Math.floor(rnd() * (W - 4)), cy = 2 + Math.floor(rnd() * (H - 4));
-        for (let i = 0; i < bl.n * 6; i++) {
-          const tl = tiles[idx(clamp(cx, 0, W - 1), clamp(cy, 0, H - 1))];
-          if (tl.t === 'plain' && !ruins.some(r => r[0] === clamp(cx,0,W-1) && r[1] === clamp(cy,0,H-1))) tl.t = bl.t;
+      // v6 · 지형 블롭 — 지도를 3×3 구역으로 나누고 구역마다 둔전/산림/철광을 하나씩.
+      //   예전처럼 중심을 무작위로 뿌리면 한 구역에 몰리고 다른 구역은 황무지가 되어,
+      //   어느 세력이 어느 쪽으로 뻗느냐에 따라 자원 수급이 몇 배씩 갈렸다.
+      const SECT = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
+      const SECT_TYPES = ['farm', 'forest', 'mine', 'forest', 'farm', 'mine', 'mine', 'farm', 'forest'];
+      for (let i = SECT_TYPES.length - 1; i > 0; i--) {   // 시드마다 배치는 달라도 구성은 같게
+        const j = Math.floor(rnd() * (i + 1));
+        const t0 = SECT_TYPES[i]; SECT_TYPES[i] = SECT_TYPES[j]; SECT_TYPES[j] = t0;
+      }
+      const S = Math.floor(W / 3);                        // 구역 크기(21 → 7)
+      SECT.forEach(([sx, sy], si) => {
+        const type = SECT_TYPES[si];
+        const n = 8 + Math.floor(rnd() * 2);
+        let cx = sx * S + 1 + Math.floor(rnd() * (S - 2));
+        let cy = sy * S + 1 + Math.floor(rnd() * (S - 2));
+        for (let i = 0; i < n * 7; i++) {
+          const px = clamp(cx, 0, W - 1), py = clamp(cy, 0, H - 1);
+          const tl = tiles[idx(px, py)];
+          if (tl.t === 'plain' && !ruins.some(r => r[0] === px && r[1] === py)) tl.t = type;
           cx += Math.round(rnd() * 2 - 1); cy += Math.round(rnd() * 2 - 1);
-          cx = clamp(cx, 1, W - 2); cy = clamp(cy, 1, H - 2);
+          cx = clamp(cx, sx * S - 1, sx * S + S); cy = clamp(cy, sy * S - 1, sy * S + S);
         }
       });
       // 레벨: 본진에서 멀수록 높게
@@ -351,18 +360,23 @@
         if (!tl || tl.t === 'ruin' || tl.t === 'base' || tl.owner) return;
         tl.t = 'gorge'; tl.lv = 1; tl.rl = 0;
       });
-      // v5 · 본진 주변에 기본 생산 기반(둔전·산림·철광)을 보장 — 자원 편중으로 시작이 막히지 않게
-      const HOME_RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2],
-        [1, 1], [-1, -1], [1, -1], [-1, 1], [2, 2], [-2, -2], [2, -2], [-2, 2]];
-      bases.forEach(b => {
-        (YD.HOME_TERRAIN || ['farm', 'forest', 'mine']).forEach(type => {
-          for (const [dx, dy] of HOME_RING) {
-            const x = b.x + dx, y = b.y + dy;
-            if (!inMap(x, y)) continue;
-            const tl = tiles[idx(x, y)];
-            if (tl.t !== 'plain' || tl.owner) continue;
-            tl.t = type; return;
-          }
+      // v6 · 고향 땅 — 본진 주변 2칸 링에 세력마다 같은 구성(HOME_TERRAIN)을 깔아
+      //   시작 자원 수급을 맞춘다. 링의 시작점만 세력마다 돌려 지도가 도장 찍은 듯 보이지 않게.
+      const HOME_RING = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1],
+        [2, 0], [0, 2], [-2, 0], [0, -2], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [-1, 2], [1, -2], [-1, -2]];
+      bases.forEach((b, bi) => {
+        const rot = (bi * 5) % HOME_RING.length;
+        const ring = HOME_RING.slice(rot).concat(HOME_RING.slice(0, rot));
+        const free = ring.filter(([dx, dy]) => {
+          const x = b.x + dx, y = b.y + dy;
+          if (!inMap(x, y)) return false;
+          const tl = tiles[idx(x, y)];
+          return tl.t === 'plain' && !tl.owner;
+        });
+        (YD.HOME_TERRAIN || ['farm', 'forest', 'mine']).forEach((type, i) => {
+          const pos = free[i];
+          if (!pos) return;
+          tiles[idx(b.x + pos[0], b.y + pos[1])].t = type;
         });
       });
       // 본진 배치 + 주변 5칸 소유
@@ -513,7 +527,8 @@
       return {
         rageSpeed: this.treasuryEffect('rageSpeed'),
         dmgReduce: this.treasuryEffect('dmgReduce'),
-        atkMult: this.treasuryEffect('atkMult'),
+        // v6 · 세력 특전 '공격력' — 끼인 입지를 무력으로 뚫는 세력(촉·동탁)의 몫
+        atkMult: this.treasuryEffect('atkMult') + (fb.atk || 0),
         regen: this.treasuryEffect('regen'),
         bowMult: wind * (1 + (fb.bow || 0)),
       };
@@ -1042,15 +1057,19 @@
         if (bi >= 0) map[(bi % W) + ',' + Math.floor(bi / W)] = avail[0];
         const rest = avail.slice(1);
         if (!rest.length) return;
+        // v6 · 영지가 커질수록 지휘관이 붙는 타일이 늘어난다 (장수가 모자라면 돌려 맡는다)
+        const own = tiles.reduce((a, t) => a + (t.owner === ai.id ? 1 : 0), 0);
+        const grown = Math.min(C.eliteMaxCap || 7, (C.eliteMax || 2) + Math.floor(own / (C.elitePer || 10)));
+        const lvNeed = own >= (C.eliteLvBigAt || 24) ? (C.eliteLvBig || 3) : (C.eliteLv || 4);
         const cands = [];
         tiles.forEach((t, i) => {
           if (t.owner !== ai.id || t.t === 'base') return;
-          if ((t.lv || 1) < (C.eliteLv || 4)) return;
+          if ((t.lv || 1) < lvNeed) return;
           const x = i % W, y = Math.floor(i / W);
           cands.push({ x, y, key: (x * 31 + y * 17) % 97 });
         });
         cands.sort((a, b) => a.key - b.key || a.x - b.x || a.y - b.y);
-        cands.slice(0, C.eliteMax || 2).forEach((c, k) => { map[c.x + ',' + c.y] = rest[k % rest.length]; });
+        cands.slice(0, grown).forEach((c, k) => { map[c.x + ',' + c.y] = rest[k % rest.length]; });
       });
       this._cm = { sig, map };
       return map;
@@ -1106,9 +1125,12 @@
         else {
           const ai = this.s.ai.find(a => a.id === tile.owner);
           const pw = ai ? ai.power : 10;
-          const own = ai ? this.countTiles(ai.id) : 0;
-          count = 18 + Math.round(Math.min(50, pw * 0.7) + Math.min(48, own * 1.0)); level = Math.min(5, 1 + Math.floor(pw / 14));
-          if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.6));
+          // v6 · 본진 수비는 세력력 + 시간 — 영지를 잃었다고 본진이 감쪽같이 무너지던 연쇄를 막고,
+          //   개막 직후 한 부대로 적 본진을 긁어가는 것을 막는다. 뚫으려면 합동 출진이 필요하다.
+          count = Math.max(112, 22 + Math.round(Math.min(56, pw * 0.8) + Math.min(36, this.s.clock / 50)));
+          level = Math.min(5, Math.max(4, 1 + Math.floor(pw / 16)));
+          // 본진은 행군 중이라도 크게 비지 않는다 — 한 부대로 적 본진을 긁어가는 것을 막는다
+          if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.85));
         }
       } else if (tile.t === 'ruin') {
         count = 14 + tile.rl * 12; level = 2 + tile.rl;
@@ -1358,7 +1380,9 @@
         tile.owner = 'p';
         // v5 — 승리해도 피해만큼 병사를 잃는다 (전투 소모). 무손실 연습 점령으로 지도가 순식간에 먹히던 문제
         const keep = Math.max(0.05, Math.min(1, tl.a.hp / Math.max(1, tl.a.maxHp)));
-        sq.count = Math.max(1, Math.round(sq.count * (0.62 + 0.38 * keep)));
+        // v6 · 동탁 '약탈' — 이긴 뒤 노획한 인력으로 병사를 조금 더 건진다
+        const replenish = this.factionBonus().replenish || 0;
+        sq.count = Math.max(1, Math.round(sq.count * Math.min(1, 0.62 + 0.38 * keep + replenish)));
         sq.hp = Math.min(sq.count * this.hpPer(sq), Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp));
         sq.x = battle.x; sq.y = battle.y;
         this.s.stats.cap++;
@@ -1378,6 +1402,7 @@
           }
         }
         if (prevOwner && prevOwner !== 'p') {
+          this.s.stats.enemyCap = (this.s.stats.enemyCap || 0) + 1;
           if (battle.def && battle.def.commander) this.s.stats.commanders = (this.s.stats.commanders || 0) + 1;
           const loot = this.captureLoot(tile, battle.lootMult);
           Object.keys(loot).forEach(k => { this.s.res[k] = (this.s.res[k] || 0) + loot[k]; });
@@ -1725,9 +1750,15 @@
       }
 
       // 2) 새 행군 결정
+      const myTiles = s.tiles.filter(t => t.owner === 'p').length;
+      const band = Math.max(1, Math.min((AI.bandMax || 2), 1 + Math.max(0, myTiles - (AI.bandRef || 110)) * (AI.bandRate || 0)));
+      // v6 · 견제 편향 — 땅을 많이 가진 자가 더 많은 표적이 되고, 옹립된 세력은 덜 조여진다
+      const ownedTotal = s.tiles.filter(t => t.owner).length || 1;
+      const myShare = myTiles / ownedTotal;
+      const pBiasMul = Math.max(0.4, Math.min(1.9, 0.45 + myShare * 2.4));
       s.ai.forEach(ai => {
         if (!ai.alive) return;
-        ai.power += dt * (AI.powerRate || 0.07);
+        ai.power += dt * (AI.powerRate || 0.07) * (ai.alive ? band : 1);
         ai.next -= dt;
         if (ai.next > 0) return;
         const ownCount = s.tiles.filter(t => t.owner === ai.id).length;
@@ -1754,8 +1785,10 @@
         const list = [...cands.values()];
         if (!list.length) return;
         list.sort((p, q) => {
-          const sp = (p.t.t === 'ruin' ? 60 : 0) + p.t.lv * 4 + (p.t.owner === 'p' ? 8 + ai.aggression * 20 : 0) + Math.random() * 6;
-          const sq2 = (q.t.t === 'ruin' ? 60 : 0) + q.t.lv * 4 + (q.t.owner === 'p' ? 8 + ai.aggression * 20 : 0) + Math.random() * 6;
+          const pb = (p.t.owner === 'p' ? (8 + ai.aggression * 20) * pBiasMul : 0);
+          const qb = (q.t.owner === 'p' ? (8 + ai.aggression * 20) * pBiasMul : 0);
+          const sp = (p.t.t === 'ruin' ? 60 : 0) + p.t.lv * 4 + pb + Math.random() * 6;
+          const sq2 = (q.t.t === 'ruin' ? 60 : 0) + q.t.lv * 4 + qb + Math.random() * 6;
           return sq2 - sp;
         });
         const pick = list[0];
@@ -1854,6 +1887,91 @@
       return true;
     }
 
+    /* --- v6 · 세력별 임무 --- */
+    missionDef() { return (YD.MISSIONS && YD.MISSIONS[this.factionKey()]) || null; }
+    missionValue(goal) {
+      const g = goal || {};
+      const st = this.s.stats || {};
+      switch (g.type) {
+        case 'tiles': return this.countTiles('p');
+        case 'heroes': return (this.s.heroesOwned || []).length;
+        case 'ruins': return this.s.tiles.filter(t => t.owner === 'p' && t.t === 'ruin').length;
+        case 'ruinlv': return this.s.tiles.reduce((a, t) => (t.owner === 'p' && t.t === 'ruin' ? Math.max(a, t.rl) : a), 0);
+        case 'wins': return st.wins || 0;
+        case 'enemyCap': return st.enemyCap || 0;
+        case 'bases': return (this.s.ai || []).filter(a => !a.alive).length;
+        case 'commanders': return st.commanders || 0;
+        case 'defends': return st.defends || 0;
+        case 'gear': return this.s.squads.filter(sq => sq.gear && Object.keys(sq.gear).length > 0).length;
+        case 'forts': return (this.s.forts || []).length;
+        case 'soldiers': return this.s.squads.reduce((a, sq) => a + (sq.count || 0), 0);
+        case 'squads': return this.s.squads.length;
+        case 'res': return Math.floor((this.s.res.food || 0) + (this.s.res.wood || 0) + (this.s.res.iron || 0));
+        case 'spot': { const t = this.tile(g.x, g.y); return t && t.owner === 'p' ? 1 : 0; }
+        case 'building': return ((this.s.buildings[g.key] || {}).lv) || 0;
+      }
+      return 0;
+    }
+    missionState() {
+      const def = this.missionDef();
+      if (!def) return null;
+      const st = this.s.missions || (this.s.missions = { stage: 0 });
+      const stages = def.stages.map((s, i) => {
+        const need = s.goal.n || 1;
+        const value = this.missionValue(s.goal);
+        return { index: i, name: s.name, goal: s.goal, value: Math.min(value, need), raw: value, need,
+          ok: i < st.stage || value >= need, done: i < st.stage };
+      });
+      const cur = st.stage < stages.length ? stages[st.stage] : null;
+      return { title: def.title, icon: def.icon, color: def.color, motto: def.motto,
+        stage: st.stage, total: stages.length, stages, current: cur, allDone: st.stage >= stages.length };
+    }
+    /* 1초마다 호출 — 달성하면 즉시 보상 지급 */
+    missionTick() {
+      const def = this.missionDef();
+      if (!def) return;
+      const st = this.s.missions || (this.s.missions = { stage: 0 });
+      let guard = 0;
+      while (st.stage < def.stages.length && guard++ < 4) {
+        const s = def.stages[st.stage];
+        if (this.missionValue(s.goal) < (s.goal.n || 1)) break;
+        st.stage++;
+        this.grantMission(s, st.stage);
+      }
+    }
+    grantMission(stageDef, stageNo) {
+      const r = stageDef.reward || {};
+      const parts = [];
+      ['food', 'wood', 'iron', 'scroll'].forEach(k => {
+        const v = r[k] || 0;
+        if (!v) return;
+        this.s.res[k] = (this.s.res[k] || 0) + v;
+        parts.push(`${this.label(k)} +${v}`);
+      });
+      let trId = null;
+      if (r.treasure) {
+        const pool = YD.TREASURES.filter(t => !this.s.treasuresOwned.includes(t.id));
+        if (pool.length) {
+          const tr = pool[Math.floor(Math.random() * pool.length)];
+          this.addTreasure(tr.id);
+          trId = tr.id;
+          const T = YD.TREASURES.find(x => x.id === tr.id) || {};
+          parts.push(`${T.icon || '🎁'} ${T.name}`);
+        } else {
+          this.s.res.scroll += 12;
+          parts.push('두루마리 +12');
+        }
+      }
+      const def = this.missionDef() || { stages: [] };
+      const total = def.stages.length || 3;
+      this.pushLog(`🎯 임무 ${stageNo}/${total} 달성 — ${stageDef.name}! ${parts.join(' · ')}`, 'hero');
+      this.emit('mission', {
+        stage: stageNo, total, name: stageDef.name, reward: parts, treasure: trId,
+        allDone: stageNo >= total, color: (def.color || '#e8c86a'), icon: def.icon || '🎯',
+      });
+      this.emit('change');
+    }
+
     /* --- 로그 --- */
     pushLog(text, cls) {
       if (!this.s) return;
@@ -1950,6 +2068,7 @@
       if (!this._lastSec || s.clock - this._lastSec >= 1) {
         this._lastSec = s.clock;
         this.checkAchievements();
+        this.missionTick();
         this.checkEnd();
         this.emit('tick', { clock: s.clock });
       }
@@ -1977,6 +2096,7 @@
         heroPool: s.heroPool, heroesOwned: s.heroesOwned,
         treasuresOwned: s.treasuresOwned, treasuresActive: s.treasuresActive,
         ai: s.ai, log: s.log.slice(-40), stats: s.stats, achievements: s.achievements,
+        missions: s.missions || { stage: 0 },
         events: (s.events || []).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, born: e.born, life: e.life })),
         nextEvent: s.nextEvent, eventSeq: s.eventSeq,
         aiMarches: (s.aiMarches || []).map(m => ({ id: m.id, ai: m.ai, from: m.from, to: m.to, t: Math.min(m.t, m.dur), dur: m.dur, color: m.color, power: m.power })),
@@ -2016,7 +2136,7 @@
         squadSeq: d.squadSeq, heroPool: (d.heroPool || []).filter(id => !(YD.HEROES.find(h => h.id === id) || {}).officer), heroesOwned: d.heroesOwned,
         treasuresOwned: d.treasuresOwned || [], treasuresActive: d.treasuresActive || [],
         ai: d.ai, log: d.log || [], stats: d.stats || { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0 },
-        achievements: d.achievements || [], activeBattle: null, battleSeq: 0,
+        achievements: d.achievements || [], missions: d.missions || { stage: 0 }, activeBattle: null, battleSeq: 0,
         events: (d.events || []).map(e => Object.assign({}, e)),
         nextEvent: d.nextEvent == null ? 40 : d.nextEvent, eventSeq: d.eventSeq || 1,
         aiMarches: (d.aiMarches || []).map(m => Object.assign({}, m)),

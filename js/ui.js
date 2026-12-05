@@ -65,7 +65,10 @@
     game.on('over', r => UI.showResult(r));
     game.on('treasure', tr => UI.toast(`${tr.icon} ${tr.name} 획득!`, false));
     game.on('saved', () => { });
-    game.on('season', sn => { UI.toast(`${sn.icon} ${sn.name} — ${sn.desc}`, false); UI.onSeason(sn); });
+    game.on('season', sn => {
+      if (sn.id !== 'winter') UI.toast(`${sn.icon} ${sn.name} — ${sn.desc}`, false);   // 겨울은 개통 배너가 알린다
+      UI.onSeason(sn);
+    });
     game.on('alarm', a => UI.onAlarm(a));
     game.on('alarmClear', () => UI.updateAlarm());
     game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('🛡 적 행군을 격퇴했습니다!', false); });
@@ -73,6 +76,7 @@
     game.on('eventDone', r => UI.onEventDone(r));
     game.on('captureOffer', pc => UI.onCaptureOffer(pc));
     game.on('strategy', s => UI.onStrategy(s));
+    game.on('mission', m => UI.onMission(m));
     game.on('heroUnlock', (h, put) => {
       YJSfx.play('capture');
       UI.toast(put ? `🎖 ${h.name} → ${put.text} 배치 완료!` : `🎖 ${h.name} 합류! (부대 없음 — [부대] 탭에서 영웅 배치)`, false);
@@ -84,6 +88,7 @@
     UI.bind();
     UI.bindStrategy();
     UI.bindIce();
+    UI.bindMission();
     UI.renderPanel();
     UI.startLoop();
     UI.refreshHUD(true);
@@ -406,6 +411,7 @@
     $('#hudFaction').textContent = g.factionName('p');
     $('#hudFaction').style.color = g.playerColor();
     UI.setSeasonSkin(season.id);
+    UI.updateMissionBar();
     $$('.spd').forEach(b => b.classList.toggle('on', +b.dataset.speed === s.speed));
     $('#btnPause').classList.toggle('on', !!s.paused);
     $('#btnPause').innerHTML = ICON(s.paused ? 'play' : 'pause');
@@ -425,6 +431,92 @@
       }
     }
     if (!UI._fbAt || now - UI._fbAt > 600) { UI._fbAt = now; UI.renderFactions(); }
+  };
+
+  /* ================= v6 · 세력 임무 ================= */
+  UI.onMission = function (m) {
+    if (!m) return;
+    YJSfx.play('upgrade');
+    UI.toast(`🎯 임무 달성 — ${m.name}${m.allDone ? ' · 세력 임무 완수!' : ''}`, false);
+    const el = $('#missionBar');
+    if (el) {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+      clearTimeout(UI._mbPulse);
+      UI._mbPulse = setTimeout(() => el.classList.remove('pulse'), 1600);
+    }
+    UI.updateMissionBar();
+    if (m.allDone) {
+      UI.modal(`
+        <h2>🏆 ${esc(m.icon || '')} 세력 임무 완수!</h2>
+        <p class="ms-motto">세 단계 목표를 모두 달성했습니다.</p>
+        <p class="ms-tip">보상: ${esc((m.reward || []).join(' · '))}</p>
+        <div class="modal-btns"><button class="btn btn-primary" id="mxClose">계속</button></div>`);
+      $('#mxClose').onclick = UI.closeModal;
+    }
+  };
+
+  UI.updateMissionBar = function () {
+    const g = UI.game, el = $('#missionBar');
+    if (!el || !g || !g.s) return;
+    const m = g.missionState();
+    if (!m) { el.hidden = true; return; }
+    el.hidden = false;
+    el.classList.toggle('done', !!m.allDone);
+    const ic = $('#mbIcon');
+    if (ic) ic.textContent = m.allDone ? '🏆' : (m.icon || '🎯');
+    const title = $('#mbTitle');
+    if (title) title.textContent = m.allDone ? `${m.title} 완수` : (m.current ? m.current.name : m.title);
+    const goal = $('#mbGoal'), step = $('#mbStep'), fill = $('#mbFill');
+    if (m.allDone) {
+      if (goal) goal.textContent = '모든 임무 달성';
+      if (step) step.textContent = '완수';
+      if (fill) fill.style.width = '100%';
+    } else if (m.current) {
+      const c = m.current;
+      if (goal) goal.textContent = `${num(c.value)}/${num(c.need)}`;
+      if (step) step.textContent = `${m.stage + 1}단계`;
+      if (fill) fill.style.width = Math.max(4, Math.min(100, (c.raw / c.need) * 100)) + '%';
+    }
+    el.style.setProperty('--mc', m.allDone ? '#8ef0bb' : (m.color || '#e8c86a'));
+  };
+
+  UI.bindMission = function () {
+    const b = $('#missionBar');
+    if (b) b.onclick = () => UI.showMissions();
+    UI.updateMissionBar();
+  };
+
+  UI.showMissions = function () {
+    const g = UI.game;
+    const m = g && g.s ? g.missionState() : null;
+    if (!m) return;
+    const rows = m.stages.map((s, i) => {
+      const done = s.done, cur = i === m.stage && !m.allDone;
+      const pct = Math.max(0, Math.min(100, (s.raw / s.need) * 100));
+      const r = (g.missionDef().stages[i] || {}).reward || {};
+      const rw = [];
+      if (r.food) rw.push(`식량 ${r.food}`);
+      if (r.wood) rw.push(`목재 ${r.wood}`);
+      if (r.iron) rw.push(`철 ${r.iron}`);
+      if (r.scroll) rw.push(`두루마리 ${r.scroll}`);
+      if (r.treasure) rw.push('보물');
+      return `<div class="ms-row ${done ? 'done' : ''} ${cur ? 'cur' : ''}">
+        <div class="ms-no">${done ? '✓' : i + 1}</div>
+        <div class="ms-body">
+          <div class="ms-top"><b>${esc(s.name)}</b><span class="ms-val">${num(s.value)}/${num(s.need)}</span></div>
+          <div class="ms-bar"><i style="width:${done ? 100 : pct}%"></i></div>
+          <div class="ms-rw"><svg class="ic" style="width:11px;height:11px;vertical-align:-1px"><use href="#ic-chest"/></svg> ${esc(rw.join(' · ') || '보상')}</div>
+        </div></div>`;
+    }).join('');
+    UI.modal(`
+      <h2>${esc(m.icon || '🎯')} ${esc(m.title)}</h2>
+      <p class="ms-motto">${esc(m.motto || '')}</p>
+      <div class="ms-list">${rows}</div>
+      <p class="ms-tip">임무는 달성하는 순간 보상이 바로 들어옵니다. 세 단계를 모두 마치면 한 판의 목표를 완수한 것입니다.</p>
+      <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);
+    $('#mxClose').onclick = UI.closeModal;
   };
 
   UI.renderFactions = function () {
@@ -459,13 +551,27 @@
     setTimeout(() => { if (m.parentNode) m.remove(); }, 5200);
   };
 
+  /* v6 — 배너가 떠 있는 동안 토스트는 줄을 서서 기다린다 (겨울 개통 배너와 겹치던 문제) */
+  UI._toastQ = [];
+  UI.bannerBusy = function () {
+    const ice = $('#iceBanner');
+    return !!(ice && !ice.hidden);
+  };
   UI.toast = function (text, bad) {
     const t = $('#toast');
+    if (!t) return;
+    if (UI.bannerBusy()) { UI._toastQ.push([text, bad]); if (UI._toastQ.length > 4) UI._toastQ.shift(); return; }
     t.textContent = text;
     t.className = 'toast' + (bad ? ' bad' : '');
     t.hidden = false;
     clearTimeout(UI._toastTimer);
     UI._toastTimer = setTimeout(() => { t.hidden = true; }, 1700);
+  };
+  UI.flushToasts = function () {
+    if (UI.bannerBusy() || !UI._toastQ.length) return;
+    const q = UI._toastQ;
+    UI._toastQ = [];
+    UI.toast(q[q.length - 1][0], q[q.length - 1][1]);
   };
 
   /* ================= v2 · 효과음 토글 ================= */
@@ -513,14 +619,21 @@
   UI.onSeason = function (sn) {
     const el = $('#iceBanner');
     if (!el) return;
-    if (!sn || sn.id !== 'winter') { el.hidden = true; return; }
+    if (!sn || sn.id !== 'winter') { el.hidden = true; UI.flushToasts(); return; }
     UI.iceOpenAt = UI.game && UI.game.s ? UI.game.s.clock : 0;
     const ice = UI.game.s.tiles.map((t, i) => ({ t, x: i % 21, y: Math.floor(i / 21) })).filter(o => UI.game.isIceTile(o.t));
     const txt = $('#iceText');
     if (txt) txt.textContent = `강과 협곡이 얼었습니다 — 빙판길 ${ice.length}칸 개통 · 군량 -30%`;
     el.hidden = false;
+    // 배너가 뜨는 순간 떠 있던 토스트는 접어 두었다가 배너가 닫힐 때 다시 보여준다
+    const cur = $('#toast');
+    if (cur && !cur.hidden) {
+      UI._toastQ.push([cur.textContent, cur.classList.contains('bad')]);
+      cur.hidden = true;
+      clearTimeout(UI._toastTimer);
+    }
     clearTimeout(UI._iceT);
-    UI._iceT = setTimeout(() => { el.hidden = true; }, 9500);
+    UI._iceT = setTimeout(() => { el.hidden = true; UI.flushToasts(); }, 8200);
     if (ice.length) {
       const mx = ice.reduce((a, o) => a + o.x, 0) / ice.length;
       const my = ice.reduce((a, o) => a + o.y, 0) / ice.length;
@@ -540,9 +653,10 @@
       }
       $('#iceBanner').hidden = true;
       YJSfx.play('click');
+      UI.flushToasts();
     };
     const cl = $('#iceClose');
-    if (cl) cl.onclick = () => { $('#iceBanner').hidden = true; };
+    if (cl) cl.onclick = () => { $('#iceBanner').hidden = true; UI.flushToasts(); };
   };
 
   /* ================= v4 · 군주 책략 ================= */
@@ -1146,11 +1260,16 @@
       <p>한 판 60분 — 봄·여름·가을·겨울 각 15분. 타이틀에서 <b>다섯 세력 중 하나</b>를 골라 그 군주의 거점에서 시작합니다.</p>
       <h3>세력 고유 특전</h3>
       <ul>
-        <li><b>촉 · 유비</b> — 포로 등용 +25% · 병력 모집 비용 -15%</li>
-        <li><b>위 · 조조</b> — 모든 행군 +18% · 대장간 철 소모 -20%</li>
-        <li><b>오 · 손권</b> — 궁병 피해 +15% · 요새·수비 병력 +20%</li>
-        <li><b>동탁군 · 동탁</b> — 점령·전투 전리품 자원 +35%</li>
+        <li><b>촉 · 유비</b> — 포로 등용 +25% · 모집 비용 -10% · 모든 부대 <b>공격력 +16%</b></li>
+        <li><b>위 · 조조</b> — 행군 +6% · 대장간 철 소모·제련 비용 -30%</li>
+        <li><b>오 · 손권</b> — 궁병 피해 +12% · 요새·수비 병력 +14%</li>
+        <li><b>동탁군 · 동탁</b> — 전리품 +55% · 약탈 행군 +20% · 승리 후 병사 보충 14% · 공격력 +10%</li>
         <li><b>원소군 · 원소</b> — 시작 자원 +25% · 병사 상한 +3</li>
+      </ul>
+      <h3>세력 임무</h3>
+      <ul>
+        <li>상단 임무 바에 지금 할 일이 한 줄로 떠 있습니다. 탭하면 <b>세 단계 임무</b>와 보상이 보입니다.</li>
+        <li>단계를 달성하는 즉시 <b>자원·두루마리·보물</b>이 들어옵니다. 촉은 영지→인재→유적, 위는 개척→제련→낙양, 오는 요새→방어→적벽, 동탁은 약탈→지휘관 격파→패권, 원소는 자원→군세→북방을 노립니다.</li>
       </ul>
       <h3>기본 조작</h3>
       <ul>
@@ -1161,7 +1280,7 @@
       <h3>군주 책략 · 생포</h3>
       <ul>
         <li>전투 카드 아래 <b>군주 책략 버튼</b>을 누르면 화공·일제 돌격·급속 정비가 발동해 전세를 뒤집습니다. ⇄로 전투 전·중에 바꿀 수 있고, 9초 쿨타임이 있습니다.</li>
-        <li>적 <b>본진(확정)</b>이나 정예 수비대를 꺾으면 적 장수를 <b>생포</b>합니다. 모달에서 <b>등용</b>하면 내 영웅으로 합류하고, <b>추방</b>하면 식량·철을 얻습니다.</li>
+        <li>적 <b>본진(확정)</b>이나 정예 수비대를 꺾으면 적 장수를 <b>생포</b>합니다. 적 영지가 커질수록 <b>지휘관이 붙는 타일이 늘어납니다</b>. 모달에서 <b>등용</b>하면 내 영웅으로 합류하고, <b>추방</b>하면 식량·철을 얻습니다.</li>
       </ul>
       <h3>성장</h3>
       <ul>
