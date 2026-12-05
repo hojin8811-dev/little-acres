@@ -120,7 +120,7 @@ async def main():
           for(let i=0;i<d.length;i+=28){ if(d[i+3]<20) continue; s.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3)); } return s.size; }""")
         check('L21 도트 지형 캐시 + 색 다양성', tc >= 18 and cols >= 120, f'{tc}종 · {cols}색')
         await pg.screenshot(path=os.path.join(OUT, 'live-map-390x844.png'))
-        season = await pg.evaluate("({s:document.body.dataset.season, gold:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(), bg:getComputedStyle(document.querySelector('#panel')).backgroundImage})")
+        season = await pg.evaluate("({s:document.body.dataset.season, gold:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(), bg:getComputedStyle(document.querySelector('#tabs')).backgroundImage})")
         check('L22 v3 UI 프레임/계절 스킨', season['s'] in ('spring','summer','autumn','winter') and season['gold'] == '#e8c86a' and 'gradient' in season['bg'], season['s'])
         cut = await pg.evaluate("""() => { YJUI.cutin('guanyu', '청룡언월도', '#ffe6a2');
           const el = document.querySelector('#skillCutin');
