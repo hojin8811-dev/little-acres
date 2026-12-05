@@ -1134,10 +1134,15 @@
 
   UI.showMenu = function () {
     const g = UI.game;
+    const cur = g.s.strategy || 'fire';
+    const stratBtns = YD.STRATEGIES.map(x => `<button class="btn ${cur === x.id ? 'btn-primary' : 'btn-ghost'} btn-sm" data-menu-strat="${x.id}" title="${esc(x.desc)}">${ICON(x.id)} ${x.name}</button>`).join('');
     UI.modal(`
       <h2>메뉴</h2>
       <p>${g.factionName('p')} · ${g.season().name} · ${g.fmtTime(g.s.clock)} / 60:00</p>
-      <div class="modal-btns" style="justify-content:flex-start">
+      <h3>군주 책략</h3>
+      <p>전투 전에 미리 고르거나, 전투 카드의 ⇄로 바꿀 수 있습니다. 전투 중 버튼을 누르면 ${YD.STRATEGY_CD}초 쿨타임으로 발동합니다.</p>
+      <div class="hero-quick">${stratBtns}</div>
+      <div class="modal-btns" style="justify-content:flex-start;margin-top:10px">
         <button class="btn" id="mxTut">🎓 튜토리얼 다시 보기</button>
         <button class="btn" id="mxHelp">❓ 게임 안내</button>
         <button class="btn" id="mxShop">🏆 공적 상점</button>
@@ -1146,6 +1151,14 @@
         <button class="btn" id="mxNew">🔄 새 게임</button>
         <button class="btn" id="mxClose">닫기</button>
       </div>`);
+    document.querySelectorAll('[data-menu-strat]').forEach(b => {
+      b.onclick = () => {
+        g.s.strategy = b.dataset.menuStrat;
+        UI.updateStrategyBtn();
+        YJSfx.play('click');
+        UI.showMenu();
+      };
+    });
     $('#mxClose').onclick = UI.closeModal;
     $('#mxTut').onclick = () => { UI.closeModal(); UI.tutStart(true); };
     $('#mxHelp').onclick = () => { UI.closeModal(); UI.showHelp(); };
@@ -1183,6 +1196,12 @@
       text: '<b>가을</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다.',
       hint: '유적은 가을에만 공격할 수 있습니다',
       sel: '#tabs [data-tab="treasure"]',
+    },
+    {
+      title: '⑤ 군주 책략 · 적 장수 생포',
+      text: '전투 카드 아래 <b>군주 책략</b> 버튼을 누르면 <b>화공·일제 돌격·급속 정비</b>로 전세를 뒤집습니다(9초 쿨타임, ⇄ 전환). 적 <b>본진</b>을 함락하면 적 장수를 <b>생포</b>해 등용하거나 추방해 자원을 얻습니다.',
+      hint: '책략은 전투 중, 생포는 적 본진에서',
+      sel: '#tabs [data-tab="army"]',
     },
   ];
   UI.tut = { step: 0, open: false };

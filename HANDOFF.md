@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=4 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v4_check.py` **76/76 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로), `scripts/v4_live.py` **21/21 PASS** (라이브), 스크린샷 `preview/v4/` |
+| 검증 | `scripts/v4_check.py` **77/77 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로), `scripts/v4_live.py` **21/21 PASS** (라이브), 스크린샷 `preview/v4/` |
 | 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 2.5초 자동 저장 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
 | 캐시 | `sw.js` `CACHE = 'yj-v4'` + `?v=4` — **파일을 고치면 둘을 함께 올릴 것** |
@@ -175,7 +175,7 @@ YD.STRATEGIES.push({ id:'ambush', name:'매복', icon:'🗡', color:'#c9a7ff',
 - `index.html` SVG에 `#ic-<id>`를 추가하면 책략 버튼 아이콘이 자동으로 바뀝니다(없으면 `#ic-fire`).
 
 ### 2-8. 추가 후 체크리스트
-1. `python3 scripts/v4_check.py` → 76/76 유지 확인
+1. `python3 scripts/v4_check.py` → 77/77 유지 확인
 2. `sw.js`의 `CACHE`와 `index.html`·`sw.js`의 `?v=` 쿼리 갱신
 3. 세이브 호환: 기존 세이브에 새 id가 없어도 로드됩니다. **id를 바꾸면** 옛 세이브의 해당 항목이 사라집니다.
 4. 커밋 메시지 예: `feat(v2.1): 산적 소굴 이벤트 추가`
