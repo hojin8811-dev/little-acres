@@ -142,6 +142,7 @@
   /* ================= 시작 ================= */
   UI.init(game);
   UI.updateTitle();
+  Back.reset();   // 타이틀에서도 실수로 뒤로가기 해도 바로 나가지 않게
 
   // ?new=1 로 바로 시작 (검증/공유용)
   const q = new URLSearchParams(location.search);

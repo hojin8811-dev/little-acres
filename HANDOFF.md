@@ -6,7 +6,8 @@
 |---|---|
 | 버전 | **v1** (최초 공개 빌드) |
 | 라이브 | https://hojin8811-dev.github.io/little-acres/ |
-| 저장소 | https://github.com/hojin8811-dev/little-acres (public, GitHub Pages `main` / root) |
+| 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
+| Pages | `gh-pages` 브랜치 루트에서 배포 (Pickle GitHub 앱에 Pages 관리 권한이 없어 `main`으로 변경하는 API가 403). 사이트 설정에서 Branch를 `main`으로 바꾸면 이후엔 main만 푸시해도 됩니다. |
 | 검증 | `scripts/v1_check.py` **41/41 PASS** (로컬), 라이브 스크린샷 `preview/v1/live-*.png` |
 | 세이브 | localStorage 키 `yj_save_v1` (2.5초 자동 저장 · 탭 숨김/종료 시 저장) |
 | 캐시 | `sw.js` `yj-v1` — **파일을 고치면 `CACHE` 이름과 `?v=` 쿼리를 함께 올릴 것** |
@@ -113,6 +114,10 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 2. `sw.js`의 `CACHE = 'yj-v2'`, `index.html`·`sw.js`의 `?v=` 쿼리 갱신
 3. 세이브 호환: 기존 세이브에 새 id가 없어도 로드됩니다. **id를 바꾸면** 옛 세이브의 해당 항목이 사라집니다.
 4. 커밋 메시지 예: `feat(v2): 장궁병 병종 + 방덕 영웅 추가`
+5. **배포(중요)**: Pages가 `gh-pages`에서 빌드되므로 두 브랜치를 함께 갱신합니다.
+   ```bash
+   git push origin main && git push origin main:gh-pages
+   ```
 
 ---
 

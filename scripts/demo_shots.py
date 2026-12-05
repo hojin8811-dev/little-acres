@@ -19,21 +19,23 @@ async def main():
         await pg.evaluate("YJ.give({food:6000,wood:6000,iron:4000,scroll:2000})")
         await pg.evaluate("YJ.speed(3)")
         # 영지 확장 (동쪽으로 12칸)
-        for i in range(14):
+        for i in range(18):
             t = await pg.evaluate("""()=>{const g=YJ.game,s=g.activeSquad();
               let best=null;
               for(let y=0;y<21;y++)for(let x=0;x<21;x++){const t=g.tile(x,y); if(t.owner==='p')continue;
                 if(!g.canAttack(s,x,y).ok) continue;
                 if(t.t==='ruin'&&!g.ruinsOpen()) continue;
-                const sc = t.lv*2 - Math.abs(x-9)*0.4 + (t.t!=='plain'?2:0);
+                if(g.tilePower(x,y) > g.squadPower(s)*0.85) continue;
+                const sc = t.lv*3 + (t.t!=='plain'?3:0) - Math.abs(x-9)*0.3;
                 if(!best||sc>best.sc) best={x,y,sc};}
               return best;}""")
             if not t: break
             await pg.evaluate(f"YJ.send(0,{t['x']},{t['y']});")
-            await pg.evaluate("YJ.skip(7)")
+            await pg.evaluate("YJ.skip(6)")
+            await pg.evaluate("()=>{const g=YJ.game, s=g.activeSquad(); if(s.count < g.squadMax()) g.addSoldiers(g.s.squads.indexOf(s));}")
         # 성장
         await pg.evaluate("YJ.upgrade('capital'); YJ.skip(15); YJ.upgrade('capital'); YJ.skip(20)")
-        await pg.evaluate("YJ.upgrade('barracks'); YJ.skip(15); YJ.upgrade('barracks'); YJ.skip(20)")
+        await pg.evaluate("YJ.upgrade('barracks'); YJ.skip(15); YJ.upgrade('barracks'); YJ.skip(20); YJ.upgrade('barracks'); YJ.skip(25); YJ.upgrade('barracks'); YJ.skip(30)")
         await pg.evaluate("YJ.game.recruitSquad('bow')")
         await pg.evaluate("YJ.game.recruitHero(); YJ.game.recruitHero(); YJ.game.recruitHero()")
         await pg.evaluate("()=>{const hs=YJ.state.heroesOwned; hs.forEach((h,i)=>YJ.assign(i,h));}")
@@ -59,11 +61,34 @@ async def main():
               return best;}""")
             if not t: break
             await pg.evaluate(f"YJ.send(0,{t['x']},{t['y']});")
-            await pg.evaluate("YJ.skip(7)")
+            await pg.evaluate("YJ.skip(6)")
+            await pg.evaluate("()=>{const g=YJ.game, s=g.activeSquad(); if(s.count < g.squadMax()) g.addSoldiers(g.s.squads.indexOf(s));}")
         await pg.evaluate("""()=>{const g=YJ.game;const r=g.s.tiles.findIndex(t=>t.t==='ruin'&&t.owner==='p');
           if(r>=0){const x=r%21,y=Math.floor(r/21); g.upgradeRuin(x,y);} }""")
         await pg.evaluate("YJ.skip(20)")
-        await pg.screenshot(path=OUT + '/game-844x390.png')
+        await pg.evaluate("YJUI.cam.zoom=1; YJUI.cam.cx=10.5; YJUI.cam.cy=10.5")
+        # 깔끔한 전투 장면: 약한 타일 하나 공격
+        await pg.evaluate("YJ.speed(1)")
+        t2 = await pg.evaluate("""()=>{const g=YJ.game,s=g.activeSquad();
+          for(let y=0;y<21;y++)for(let x=0;x<21;x++){const t=g.tile(x,y); if(t.owner==='p')continue;
+            if(!g.canAttack(s,x,y).ok) continue;
+            if(g.tilePower(x,y) < g.squadPower(s)*0.5) return {x,y};}
+          return null;}""")
+        if t2:
+            await pg.evaluate(f"YJ.send(0,{t2['x']},{t2['y']});")
+            for _ in range(60):
+                await pg.wait_for_timeout(150)
+                if await pg.is_visible('#battleCard'): break
+            await pg.wait_for_timeout(2200)
+            await pg.screenshot(path=OUT + '/battle-844x390.png')
+            for _ in range(80):
+                await pg.wait_for_timeout(150)
+                if '승리' in (await pg.inner_text('#bcTitle')): break
+            await pg.wait_for_timeout(300)
+            await pg.screenshot(path=OUT + '/game-844x390.png')
+        else:
+            await pg.screenshot(path=OUT + '/game-844x390.png')
+        await pg.evaluate("YJ.speed(3)")
         # 부대 탭
         await pg.click('.tab[data-tab="army"]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=OUT + '/panel-army-844x390.png')
