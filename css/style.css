@@ -527,13 +527,8 @@ html,body{word-break:keep-all;overflow-wrap:break-word}
 .tut-foot{display:flex;align-items:center;gap:6px;margin-top:5px}
 #tutHint{flex:1;min-width:0;font-size:10px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tutNext{flex:0 0 auto}
-#mapWrap.tut-on #battleCard{top:calc(var(--tutH, 130px) + 16px)}
-#mapWrap.tut-on #miniLog{top:calc(var(--tutH, 130px) + 16px)}
 #mapWrap.tut-on #alarmBanner{top:calc(var(--tutH, 130px) + 4px)}
 #mapWrap.tut-on #toast{top:calc(var(--tutH, 130px) + 24px)}
-@media (max-width:720px){
-  #mapWrap.tut-on #miniLog{display:none}
-}
 
 /* ===================== v3.1 · 부대 합류/배치 배지 ===================== */
 .sq-hero{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;color:#ffe0a0;

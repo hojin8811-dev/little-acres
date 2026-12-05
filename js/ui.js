@@ -336,6 +336,15 @@
     if (UI.sel) UI.updateTileCard();
     UI.updateBattleCard();
     UI.updateAlarm();
+    // 전투 중에는 튜토리얼 배너를 잠시 접어 전투 카드를 가리지 않는다
+    if (UI.tut.open) {
+      const box = $('#tutBox');
+      const fighting = !!(s.activeBattle && !s.activeBattle.done);
+      if (box && box.hidden !== fighting) {
+        box.hidden = fighting;
+        $('#mapWrap').classList.toggle('tut-on', !fighting);
+      }
+    }
     if (!UI._fbAt || now - UI._fbAt > 600) { UI._fbAt = now; UI.renderFactions(); }
   };
 
