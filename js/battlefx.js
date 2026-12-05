@@ -317,7 +317,7 @@
     const mineX = leftSide ? W * 0.28 : W * 0.72;
     const foeX = leftSide ? W * 0.72 : W * 0.28;
     ctx.save();
-    if (id === 'fire') {
+    if (id === 'fire' || id === 'firestorm') {
       const fg = ctx.createLinearGradient(0, H, 0, H * 0.45);
       fg.addColorStop(0, `rgba(255,90,20,${0.42 * k})`);
       fg.addColorStop(1, 'rgba(255,180,60,0)');
@@ -329,7 +329,7 @@
         px(ctx, bx, by, fs, fs * 1.4, i % 2 ? `rgba(255,120,40,${0.85 * k})` : `rgba(255,210,90,${0.8 * k})`);
       }
       if (age < 0.16) { ctx.fillStyle = `rgba(255,140,40,${0.35 * (1 - age / 0.16)})`; ctx.fillRect(0, 0, W, H); }
-    } else if (id === 'charge') {
+    } else if (id === 'charge' || id === 'tiger') {
       for (let i = 0; i < 14; i++) {
         const y = baseY - 6 - (i % 7) * 5;
         const x = mineX + dir * ((age * 420 + i * 23) % (W * 0.55));
@@ -341,6 +341,43 @@
       ctx.lineWidth = 3;
       for (let r = 0; r < 2; r++) {
         ctx.beginPath(); ctx.arc(mineX, baseY - 12, 18 + age * 50 + r * 14, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (id === 'plunder') {
+      // 동탁 — 보라 강타 + 금화가 튄다
+      const rg = ctx.createRadialGradient(foeX, baseY - 10, 2, foeX, baseY - 10, W * 0.3);
+      rg.addColorStop(0, `rgba(190,130,255,${0.45 * k})`);
+      rg.addColorStop(1, 'rgba(120,60,200,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 14; i++) {
+        const x = foeX + Math.sin(i * 1.9 + age * 7) * W * 0.18;
+        const y = baseY - ((age * 90 + i * 21) % 46);
+        px(ctx, x, y, 3, 3, `rgba(255,214,110,${0.85 * k})`);
+      }
+    } else if (id === 'muster') {
+      // 원소 — 깃발이 흔들리고 금빛이 번진다
+      for (let i = 0; i < 3; i++) {
+        const x = mineX + (i - 1) * 22, y = baseY - 20 - (i % 2) * 6;
+        ctx.strokeStyle = `rgba(255,230,140,${0.8 * k})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 20); ctx.stroke();
+        ctx.fillStyle = `rgba(255,200,90,${0.7 * k})`;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12 + Math.sin(age * 8 + i) * 3, y + 4); ctx.lineTo(x, y + 9); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = `rgba(255,226,150,${0.7 * k})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mineX, baseY - 12, 20 + age * 44, 0, Math.PI * 2); ctx.stroke();
+    } else if (id === 'oath') {
+      // 촉 — 초록·금빛 결의의 고리
+      ctx.strokeStyle = `rgba(150,255,190,${0.85 * k})`;
+      ctx.lineWidth = 3;
+      for (let r = 0; r < 3; r++) {
+        ctx.beginPath(); ctx.arc(mineX, baseY - 10, 16 + age * 46 + r * 12, 0, Math.PI * 2); ctx.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = mineX + ((i % 6) - 2.5) * 12;
+        const y = baseY - ((age * 60 + i * 12) % 48);
+        ctx.fillStyle = `rgba(200,255,220,${0.8 * k})`;
+        ctx.fillRect(x, y, 2, 2);
       }
     } else {
       for (let i = 0; i < 14; i++) {
@@ -642,7 +679,7 @@
     if (strategies.length > bf.stratSeen) {
       const s = strategies[strategies.length - 1];
       bf.stratSeen = strategies.length;
-      bf.stratFx = { id: s.id, side: s.side, at: t, color: s.id === 'fire' ? '#ff8a3d' : s.id === 'charge' ? '#ffd166' : '#8ef0bb' };
+      bf.stratFx = { id: s.id, side: s.side, at: t, color: s.color || (YD.STRATEGIES.find(x => x.id === s.id) || {}).color || '#ffd166' };
       bf.shake = Math.max(bf.shake, 1.5);
     }
     if (bf.stratFx) {
@@ -653,7 +690,7 @@
         ctx.globalAlpha = Math.max(0, 1 - age / 0.9);
         ctx.font = `700 ${Math.max(12, Math.round(H * 0.17))}px 'Jua',sans-serif`;
         ctx.strokeStyle = 'rgba(40,20,4,.85)'; ctx.lineWidth = 4;
-        const label = bf.stratFx.id === 'fire' ? '화공!' : bf.stratFx.id === 'charge' ? '일제 돌격!' : '급속 정비!';
+        const label = (YD.STRATEGIES.find(s => s.id === bf.stratFx.id) || {}).name || '책략!';
         ctx.strokeText(label, W / 2, H * 0.2);
         ctx.fillStyle = bf.stratFx.color;
         ctx.fillText(label, W / 2, H * 0.2);

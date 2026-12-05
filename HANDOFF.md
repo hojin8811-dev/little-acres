@@ -1,17 +1,32 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v4, 2026-12-05)
+## 1. 현재 상태 (v5, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v4** (5세력 실제 플레이 · 적 장수 생포/등용 · 군주 책략 · 계절 지형 · SVG 아이콘 UI) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=4 |
+| 버전 | **v5** (AI 수비 지휘관 · 세력 전용 책략 5종 · 상용화 폴리싱 · 60분 밸런스 튜닝) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=5 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v4_check.py` **78/78 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로), `scripts/v4_live.py` **21/21 PASS** (라이브), 스크린샷 `preview/v4/` |
+| 검증 | `scripts/v5_check.py` **114/114 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로), `scripts/v5_live.py` 라이브 검증, 스크린샷 `preview/v5/` |
+| 밸런스 | `scripts/sim_v5_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v5/balance.json` · `BALANCE.md` |
 | 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 2.5초 자동 저장 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v4'` + `?v=4` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v5'` + `?v=5` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v5에 들어간 것
+- **AI 수비 지휘관**(`engine.commanderMap/aiCommander` · `YD.COMMANDER`): 적 본진은 `officers[0]`이 확정 배치, 정예 타일(레벨 4+)은 장수 1인당 1타일(세력당 최대 2타일)로 중복 없이 배치된다. `tileDefenseForce`가 그 장수를 `hero/commander`로 넘겨 `simulateBattle`의 패시브·분노 스킬이 그대로 발동하고, 병력이 +8~10% 늘어난다. 생포되면 `heroesOwned` 필터로 그 타일에서 사라진다(캐시 시그니처에 포함).
+- **격파 → 그 장수 생포**(`tryCapture` → `offerCapture(..., heroId)`): 본진 확정 · 지휘관 정예 55%(`YD.COMMANDER.eliteCapture`) · 지휘관 없는 정예는 기존 45% 규칙. 포위를 뚫으면 "달아났습니다" 로그.
+- **세력 전용 책략 5종**(`YD.STRATEGIES` + `YD.strategiesFor` · `YD.strategyForFaction`): 촉 `oath`(도원결의) · 위 `tiger`(호표기 돌격) · 오 `firestorm`(적벽화공) · 동탁 `plunder`(폭압약탈) · 원소 `muster`(명문총동원). `applyStrategy`를 효과 키(`damage/burn/atk/spd/armorBreak/weaken/heal/shield/dmgReduce/rage/loot`) 조합으로 재작성해 하이브리드 책략이 가능하다. `me.guard`·`foe.armorBreak`는 `stateOf/restoreState`에 포함되어 재시뮬레이션에도 유지된다.
+- **AI도 자기 세력 책략**(`aiDefCommands` · `YD.AI_STRATEGY_AT=3.5`): 지휘관 방어전에서 `strategies:[{id,t,side:'b'}]`로 예약되어, 전투 중 "적 장수 책략 · …" 로그·연출과 함께 발동한다. 플레이어 책략 재시뮬 때도 `prev` 목록으로 재현된다.
+- **책략 타이밍 버그 수정**(`canUseStrategy` · `battleNow`): 전투 종료·적 전멸·아군 전멸 상태에서는 버튼이 비활성(`적 전멸`/`종료`)되고 `useStrategy`가 false를 돌려준다.
+- **겨울 빙판길 안내**: `UI.onSeason` → `#iceBanner`(개통 칸수) + `[보기]` 카메라 이동, 얼음 타일 점선 테두리·흐르는 화살표·눈송이(`drawTileOverlays`, `UI.iceOpenAt` 기준 45초 강조), 타일 카드 "얼음 위 수비".
+- **여울(나루)**: `YD.FORDS=[[6,7],[10,8],[14,7]]` → 지도에 `ford` 타일 3칸. 사계절 통행 가능(북방 세력 초반 진출로), `PAL.ford`·전용 오버레이·타일 카드 문구.
+- **전투 소모**: 승리해도 잔존 HP 비율만큼 병사가 줄어든다(`finishPlayerBattle`, 이벤트전은 더 가볍게). 무손실 연쇄 점령 방지.
+- **AI 교전 정리**: 플레이어가 관여하지 않은 AI vs 중립 교전은 `activeBattle` 없이 즉시 결산(전투 카드가 조작을 막던 문제 해결). 이전 전투가 연출 중이면 새 전투 전에 먼저 결산한다.
+- **AI 튜닝**(`YD.AI`): powerRate 0.14 · nextBase 13 · nextPerTile 0.7 · 행군 병력 6+power×0.38(최대 44) · power>90이면 2개 행군. 타일 수비는 `min(45,pw*0.5)+min(55,영지수*0.8)`, 본진은 `18+min(50,pw*0.7)+min(48,영지*1.0)`. 개막 4분은 플레이어를 노리지 않고 10분까지는 절반만 노린다.
+- **경제/맵 튜닝**: `YD.START_RES`(220/220/130/18), 본진 주변 기본 생산 기반(`YD.HOME_TERRAIN`), 건물 목재 비용↓·식량↑, 유적 증축 비용↑, 하천을 x=5~17로 줄이고 y=7/8로 내려 북방 영역 확장.
+- **PC 조작**: `#pcAside`(1000px 이상) + 키보드 `Space/1/2/3/+/-/F/M`(`main.js`).
 
 ### v4에 들어간 것
 - **5세력 실제 선택**(`js/data.js` `YD.FACTIONS` · `engine.newGame(seed, factionId)`): 타이틀 카드를 탭하면 `UI.factionSel`이 저장(`yj_faction_v1`)되고, 군주·거점·컬러·시작 영웅으로 시작한다. 나머지 4세력이 AI로 들어가며, 촉이 AI일 때 내부 id는 `shu`(플레이어는 항상 `p`).
@@ -36,15 +51,18 @@
 - **회차 메타** (`js/meta.js` · `YD.PERKS`): 결산 시 공적 지급(점수/승리/영지/유적/보물/영웅/교전/이벤트), 최고 점수·최근 12판 기록, 영웅·보물·전용명검 도감. 공적 상점 5종(원로의 비축·명장 지참·본진 수비 강화·병영 확장·역참 정비)이 새 게임 시작에 적용된다.
 - **전투 버그 수정**: v1에서 영웅 액티브 스킬이 `self.dps` 미정의로 `NaN` 피해를 내 오히려 패배하던 문제, 방패병의 궁병 피해 감소(`resist`)가 적용되지 않던 문제를 고쳤다.
 
-### 알려진 한계
-- AI는 부대를 여러 개 운용하지 않고, 세력당 행군 1개만 동시에 보낸다. **AI 장수는 아직 수비대에 배치되지 않는다**(생포 대상 데이터만 존재).
-- 계절 지형은 고정 배치다(하천 24칸·협곡 5칸). 겨울 빙판길은 열리지만 "새 길"을 강조하는 전용 연출은 없다.
+### 알려진 한계 (v5)
+- AI는 세력당 행군 1~2개만 동시에 보낸다(power>90이면 2개). 플레이어처럼 여러 방향 동시 공격은 하지 않는다.
+- 지휘관은 세력당 본진 1 + 정예 최대 2타일까지만 배치된다(장수 1인당 1타일). 적이 영지를 넓혀도 지휘관 수는 늘지 않는다.
+- 겨울 빙판길·여울은 고정 좌표다(하천 13칸·협곡 5칸·여울 3칸). 시드별로 달라지지 않는다.
+- 60분 자동 플레이에서 봇은 15판 중 14판을 이겼다(유적 3개·Lv.10 승리). 같은 조건에서 세력 간 30분 포인트 편차는 약 70%로, 동탁군이 가장 낮다 — 북중앙(장안)이 위·촉·원소 세 방향에 둘러싸인 입지 때문. 세력 특전(`YD.FACTIONS[].bonus`)과 `YD.AI` 수치로 계속 조율할 수 있다.
 - 미니 전장은 전투 카드가 지도 위쪽을 가리므로 카드가 떠 있는 동안 그 아래 타일은 탭할 수 없다(✕로 치우기 가능).
 - 지형 픽셀 아트는 24×24 격자라 타일이 작은 배율(≈15px)에서는 세부가 뭉친다. 확대(＋/핀치)하면 디테일이 살아난다.
 - 병종 스프라이트는 정지 2포즈(대기/공격)라 걷기 프레임 애니메이션 대신 코드로 바운스·기울기를 준다.
 - 돌발 이벤트는 AI도 공략하지 않는다(플레이어 전용 PvE).
 - 사운드는 합성음이라 기기별 음색 차이가 있다.
-- 군주 책략은 전투 중 실시간 재시뮬레이션이라, 이미 시뮬레이션상 적이 죽은 뒤(화면상 아직 살아 있을 때) 누르면 피해가 0으로 보일 수 있다.
+- 군주 책략은 전투 중 실시간 재시뮬레이션이라, 이미 시뮬레이션상 적이 죽은 뒤(화면상 아직 살아 있을 때) 누르면 피해가 0으로 보일 수 있다 → v5에서 `canUseStrategy`로 차단했다.
+- AI끼리의 교전은 연출 없이 즉시 결산되므로, 다른 세력이 땅을 먹는 과정은 지도 변화와 로그로만 보인다.
 
 ---
 
@@ -174,6 +192,22 @@ YD.STRATEGIES.push({ id:'ambush', name:'매복', icon:'🗡', color:'#c9a7ff',
 - 엔진 `applyStrategy`는 `fire`/`charge`/`repair` 3종 분기를 사용합니다. 새 id는 `applyStrategy`에 효과 분기를 추가하고, `battlefx.js` `strategyFieldFx`에 연출을 추가하세요.
 - `index.html` SVG에 `#ic-<id>`를 추가하면 책략 버튼 아이콘이 자동으로 바뀝니다(없으면 `#ic-fire`).
 
+### 2-7c. AI 지휘관 · 세력 전용 책략 · AI 밸런스
+
+```js
+// js/data.js
+YD.COMMANDER = { eliteLv: 4, eliteMax: 2, baseCount: 0.10, eliteCount: 0.08, eliteCapture: 0.55 };
+YD.AI_STRATEGY_AT = 3.5;                 // 지휘관 방어전에서 AI 책략 발동 시각(초)
+YD.AI = { powerRate: 0.14, nextBase: 13, nextPerTile: 0.7, nextMin: 8,
+          marchCountBase: 6, marchCountMul: 0.38, marchCountCap: 44, marchLevelDiv: 14 };
+YD.FACTIONS[0].strategy = 'oath';        // 세력 기본 책략 id
+```
+
+- 지휘관은 `ai.officers`(세력 데이터)에서 자동 배치된다. 새 적 장수를 넣으려면 `YD.HEROES`에 `officer:true`로 추가하고 그 세력 `officers`에 넣으면 끝.
+- 세력 전용 책략은 `YD.STRATEGIES`에 `fac:'shu'|'wei'|'wu'|'dong'|'yuan'`으로 추가한다. 효과는 `damage/burn/atk/spd/armorBreak/weaken/heal/shield/dmgReduce/rage/loot` 키 조합으로 자동 적용되고, `duration`이 지속 시간이다. 새 효과 키가 필요하면 `simulateBattle`의 `applyStrategy`와 `stateOf/restoreState`에 한 줄씩 추가한다.
+- 아이콘은 `index.html`에 `#ic-<책략 id>` 심볼을 추가하면 버튼이 자동으로 바뀐다.
+- 밸런스를 바꾼 뒤에는 `python3 scripts/sim_v5_balance.py --minutes 60`으로 15판을 돌려 `preview/v5/BALANCE.md`를 확인한다(1판 30~60초).
+
 ### 2-8. 추가 후 체크리스트
 1. `python3 scripts/v4_check.py` → 78/78 유지 확인
 2. `sw.js`의 `CACHE`와 `index.html`·`sw.js`의 `?v=` 쿼리 갱신
@@ -199,17 +233,20 @@ YD.STRATEGIES.push({ id:'ambush', name:'매복', icon:'🗡', color:'#c9a7ff',
 | `assets/units/*.webp` | 병종 도트 스프라이트(대기/공격) — `samgukji-jojo1` `assets/units/job_*` |
 | `assets/officers/*.webp` | 생포 전용 장수 8인 초상화 — `samgukji-jojo1` `assets/portraits/v579/*` |
 | `js/main.js` | `YJ` 디버그 API(`YJ.state`, `YJ.skip`, `YJ.give`, `YJ.forceAiMarch`, `YJ.spawnEvent`, `YJ.meta`, `YJ.buyPerk`, `YJ.overflow`), 뒤로가기 가드 |
-| `scripts/v4_check.py` | 로컬 검증 76항목 (5세력·특전·계절·책략·생포 + v3 회귀 + UI/넘침/PWA) |
-| `scripts/v4_live.py` | 라이브 URL 실동작 검증 |
+| `scripts/v4_check.py` / `v4_live.py` | v4 시점 검증 스냅숏(역사 기록) |
+| `scripts/v5_check.py` | 로컬 검증 **114항목** (v4 회귀 + 지휘관·전용 책략·폴리싱·밸런스 회귀 + UI/넘침/PWA/PC) |
+| `scripts/v5_live.py` | 라이브 URL 실동작 검증 |
+| `scripts/sim_v5_balance.py` | 5세력 × 시드 × 60분 자동 플레이 밸런스 시뮬레이션 |
 | `scripts/play_sim.py` | 점령→성장→유적→겨울 자동 플레이 시뮬레이션 |
 
-## 4. 다음 후보 (v5)
+## 4. 다음 후보 (v6)
 
-- **AI 세력 장수 활용**: 지금은 생포 대상 데이터만 있고, AI 수비대에 장수를 배치해 실제로 강해지는 연출은 없다.
-- **책략 2번째 슬롯/세력별 고유 책략**: 현재 3종 공용. 세력 특전과 연결한 전용 책략(예: 오 화공 강화, 위 기습)을 추가할 수 있다.
-- **빙판길 길찾기**: 겨울에는 AI도 강을 건너지만, 플레이어에게 "새 우회로"를 시각적으로 강조하는 연출(깨진 얼음·이동 화살표)은 없다.
-- **합동 출진 병종 비중**: 합동 시 전열 병종 기준으로 병력이 합산된다.
-- **세력별 승리 목표/시나리오**: 5세력 선택은 됐지만 목표는 공통 4종이다.
+- **세력 균형 마무리**: 30분 포인트 편차 ~70%(동탁 최하). 장안 입지를 서쪽으로 옮기거나 동탁 특전을 더 밀어주는 실험 필요.
+- **지휘관 확장**: 장수 1인당 1타일 제한을 풀어 영지가 커지면 지휘관도 늘리기, 지휘관별 전용 부대(장료=기병 등) 부여.
+- **다중 전투 큐**: 플레이어가 동시에 여러 부대를 보낼 때 전투를 큐로 처리(지금은 이전 전투를 즉시 결산).
+- **세력별 승리 목표/시나리오**: 촉=인의(영웅 수), 위=중원 장악(허도·낙양), 오=수비(요새), 동탁=약탈(전리품), 원소=명문(영지 수).
+- **전투 소모 밸런스**: 병사 손실 곡선(0.62+0.38×잔존)을 병종·영웅에 따라 조정.
+- **사운드**: 세력 전용 책략별 전용 효과음(현재는 공용 skill 사운드).
 
 ## 5. v3 비주얼 작업 메모
 

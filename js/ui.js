@@ -65,7 +65,7 @@
     game.on('over', r => UI.showResult(r));
     game.on('treasure', tr => UI.toast(`${tr.icon} ${tr.name} 획득!`, false));
     game.on('saved', () => { });
-    game.on('season', sn => UI.toast(`${sn.icon} ${sn.name} — ${sn.desc}`, false));
+    game.on('season', sn => { UI.toast(`${sn.icon} ${sn.name} — ${sn.desc}`, false); UI.onSeason(sn); });
     game.on('alarm', a => UI.onAlarm(a));
     game.on('alarmClear', () => UI.updateAlarm());
     game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('🛡 적 행군을 격퇴했습니다!', false); });
@@ -83,6 +83,7 @@
     UI.bindSound();
     UI.bind();
     UI.bindStrategy();
+    UI.bindIce();
     UI.renderPanel();
     UI.startLoop();
     UI.refreshHUD(true);
@@ -301,8 +302,23 @@
     if (tt.block) {
       yieldTxt = g.isIceTile(sum.tile) ? '🧊 빙판길 · 통행 가능' : '🧊 겨울에 개방';
     }
+    if (tt.ford) yieldTxt = '🪨 여울 · 사계절 통행';
     $('#tileYield').textContent = yieldTxt;
-    $('#tileDef').textContent = tt.block && !g.isIceTile(sum.tile) ? '건널 수 없음' : `수비 ${sum.def.count} · ${sum.def.unitName}${sum.station ? ' · 주둔' : ''}`;
+    const isIce = tt.block && g.isIceTile(sum.tile);
+    $('#tileDef').textContent = tt.block && !isIce ? '건널 수 없음'
+      : (isIce ? `🧊 얼음 위 수비 ${sum.def.count} · ${sum.def.unitName}` : `수비 ${sum.def.count} · ${sum.def.unitName}${sum.station ? ' · 주둔' : ''}`);
+
+    // v5 — 적 수비 지휘관(삼국지 장수) 표시
+    const cmdEl = $('#tileCmdr');
+    if (cmdEl) {
+      const cid = sum.def && sum.def.commander;
+      const h = cid ? YD.HEROES.find(x => x.id === cid) : null;
+      if (h) {
+        cmdEl.hidden = false;
+        cmdEl.style.setProperty('--fc', g.ownerColor(sum.owner) || '#e8c86a');
+        cmdEl.innerHTML = `<img src="${h.portrait || ''}" alt="${esc(h.name)}"><div class="tcm-t"><b>지휘관 ${esc(h.name)}</b><span>${esc((h.passive && h.passive.desc) || '')} · ${esc(h.active ? '분노 ' + h.active.name : '')} · 격파 시 생포</span></div>`;
+      } else cmdEl.hidden = true;
+    }
 
     const sq = g.activeSquad();
     const can = sq ? g.canAttack(sq, x, y) : { ok: false, why: '부대 없음' };
@@ -493,6 +509,42 @@
     UI._cutT = setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 1400);
   };
 
+  /* ================= v5 · 겨울 빙판길 개통 안내 ================= */
+  UI.onSeason = function (sn) {
+    const el = $('#iceBanner');
+    if (!el) return;
+    if (!sn || sn.id !== 'winter') { el.hidden = true; return; }
+    UI.iceOpenAt = UI.game && UI.game.s ? UI.game.s.clock : 0;
+    const ice = UI.game.s.tiles.map((t, i) => ({ t, x: i % 21, y: Math.floor(i / 21) })).filter(o => UI.game.isIceTile(o.t));
+    const txt = $('#iceText');
+    if (txt) txt.textContent = `강과 협곡이 얼었습니다 — 빙판길 ${ice.length}칸 개통 · 군량 -30%`;
+    el.hidden = false;
+    clearTimeout(UI._iceT);
+    UI._iceT = setTimeout(() => { el.hidden = true; }, 9500);
+    if (ice.length) {
+      const mx = ice.reduce((a, o) => a + o.x, 0) / ice.length;
+      const my = ice.reduce((a, o) => a + o.y, 0) / ice.length;
+      UI.focus(mx + 0.5, my + 0.5);
+    }
+    YJSfx.play('event');
+  };
+  UI.bindIce = function () {
+    const go = $('#iceGo');
+    if (go) go.onclick = () => {
+      const ice = UI.game.s.tiles.map((t, i) => ({ t, x: i % 21, y: Math.floor(i / 21) })).filter(o => UI.game.isIceTile(o.t));
+      if (ice.length) {
+        const mx = ice.reduce((a, o) => a + o.x, 0) / ice.length;
+        const my = ice.reduce((a, o) => a + o.y, 0) / ice.length;
+        UI.focus(mx + 0.5, my + 0.5);
+        UI.toast('빙판길 위의 타일을 탭해 건너편으로 진격하세요', false);
+      }
+      $('#iceBanner').hidden = true;
+      YJSfx.play('click');
+    };
+    const cl = $('#iceClose');
+    if (cl) cl.onclick = () => { $('#iceBanner').hidden = true; };
+  };
+
   /* ================= v4 · 군주 책략 ================= */
   UI.bindStrategy = function () {
     const b = $('#bcStrat');
@@ -502,13 +554,18 @@
     UI.updateStrategyBtn();
   };
   UI.currentStrategy = function () {
-    const id = UI.game && UI.game.s ? (UI.game.s.strategy || 'fire') : 'fire';
-    return YD.STRATEGIES.find(s => s.id === id) || YD.STRATEGIES[0];
+    const list = UI.strategies();
+    const id = UI.game && UI.game.s ? (UI.game.s.strategy || list[0].id) : list[0].id;
+    return list.find(s => s.id === id) || UI.game.strategyList()[0] || YD.STRATEGIES[0];
+  };
+  UI.strategies = function () {
+    if (UI.game && UI.game.s && UI.game.strategyList) return UI.game.strategyList();
+    return YD.STRATEGIES.filter(s => s.common);
   };
   UI.cycleStrategy = function () {
     if (!UI.game || !UI.game.s) return;
-    const list = YD.STRATEGIES;
-    const cur = list.findIndex(s => s.id === (UI.game.s.strategy || 'fire'));
+    const list = UI.strategies();
+    const cur = list.findIndex(s => s.id === (UI.game.s.strategy || list[0].id));
     const next = list[(cur + 1) % list.length];
     UI.game.s.strategy = next.id;
     YJSfx.play('click');
@@ -535,20 +592,23 @@
     const nm = $('#bcStratName');
     if (nm) nm.textContent = S.name;
     btn.style.setProperty('--strat', S.color || '#ffd166');
+    btn.classList.toggle('own', !!(S.fac && UI.game && UI.game.s && S.fac === (UI.game.factionBonus().id || '')));
     btn.title = `${S.name} — ${S.desc}${S.tip ? ' · ' + S.tip : ''} (${YD.STRATEGY_CD}초 쿨타임)`;
     const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
     const cd = $('#bcStratCd'), bar = $('#bcStratBar');
-    if (!b || b.done) {
-      btn.disabled = true;
+    if (!b) {
+      btn.disabled = true; btn.classList.remove('ready');
       if (cd) cd.textContent = '';
       if (bar) bar.style.width = '0%';
       return;
     }
-    const left = Math.max(0, (b.stratReadyAt || 0) - b.t);
-    btn.disabled = left > 0.05;
-    btn.classList.toggle('ready', left <= 0.05);
-    if (cd) cd.textContent = left > 0.05 ? left.toFixed(1) + 's' : 'READY';
-    if (bar) bar.style.width = Math.min(100, (1 - left / (YD.STRATEGY_CD || 9)) * 100) + '%';
+    const chk = UI.game.canUseStrategy ? UI.game.canUseStrategy(S.id) : { ok: !b.done, state: 'ready', left: 0 };
+    // v5 — 적이 이미 전멸한 순간/전투 종료 후에는 누를 수 없게 막아 0피해 누수를 없앤다
+    btn.disabled = !chk.ok;
+    btn.classList.toggle('ready', chk.state === 'ready');
+    btn.classList.toggle('usedup', chk.state === 'dead' || chk.state === 'over');
+    if (cd) cd.textContent = chk.state === 'dead' ? '적 전멸' : chk.state === 'over' ? '종료' : (chk.left && chk.left > 0.05 ? chk.left.toFixed(1) + 's' : 'READY');
+    if (bar) bar.style.width = chk.state === 'ready' ? '100%' : chk.state === 'cd' ? Math.min(100, (1 - (chk.left || 0) / (YD.STRATEGY_CD || 9)) * 100) + '%' : '0%';
   };
   UI.onStrategy = function (s) {
     UI.toast(`👑 군주 책략 · ${s.name} 발동!`, false);
@@ -1135,7 +1195,8 @@
   UI.showMenu = function () {
     const g = UI.game;
     const cur = g.s.strategy || 'fire';
-    const stratBtns = YD.STRATEGIES.map(x => `<button class="btn ${cur === x.id ? 'btn-primary' : 'btn-ghost'} btn-sm" data-menu-strat="${x.id}" title="${esc(x.desc)}">${ICON(x.id)} ${x.name}</button>`).join('');
+    const stratList = UI.strategies();
+    const stratBtns = stratList.map(x => `<button class="btn ${cur === x.id ? 'btn-primary' : 'btn-ghost'} btn-sm" data-menu-strat="${x.id}" title="${esc(x.desc)}">${ICON(x.id)} ${x.name}</button>`).join('');
     UI.modal(`
       <h2>메뉴</h2>
       <p>${g.factionName('p')} · ${g.season().name} · ${g.fmtTime(g.s.clock)} / 60:00</p>
@@ -1192,15 +1253,15 @@
       sel: '#tabs [data-tab="hero"]',
     },
     {
-      title: '④ 가을 유적 · 승리 조건',
-      text: '<b>가을</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다.',
+      title: '④ 가을 유적 · 사계절 길',
+      text: '<b>가을</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다. 강의 <b>여울</b>은 사계절, 나머지 강과 협곡은 <b>겨울 빙판길</b>로 건널 수 있습니다.',
       hint: '유적은 가을에만 공격할 수 있습니다',
       sel: '#tabs [data-tab="treasure"]',
     },
     {
-      title: '⑤ 군주 책략 · 적 장수 생포',
-      text: '전투 카드 아래 <b>군주 책략</b> 버튼을 누르면 <b>화공·일제 돌격·급속 정비</b>로 전세를 뒤집습니다(9초 쿨타임, ⇄ 전환). 적 <b>본진</b>을 함락하면 적 장수를 <b>생포</b>해 등용하거나 추방해 자원을 얻습니다.',
-      hint: '책략은 전투 중, 생포는 적 본진에서',
+      title: '⑤ 세력 전용 책략 · 수비 지휘관',
+      text: '전투 카드의 <b>책략</b> 버튼에는 내 세력의 <b>전용 책략</b>이 기본으로 들어 있습니다(예: 촉 <b>도원결의</b>, 위 <b>호표기 돌격</b>, 오 <b>적벽화공</b>). ⇄ 로 공용 책략과 바꿔 쓸 수 있습니다. 적 <b>본진·정예 타일</b>에는 삼국지 장수가 <b>지휘관</b>으로 앉아 분노 스킬을 쓰며, 격파하면 그 장수를 <b>생포</b>합니다.',
+      hint: '지휘관 표식(장수 아이콘)이 있는 타일을 노르세요',
       sel: '#tabs [data-tab="army"]',
     },
   ];
@@ -1340,6 +1401,13 @@
       if (h) { hEl.src = h.sprite || h.portrait; hEl.hidden = false; } else hEl.hidden = true;
     }
     $('#bcBName').textContent = foe.name;
+    const bcCmd = $('#bcBCmdr');
+    if (bcCmd) {
+      const h = b.heroB ? YD.HEROES.find(x => x.id === b.heroB) : null;
+      bcCmd.hidden = !h;
+      bcCmd.textContent = h ? `🎖 ${h.name}` : '';
+      bcCmd.title = h ? `적 지휘관 ${h.name} — ${(h.passive && h.passive.desc) || ''}` : '';
+    }
     $('#bcABar').style.width = Math.max(0, ar * 100).toFixed(1) + '%';
     $('#bcBBar').style.width = Math.max(0, br * 100).toFixed(1) + '%';
     $('#bcARage').style.width = Math.min(100, mine.rage) + '%';
@@ -1348,7 +1416,7 @@
     $('#bcBHp').textContent = Math.max(0, Math.round(foe.hp));
     const winForMe = tl.winner === pSide;
     const kindWord = b.kind === 'ai' ? '방어전' : (b.kind === 'event' ? '토벌전' : (b.mix && b.mix.length > 1 ? '합동전' : '교전 중'));
-    $('#bcTitle').textContent = b.done ? (winForMe ? '승리!' : '패배…') : kindWord;
+    $('#bcTitle').textContent = b.done ? (winForMe ? '승리!' : '패배…') : (b.heroB && b.kind !== 'ai' ? '지휘관 방어전' : kindWord);
     $('#bcSub').textContent = b.kind === 'event' && b.event
       ? `${(YD.EVENTS.find(e => e.id === b.event.type) || {}).name || '이벤트'} (${b.x},${b.y})`
       : `(${b.x},${b.y})`;
@@ -1366,6 +1434,12 @@
         UI.cutin(mine.hero, hero ? hero.active.name : '필살의 일격', hero ? '#ffe6a2' : '#ffd166');
       } else {
         YJSfx.play('clash');
+        // v5 — 적 지휘관의 분노 스킬도 컷인으로 보여준다 (전투당 1회)
+        if (b.heroB && !b._foeCutin) {
+          b._foeCutin = true;
+          const fh = YD.HEROES.find(x => x.id === b.heroB);
+          UI.cutin(b.heroB, fh && fh.active ? fh.active.name : '필살', '#ff9a8a');
+        }
       }
     }
     if (b.done && !b._flashed) {
@@ -1535,6 +1609,7 @@
     base: s => s === 'winter' ? { a: '#8b8168', b: '#7c7359', c: '#9a9077', d: '#b8b099' } : { a: '#7a6a48', b: '#6b5c3e', c: '#87764f', d: '#a89a6c' },
     river: s => s === 'winter' ? { a: '#9fc6da', b: '#8db6cc', c: '#bfdfef', d: '#eafaff' } : { a: '#295a76', b: '#214d66', c: '#34708c', d: '#69a8c2' },
     gorge: s => s === 'winter' ? { a: '#93b3c4', b: '#82a2b4', c: '#aed0df', d: '#e2f4ff' } : { a: '#5b5348', b: '#4c453b', c: '#6a6154', d: '#8a7f6d' },
+    ford: s => s === 'winter' ? { a: '#7fa9bd', b: '#6d97ab', c: '#9cc3d6', d: '#dff2fb' } : { a: '#356a86', b: '#2d5d76', c: '#4a8aa8', d: '#8fc4d8' },
   };
 
   function P(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x | 0, y | 0, Math.max(1, w | 0), Math.max(1, h | 0)); }
@@ -2125,18 +2200,60 @@
             ctx.fillStyle = 'rgba(255,255,255,.55)';
             ctx.fillText('🔒', px + tp * 0.5, py + tp * 0.2);
           }
+        } else if (t.t === 'ford') {
+          if (tp < 10) continue;
+          // v5 · 여울 — 잔잔한 물 + 징검다리 (사계절 건널 수 있다)
+          const fsh = Math.sin(now * 1.8 + x * 0.9 + y * 0.5);
+          ctx.fillStyle = `rgba(220,242,255,${0.10 + 0.06 * fsh})`;
+          ctx.fillRect(px, py, tp, tp);
+          const rr = Math.max(1, tp * 0.13);
+          [[0.28, 0.32], [0.62, 0.5], [0.38, 0.72]].forEach(([fx, fy], i) => {
+            ctx.fillStyle = i % 2 ? 'rgba(214,204,184,.88)' : 'rgba(178,168,148,.88)';
+            ctx.beginPath(); ctx.ellipse(px + tp * fx, py + tp * fy, rr, rr * 0.68, 0, 0, Math.PI * 2); ctx.fill();
+          });
+          if (tp >= 16) {
+            ctx.font = `${Math.max(7, Math.round(tp * 0.22))}px 'Gowun Dodum',sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.globalAlpha = 0.8; ctx.fillStyle = '#e8f7ff';
+            ctx.fillText('여울', px + tp * 0.5, py + tp * 0.12);
+            ctx.globalAlpha = 1;
+          }
         } else if (t.t === 'river' || t.t === 'gorge') {
           if (tp < 10) continue;
           if (g.isIceTile(t)) {
+            // v5 — 겨울 빙판길 하이라이트: 개통 직후 45초는 강하게, 이후엔 은은하게
+            const fresh = (g.s.clock - (UI.iceOpenAt == null ? -999 : UI.iceOpenAt)) < 45;
+            const pulse = 0.5 + 0.5 * Math.sin(now * 2.2 + (x + y) * 0.5);
+            ctx.fillStyle = `rgba(150,225,255,${(fresh ? 0.20 : 0.09) + 0.07 * pulse})`;
+            ctx.fillRect(px, py, tp, tp);
+            ctx.save();
+            ctx.strokeStyle = `rgba(215,247,255,${(fresh ? 0.55 : 0.28) + 0.28 * pulse})`;
+            ctx.lineWidth = Math.max(1, tp * 0.05);
+            if (ctx.setLineDash) ctx.setLineDash([Math.max(2, tp * 0.22), Math.max(2, tp * 0.15)]);
+            ctx.strokeRect(px + tp * 0.07, py + tp * 0.07, tp * 0.86, tp * 0.86);
+            ctx.restore();
             const sh = (now * 0.5 + x * 0.7 + y * 0.3) % 3;
             if (sh < 1) {
               ctx.fillStyle = `rgba(255,255,255,${0.28 * (1 - sh)})`;
               ctx.fillRect(px + tp * 0.1, py + tp * 0.1, tp * 0.8, Math.max(1, tp * 0.05));
             }
+            if (tp >= 13) {
+              // 건널 수 있다는 신호 — 얼음 위로 흐르는 화살표
+              const k = (now * 0.6 + (x * 0.13 + y * 0.21)) % 1;
+              ctx.globalAlpha = (fresh ? 0.62 : 0.34) * (1 - k);
+              ctx.fillStyle = '#eafaff';
+              const cx = px + tp * 0.5, cy = py + tp * (0.24 + k * 0.52);
+              ctx.beginPath();
+              ctx.moveTo(cx, cy - tp * 0.11);
+              ctx.lineTo(cx + tp * 0.075, cy + tp * 0.03);
+              ctx.lineTo(cx - tp * 0.075, cy + tp * 0.03);
+              ctx.closePath(); ctx.fill();
+              ctx.globalAlpha = 1;
+            }
             if (tp >= 16) {
               ctx.font = `${Math.max(8, Math.round(tp * 0.3))}px sans-serif`;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.globalAlpha = 0.75;
+              ctx.globalAlpha = 0.8;
               ctx.fillStyle = '#eafaff';
               ctx.fillText('❄', px + tp * 0.5, py + tp * 0.5);
               ctx.globalAlpha = 1;
@@ -2165,6 +2282,28 @@
             ctx.fillRect(px + tp * 0.32, py + tp * 0.36, s, s);
             ctx.fillRect(px + tp * 0.62, py + tp * 0.64, s, s);
           }
+        }
+      }
+    }
+    // v5 — 적 수비 지휘관 표식 (세력색 금테 + 장수 아이콘)
+    if (tp >= 11 && g.aiCommander) {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const t = g.s.tiles[y * W + x];
+          if (!t.owner || t.owner === 'p' || t.t === 'river' || t.t === 'gorge') continue;
+          const cid = g.aiCommander(t.owner, t, x, y);
+          if (!cid) continue;
+          const h = YD.HEROES.find(v => v.id === cid) || {};
+          const cx = o.x + x * tp + tp * 0.82, cy = o.y + y * tp + tp * 0.18;
+          const r = Math.max(4, tp * 0.19);
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(12,10,6,.85)'; ctx.fill();
+          ctx.strokeStyle = hexA(g.ownerColor(t.owner) || '#e8c86a', 0.95);
+          ctx.lineWidth = Math.max(1, tp * 0.045); ctx.stroke();
+          ctx.font = `${Math.max(7, Math.round(tp * 0.26))}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffe9b0';
+          ctx.fillText(h.icon || '🎖', cx, cy + tp * 0.01);
         }
       }
     }

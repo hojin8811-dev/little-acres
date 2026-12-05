@@ -69,7 +69,9 @@
     return {
       hp: s.hp, rage: s.rage,
       shield: s.shield ? { value: s.shield.value, until: s.shield.until } : null,
+      guard: s.guard ? { value: s.guard.value, until: s.guard.until } : null,
       weaken: s.weaken ? { value: s.weaken.value, until: s.weaken.until } : null,
+      armorBreak: s.armorBreak ? { value: s.armorBreak.value, until: s.armorBreak.until } : null,
       buff: s.buff ? { type: s.buff.type, until: s.buff.until, atk: s.buff.atk, spd: s.buff.spd } : null,
       burn: s.burn ? { until: s.burn.until, dps: s.burn.dps } : null,
     };
@@ -78,7 +80,8 @@
     if (!st) return;
     if (st.hp != null) s.hp = st.hp;
     if (st.rage != null) s.rage = st.rage;
-    s.shield = st.shield || null; s.weaken = st.weaken || null;
+    s.shield = st.shield || null; s.guard = st.guard || null; s.weaken = st.weaken || null;
+    s.armorBreak = st.armorBreak || null;
     s.buff = st.buff || null; s.burn = st.burn || null;
   }
 
@@ -115,7 +118,7 @@
       if (me.weak[foe.unit]) m *= 1 - me.weak[foe.unit];
       return m;
     };
-    const reduce = s => Math.min(0.8, s.dmgReduce + (s.shield && s.shield.until > t ? s.shield.value : 0));
+    const reduce = s => Math.min(0.85, s.dmgReduce + (s.shield && s.shield.until > t ? s.shield.value : 0) + (s.guard && s.guard.until > t ? s.guard.value : 0));
     const dpsOf = s => {
       const live = Math.max(0, Math.ceil(s.hp / s.hpPer));
       let mul = 1;
@@ -128,36 +131,66 @@
     const applyDmg = (foe, dmg, atkUnit) => {
       const r = reduce(foe);
       const resist = Math.min(0.6, (foe.resist && atkUnit && foe.resist[atkUnit]) || 0);
-      const final = dmg * (1 - r) * (1 - (foe.def || 0)) * (1 - resist);
+      const ab = foe.armorBreak && foe.armorBreak.until > t ? (1 - foe.armorBreak.value) : 1;
+      const final = dmg * (1 - r) * (1 - (foe.def || 0) * ab) * (1 - resist);
       foe.hp = Math.max(0, foe.hp - final);
       return final;
     };
     const sides = { a, b };
     const foeOf = side => sides[side === 'a' ? 'b' : 'a'];
+    /* v5 — 책략 효과를 효과 키 단위로 조합한다 (공용 3종 + 세력 전용 5종) */
     const applyStrategy = (side, id, at) => {
       const S = YD.STRATEGIES.find(x => x.id === id) || YD.STRATEGIES[0];
       const me = sides[side], foe = foeOf(side);
-      if (!me || !foe) return;
+      if (!me || !foe || me.hp <= 0) return;
       const wind = 1 + (opts.wind ? 0.25 : 0);
-      if (S.id === 'fire') {
+      const who = side === (opts.playerSide || 'a') ? '군주 책략' : '적 장수 책략';
+      const notes = [];
+      const say = () => {
+        const txt = `${who} · ${S.name}!${notes.length ? ' ' + notes.join(' · ') : ''}`;
+        lines.push({ t: at, text: txt, strategy: true });
+        events.push({ t: at, type: 'strategy', side, id: S.id, name: S.name, text: txt });
+      };
+      if (S.damage) {
         const dmg = foe.maxHp * S.damage * wind;
         foe.hp = Math.max(0, foe.hp - dmg);
-        foe.burn = { until: at + S.duration, dps: foe.maxHp * S.burn * wind };
-        const txt = `군주 책략 · ${S.name}! 적 전체 화염 ${Math.round(dmg)} 피해${opts.wind ? ' (강풍 +25%)' : ''}`;
-        lines.push({ t: at, text: txt, strategy: true });
-        events.push({ t: at, type: 'strategy', side, id: S.id, name: S.name, text: txt });
-      } else if (S.id === 'charge') {
-        me.buff = { type: 'charge', until: at + S.duration, atk: S.atk, spd: S.spd };
-        const txt = `군주 책략 · ${S.name}! 4초간 공격력 +50%`;
-        lines.push({ t: at, text: txt, strategy: true });
-        events.push({ t: at, type: 'strategy', side, id: S.id, name: S.name, text: txt });
-      } else {
-        me.hp = Math.min(me.maxHp, me.hp + me.maxHp * S.heal);
-        me.shield = { value: S.shield, until: at + S.duration };
-        const txt = `군주 책략 · ${S.name}! 전열 회복 + 방어막`;
-        lines.push({ t: at, text: txt, strategy: true });
-        events.push({ t: at, type: 'strategy', side, id: S.id, name: S.name, text: txt });
+        notes.push(`적 전체 ${S.burn ? '화염 ' : ''}${Math.round(dmg)} 피해${opts.wind && S.burn ? ' (강풍 +25%)' : ''}`);
       }
+      if (S.burn) {
+        foe.burn = { until: at + (S.duration || 4), dps: foe.maxHp * S.burn * wind };
+        notes.push(`${S.duration || 4}초 연소`);
+      }
+      if (S.atk || S.spd) {
+        me.buff = { type: S.id, until: at + (S.duration || 4), atk: S.atk || 1, spd: S.spd || 1 };
+        notes.push(`공격력 +${Math.round(((S.atk || 1) - 1) * 100)}%` + (S.spd && S.spd < 1 ? ` · 공속 +${Math.round((1 - S.spd) * 100)}%` : ''));
+      }
+      if (S.armorBreak) {
+        foe.armorBreak = { value: S.armorBreak, until: at + (S.duration || 4) };
+        notes.push(`적 방어 ${Math.round(S.armorBreak * 100)}% 무시`);
+      }
+      if (S.weaken) {
+        foe.weaken = { value: S.weaken, until: at + (S.duration || 4) };
+        notes.push(`적 공격 -${Math.round(S.weaken * 100)}%`);
+      }
+      if (S.heal) {
+        const before = me.hp;
+        me.hp = Math.min(me.maxHp, me.hp + me.maxHp * S.heal);
+        const healed = Math.round(me.hp - before);
+        if (healed >= 1) notes.push(`전열 체력 +${healed}`);
+      }
+      if (S.shield) {
+        me.shield = { value: S.shield, until: at + (S.duration || 4) };
+        notes.push(`받는 피해 -${Math.round(S.shield * 100)}%`);
+      }
+      if (S.dmgReduce) {
+        me.guard = { value: S.dmgReduce, until: at + (S.duration || 4) };
+        notes.push(`받는 피해 -${Math.round(S.dmgReduce * 100)}%`);
+      }
+      if (S.rage) {
+        me.rage = Math.min(100, me.rage + S.rage);
+        notes.push(`분노 +${S.rage}`);
+      }
+      say();
     };
     const runSkill = (self, foe) => {
       const h = self.hero ? YD.HEROES.find(x => x.id === self.hero) : null;
@@ -253,6 +286,7 @@
     /* --- 새 게임 --- */
     newGame(seed, factionId) {
       seed = seed || (Date.now() % 1000000);
+      this._cm = null;
       const rnd = mulberry32(seed);
       const pf = YD.FACTIONS.find(f => f.id === factionId) || YD.FACTIONS.find(f => f.player) || YD.FACTIONS[0];
       const tiles = [];
@@ -297,8 +331,8 @@
       }
       // v4 · 계절 지형 — 하천(가로)과 협곡(중앙 서쪽). 겨울에 얼어 빙판길이 된다.
       const riverTiles = [];
-      for (let x = 1; x <= W - 2; x++) {
-        const y = x <= 6 ? 5 : x <= 13 ? 6 : 5;
+      for (let x = 5; x <= 17; x++) {
+        const y = x <= 6 ? 7 : x <= 13 ? 8 : 7;
         riverTiles.push([x, y]);
       }
       riverTiles.forEach(([x, y]) => {
@@ -306,10 +340,30 @@
         if (!tl || tl.t === 'ruin' || tl.t === 'base' || tl.owner) return;
         tl.t = 'river'; tl.lv = 1; tl.rl = 0;
       });
+      // v5 · 여울(나루) — 북방 세력도 초반에 강을 건널 수 있는 상시 통로
+      (YD.FORDS || []).forEach(([x, y]) => {
+        const tl = tiles[idx(x, y)];
+        if (!tl || tl.t !== 'river') return;
+        tl.t = 'ford'; tl.lv = 1; tl.rl = 0;
+      });
       [[4, 7], [5, 7], [4, 8], [5, 8], [6, 8]].forEach(([x, y]) => {
         const tl = tiles[idx(x, y)];
         if (!tl || tl.t === 'ruin' || tl.t === 'base' || tl.owner) return;
         tl.t = 'gorge'; tl.lv = 1; tl.rl = 0;
+      });
+      // v5 · 본진 주변에 기본 생산 기반(둔전·산림·철광)을 보장 — 자원 편중으로 시작이 막히지 않게
+      const HOME_RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2],
+        [1, 1], [-1, -1], [1, -1], [-1, 1], [2, 2], [-2, -2], [2, -2], [-2, 2]];
+      bases.forEach(b => {
+        (YD.HOME_TERRAIN || ['farm', 'forest', 'mine']).forEach(type => {
+          for (const [dx, dy] of HOME_RING) {
+            const x = b.x + dx, y = b.y + dy;
+            if (!inMap(x, y)) continue;
+            const tl = tiles[idx(x, y)];
+            if (tl.t !== 'plain' || tl.owner) continue;
+            tl.t = type; return;
+          }
+        });
       });
       // 본진 배치 + 주변 5칸 소유
       bases.forEach(b => {
@@ -322,12 +376,13 @@
         });
       });
       const perks = this.perkLevels();
-      const res0 = { food: 200, wood: 200, iron: 120, scroll: 16 };
+      const res0 = Object.assign({}, YD.START_RES || { food: 200, wood: 200, iron: 120, scroll: 16 });
       const rmul = (1 + 0.2 * (perks.start_res || 0)) * (1 + ((pf.bonus && pf.bonus.startRes) || 0));
       Object.keys(res0).forEach(k => { res0[k] = Math.round(res0[k] * rmul); });
       const metaNow = global.YJMeta ? global.YJMeta.read() : null;
       const perkStarter = metaNow && (metaNow.perks.starter_hero || 0) > 0 && metaNow.starterHero && YD.HEROES.some(h => h.id === metaNow.starterHero && !h.officer) ? metaNow.starterHero : null;
       const startHero = perkStarter || (pf.startHero && YD.HEROES.some(h => h.id === pf.startHero) ? pf.startHero : null);
+      const strat0 = (YD.strategyForFaction((pf.bonus && pf.bonus.id) || pf.id) || YD.STRATEGIES[0]).id;
       let heroPool0 = YD.HEROES.filter(h => !h.officer && h.id !== startHero).map(h => h.id);
       if (startHero && global.YJMeta) global.YJMeta.collect('heroes', startHero);
       this.s = {
@@ -352,7 +407,7 @@
         ai: bases.filter(b => !b.player).map((b, i) => ({
           id: b.id, factionId: b.factionId, faction: b.faction, lord: b.lord, emblem: b.emblem, place: b.place,
           name: b.name, color: b.color, x: b.x, y: b.y, officers: b.officers,
-          power: 6, next: 6 + i * 1.5, alive: true, aggression: b.aggression || 0.4,
+          power: ((YD.AI && YD.AI.startPower) || 6), next: ((YD.AI && YD.AI.startPower) || 6) + i * ((YD.AI && YD.AI.startGap) || 1.5), alive: true, aggression: b.aggression || 0.4,
           unit: ['cavalry', 'bow', 'spear', 'cavalry'][i % 4],
         })),
         events: [], eventSeq: 1, nextEvent: 38,
@@ -360,7 +415,7 @@
         perks,
         log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0, captures: 0 },
         achievements: [], activeBattle: null, battleSeq: 0,
-        strategy: 'fire', pendingCapture: null,
+        strategy: strat0, pendingCapture: null,
         pointsTick: 0,
       };
       this.pushLog(`${pf.emblem || ''} ${pf.faction} · ${pf.place}에서 춘(봄)이 시작되었습니다. 인접한 땅부터 점령하세요.`, 'sys');
@@ -393,13 +448,29 @@
       const f = YD.FACTIONS.find(x => x.id === p.id);
       return (f && f.bonus) || {};
     }
+    /* v5 — 세력 전용 책략이 기본 선택된다 (공용 3종 + 특전) */
+    factionKey() {
+      const f = YD.FACTIONS.find(x => x.id === (this.player().id || 'p')) || {};
+      return (f.bonus && f.bonus.id) || f.id || 'shu';
+    }
+    strategyList() { return YD.strategiesFor(this.factionKey()); }
+    defaultStrategy() {
+      const f = YD.FACTIONS.find(x => x.id === ((this.player() || {}).id || 'p')) || {};
+      const own = YD.strategyForFaction((f.bonus && f.bonus.id) || f.id);
+      return (own || YD.STRATEGIES[0]).id;
+    }
+    aiStrategyFor(factionId) {
+      const f = YD.FACTIONS.find(x => x.id === factionId || x.aiId === factionId) || {};
+      return YD.strategyForFaction((f.bonus && f.bonus.id) || factionId);
+    }
     isBlocked(t) {
       if (!t) return true;
       const tt = YD.TILE_TYPES[t.t];
       if (!tt || !tt.block) return false;
       return !(this.season() && this.season().ice);
     }
-    isIceTile(t) { const tt = t && YD.TILE_TYPES[t.t]; return !!(tt && tt.block && this.season() && this.season().ice); }
+    isIceTile(t) { const tt = t && YD.TILE_TYPES[t.t]; return !!(tt && tt.block && tt.ice !== false && this.season() && this.season().ice); }
+    isFord(t) { const tt = t && YD.TILE_TYPES[t.t]; return !!(tt && tt.ford); }
     ownerColor(owner) {
       if (!owner) return null;
       if (owner === 'p') return this.playerColor();
@@ -435,8 +506,7 @@
       if (!t) return '';
       if (t.t === 'ruin') return this.ruinName(x, y);
       return (YD.TILE_TYPES[t.t] || {}).name || '';
-    }
-    combatMods(forPlayer) {
+    }    combatMods(forPlayer) {
       const wind = this.season() && this.season().wind ? 1 + this.season().wind : 1;
       if (forPlayer === false) return { bowMult: wind };
       const fb = this.factionBonus();
@@ -478,7 +548,7 @@
       return m;
     }
     production() {
-      const out = { food: 0.25, wood: 0.1, iron: 0.05, scroll: 0.02 };
+      const out = { food: 0.25, wood: 0.14, iron: 0.07, scroll: 0.02 };
       this.s.tiles.forEach(t => {
         if (t.owner !== 'p') return;
         const tt = YD.TILE_TYPES[t.t];
@@ -853,7 +923,7 @@
         const cands = [];
         this.s.tiles.forEach((t, i) => {
           if (t.owner || t.t === 'base' || t.t === 'ruin') return;
-          if (t.t === 'river' || t.t === 'gorge') return;
+          if (t.t === 'river' || t.t === 'gorge' || t.t === 'ford') return;
           if (this.eventAt(i % W, Math.floor(i / W))) return;
           const px = i % W, py = Math.floor(i / W);
           const d = this.distToOwned(px, py);
@@ -953,6 +1023,54 @@
 
     /* --- 행군/전투 --- */
     defMul(owner) { return owner === 'p' ? 1 + (this.factionBonus().defense || 0) : 1; }
+    /* v5 — 적 세력의 수비 지휘관(삼국지 장수). 본진은 필수, 정예 타일(eliteLv↑)은 일부.
+     * 장수는 타일마다 겹치지 않게 배치되고, 생포되면 그 타일에서 사라진다. */
+    commanderMap() {
+      if (!this.s) return {};
+      const tiles = this.s.tiles;
+      const sig = (this.s.player && this.s.player.id) + '|' + (this.s.heroesOwned || []).join(',') + '|'
+        + tiles.map(t => (t.owner ? (t.owner.charCodeAt(0) * 3 + t.owner.length) + '' + (t.lv || 0) : 0)).join('.');
+      if (this._cm && this._cm.sig === sig) return this._cm.map;
+      const map = {};
+      const C = YD.COMMANDER || {};
+      const owned = this.s.heroesOwned || [];
+      (this.s.ai || []).forEach(ai => {
+        if (!ai.alive) return;
+        const avail = (ai.officers || []).filter(id => YD.HEROES.some(h => h.id === id) && !owned.includes(id));
+        if (!avail.length) return;
+        const bi = tiles.findIndex(t => t.t === 'base' && t.owner === ai.id);
+        if (bi >= 0) map[(bi % W) + ',' + Math.floor(bi / W)] = avail[0];
+        const rest = avail.slice(1);
+        if (!rest.length) return;
+        const cands = [];
+        tiles.forEach((t, i) => {
+          if (t.owner !== ai.id || t.t === 'base') return;
+          if ((t.lv || 1) < (C.eliteLv || 4)) return;
+          const x = i % W, y = Math.floor(i / W);
+          cands.push({ x, y, key: (x * 31 + y * 17) % 97 });
+        });
+        cands.sort((a, b) => a.key - b.key || a.x - b.x || a.y - b.y);
+        cands.slice(0, C.eliteMax || 2).forEach((c, k) => { map[c.x + ',' + c.y] = rest[k % rest.length]; });
+      });
+      this._cm = { sig, map };
+      return map;
+    }
+    aiCommander(ownerId, tile, x, y) {
+      if (!this.s || !tile || !tile.owner || tile.owner === 'p') return null;
+      return this.commanderMap()[x + ',' + y] || null;
+    }
+    commanderList(ownerId) {
+      const out = [];
+      const map = this.commanderMap();
+      Object.keys(map).forEach(k => {
+        const [x, y] = k.split(',').map(Number);
+        const t = this.tile(x, y);
+        if (!t) return;
+        if (ownerId && t.owner !== ownerId) return;
+        out.push({ hero: map[k], x, y, owner: t.owner, base: t.t === 'base' });
+      });
+      return out;
+    }
     tileDefenseForce(tile, x, y) {
       if (this.isBlocked(tile)) {
         return { unit: 'shield', count: 1, level: 1, name: (YD.TILE_TYPES[tile.t] || {}).name || '험지', garrison: true };
@@ -984,23 +1102,37 @@
       let count = 2 + tile.lv * 3;
       let level = Math.max(1, tile.lv - 1);
       if (tile.t === 'base') {
-        if (tile.owner === 'p') { count = Math.round((12 + this.s.buildings.capital.lv * 8) * (1 + 0.4 * this.perk('home_guard')) * this.defMul('p')); level = Math.max(2, this.s.buildings.capital.lv + 1); }
+        if (tile.owner === 'p') { count = Math.round((18 + this.s.buildings.capital.lv * 10) * (1 + 0.4 * this.perk('home_guard')) * this.defMul('p')); level = Math.max(2, this.s.buildings.capital.lv + 1); }
         else {
           const ai = this.s.ai.find(a => a.id === tile.owner);
           const pw = ai ? ai.power : 10;
-          count = 14 + Math.round(Math.min(40, pw * 0.6)); level = Math.min(5, 1 + Math.floor(pw / 14));
+          const own = ai ? this.countTiles(ai.id) : 0;
+          count = 18 + Math.round(Math.min(50, pw * 0.7) + Math.min(48, own * 1.0)); level = Math.min(5, 1 + Math.floor(pw / 14));
           if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.6));
         }
       } else if (tile.t === 'ruin') {
-        count = 6 + tile.rl * 5; level = 1 + tile.rl;
+        count = 14 + tile.rl * 12; level = 2 + tile.rl;
       } else if (tile.owner && tile.owner !== 'p') {
         const ai = this.s.ai.find(a => a.id === tile.owner);
         const pw = ai ? ai.power : 4;
-        count = Math.round(5 + tile.lv * 3 + Math.min(25, pw * 0.35));
+        const own = ai ? this.countTiles(ai.id) : 0;
+        count = Math.round(6 + tile.lv * 3.2 + Math.min(45, pw * 0.5) + Math.min(55, own * 0.8));
         level = Math.max(1, Math.min(4, 1 + Math.floor(Math.min(30, pw) / 10)));
         if (this.aiIsMarching(tile.owner)) count = Math.max(2, Math.round(count * 0.6));
       }
-      return { unit, count: Math.round(count * this.defMul(tile.owner)), level, name: `${tt.name} 수비대`, garrison: true };
+      // v5 — 적 지휘관이 있으면 그 장수가 직접 지휘 (분노 스킬 사용 · 격파 시 생포)
+      const cmd = (tile.owner && tile.owner !== 'p') ? this.aiCommander(tile.owner, tile, x, y) : null;
+      if (cmd) {
+        const C = YD.COMMANDER || {};
+        const mul = tile.t === 'base' ? (C.baseCount || 0) : (C.eliteCount || 0);
+        count = Math.round(count * (1 + mul));
+      }
+      return {
+        unit, count: Math.round(count * this.defMul(tile.owner)), level,
+        name: `${tt.name} 수비대`, garrison: true,
+        hero: cmd || null, commander: cmd || null,
+        commanderName: cmd ? ((YD.HEROES.find(h => h.id === cmd) || {}).name || '') : '',
+      };
     }
 
     squadPower(sq) {
@@ -1017,7 +1149,9 @@
       const t = this.tile(x, y); if (!t) return 0;
       const d = this.tileDefenseForce(t, x, y);
       const U = YD.UNITS[d.unit];
-      return Math.round(d.count * (U.hp * 0.30 + U.atk * 1.5) * (1 + (d.level - 1) * 0.1));
+      let p = d.count * (U.hp * 0.30 + U.atk * 1.5) * (1 + (d.level - 1) * 0.1);
+      if (d.commander) p *= 1.15;
+      return Math.round(p);
     }
 
     canAttack(sq, x, y) {
@@ -1147,10 +1281,16 @@
       return { ok: true, index: this.s.squads.indexOf(keep), count: keep.count };
     }
 
+    /* v5 — 적 지휘관이 있는 방어전에서 그 세력의 전용 책략을 예약한다 */
+    aiDefCommands(tile, def) {
+      if (!tile || !def || !def.commander) return [];
+      const S = this.aiStrategyFor(tile.owner);
+      if (!S) return [];
+      return [{ id: S.id, t: YD.AI_STRATEGY_AT || 4.5, side: 'b' }];
+    }
     resolveArrival(sq) {
       const m = sq.march;
-      const x = m.to.x, y = m.to.y;
-      sq.x = x; sq.y = y; sq.march = null; sq.state = 'battle';
+      const x = m.to.x, y = m.to.y;      sq.x = x; sq.y = y; sq.march = null; sq.state = 'battle';
       const tile = this.tile(x, y);
       const ev = this.eventAt(x, y);
       const def = this.tileDefenseForce(tile, x, y);
@@ -1161,9 +1301,14 @@
       };
       const defForce = {
         unit: def.unit, count: def.count, level: def.level, hero: def.hero || null, gear: def.gear || {},
-        name: def.name, mods: this.combatMods(false),
+        name: def.commander ? `${(YD.HEROES.find(x => x.id === def.commander) || {}).name || '장수'} 부대` : def.name,
+        mods: this.combatMods(false),
       };
-      const tl = simulateBattle(atkForce, defForce, { wind: !!this.season().wind });
+      const aiCmds = this.aiDefCommands(tile, def);
+      const tl = simulateBattle(atkForce, defForce, {
+        wind: !!this.season().wind, playerSide: 'a',
+        commands: aiCmds, strategies: aiCmds,
+      });
       const E = ev ? (YD.EVENTS.find(e => e.id === ev.type) || {}) : null;
       const battle = {
         id: ++this.s.battleSeq, tl, t: 0, x, y,
@@ -1176,10 +1321,21 @@
         colorB: ev ? (E.color || '#c9a7ff') : (this.ownerColor(tile.owner) || '#e8524a'),
         pSide: 'a', done: false, visible: true,
         mix: sq.joint || null,
+        aiStrategy: aiCmds.length ? { id: aiCmds[0].id, hero: def.commander } : null,
         forces: { a: atkForce, b: defForce },
         strategies: [], stratReadyAt: 0,
       };
       if (sq.joint) sq.joint = null;
+      // v5 — 이전 전투가 아직 연출 중이면 먼저 결산해 결과가 유실되지 않게 한다
+      if (this.s.activeBattle && !this.s.activeBattle.done) {
+        const prev = this.s.activeBattle;
+        prev.done = true; prev.t = prev.tl.dur;
+        this.finishBattle(prev);
+      }
+      if (def.commander) {
+        const h = YD.HEROES.find(x => x.id === def.commander) || {};
+        this.pushLog(`🎖 적 지휘관 ${h.name}이(가) ${def.name}를 지휘합니다 — 격파하면 생포할 수 있습니다`, 'warn');
+      }
       this.s.activeBattle = battle;
       this.s.stats.battles++;
       this.emit('battle', battle);
@@ -1200,7 +1356,10 @@
       if (win) {
         const prevOwner = tile.owner;
         tile.owner = 'p';
-        sq.hp = Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp);
+        // v5 — 승리해도 피해만큼 병사를 잃는다 (전투 소모). 무손실 연습 점령으로 지도가 순식간에 먹히던 문제
+        const keep = Math.max(0.05, Math.min(1, tl.a.hp / Math.max(1, tl.a.maxHp)));
+        sq.count = Math.max(1, Math.round(sq.count * (0.62 + 0.38 * keep)));
+        sq.hp = Math.min(sq.count * this.hpPer(sq), Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp));
         sq.x = battle.x; sq.y = battle.y;
         this.s.stats.cap++;
         this.pushLog(`점령 성공! ${this.ruinName(battle.x, battle.y) ? this.ruinName(battle.x, battle.y) + ' ' : ''}(${battle.x},${battle.y}) Lv.${tile.lv} · 잔존 ${sq.count}명`, 'win');
@@ -1219,7 +1378,8 @@
           }
         }
         if (prevOwner && prevOwner !== 'p') {
-          const loot = this.captureLoot(tile);
+          if (battle.def && battle.def.commander) this.s.stats.commanders = (this.s.stats.commanders || 0) + 1;
+          const loot = this.captureLoot(tile, battle.lootMult);
           Object.keys(loot).forEach(k => { this.s.res[k] = (this.s.res[k] || 0) + loot[k]; });
           this.pushLog(`💰 전리품 — 식량 +${loot.food} · 목재 +${loot.wood} · 철 +${loot.iron}`, 'win');
           this.tryCapture(battle);
@@ -1245,7 +1405,9 @@
       this.s.stats.wins += win ? 1 : 0;
       this.s.stats.losses += win ? 0 : 1;
       if (win) {
-        sq.hp = Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp);
+        const keep = Math.max(0.05, Math.min(1, tl.a.hp / Math.max(1, tl.a.maxHp)));
+        sq.count = Math.max(1, Math.round(sq.count * (0.72 + 0.28 * keep)));
+        sq.hp = Math.min(sq.count * this.hpPer(sq), Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp));
         sq.x = battle.x; sq.y = battle.y;
         this.s.stats.events = (this.s.stats.events || 0) + 1;
         const gained = this.grantEventReward(ev);
@@ -1311,7 +1473,9 @@
       const owner = battle.defender;
       if (!owner || owner === 'p') return 0;
       let c = 0;
+      const cmd = battle.def && battle.def.commander;
       if (tile.t === 'base') c = 1;
+      else if (cmd) c = (YD.COMMANDER && YD.COMMANDER.eliteCapture) || 0.55;
       else {
         const d = battle.def || {};
         if ((d.level || 1) >= 3 && (d.count || 0) >= 15) c = 0.45;
@@ -1326,19 +1490,26 @@
     }
     tryCapture(battle) {
       const chance = this.captureChance(battle);
-      if (chance <= 0 || Math.random() > chance) return null;
-      return this.offerCapture(battle.defender, battle);
+      const cmd = battle && battle.def && battle.def.commander;
+      if (chance <= 0 || Math.random() > chance) {
+        if (cmd) {
+          const h = YD.HEROES.find(x => x.id === cmd);
+          if (h) this.pushLog(`⚔ 지휘관 ${h.name}이(가) 포위를 뚫고 달아났습니다`, 'ai');
+        }
+        return null;
+      }
+      return this.offerCapture(battle.defender, battle, cmd);
     }
-    offerCapture(ownerId, battle) {
+    offerCapture(ownerId, battle, heroId) {
       const pool = this.officerCandidates(ownerId);
       if (!pool.length) return null;
-      const heroId = pool[Math.floor(Math.random() * pool.length)];
+      const pick = (heroId && pool.includes(heroId)) ? heroId : pool[Math.floor(Math.random() * pool.length)];
       const f = YD.FACTIONS.find(x => x.id === ownerId || x.aiId === ownerId) || {};
       const tile = battle && battle.tile;
       const elite = !!(tile && tile.t !== 'base');
-      const h = YD.HEROES.find(x => x.id === heroId);
+      const h = YD.HEROES.find(x => x.id === pick);
       this.s.pendingCapture = {
-        heroId, faction: ownerId, factionName: f.faction || '적군', elite,
+        heroId: pick, faction: ownerId, factionName: f.faction || '적군', elite,
         x: battle ? battle.x : 0, y: battle ? battle.y : 0,
       };
       this.pushLog(`⚔ ${f.faction || '적군'}의 장수 ${h.name}을(를) 사로잡았습니다 — 등용 여부를 결정하세요`, 'hero');
@@ -1381,10 +1552,10 @@
       const id = factionId || ai.id || 'wei';
       return this.offerCapture(id, { x: 10, y: 10, tile: { t: 'base' } });
     }
-    captureLoot(tile) {
+    captureLoot(tile, mult) {
       if (!tile) return null;
       const lv = tile.lv || 1;
-      const m = 1 + (this.factionBonus().loot || 0);
+      const m = (1 + (this.factionBonus().loot || 0)) * (mult || 1);
       return {
         food: Math.round((8 + lv * 4) * m),
         wood: Math.round((6 + lv * 3) * m),
@@ -1393,21 +1564,42 @@
     }
 
     /* --- v4 · 군주 책략 (전투 중 실시간 개입) --- */
+    battleSides(b) { return b && b.pSide === 'b' ? { mine: 'b', foe: 'a' } : { mine: 'a', foe: 'b' }; }
+    battleNow(b) {
+      const t = Math.max(0, Math.min(b.t || 0, b.tl.dur));
+      const i = Math.min(b.tl.frames.length - 1, Math.floor(t / 0.1));
+      const f = b.tl.frames[i] || b.tl.frames[b.tl.frames.length - 1] || { ah: 0, bh: 0, ar: 0, br: 0 };
+      return { t, a: f.ah, b: f.bh, ar: f.ar, br: f.br };
+    }
+    /* v5 — 전투 종료 직전(적 전멸 후) 책략을 누르면 0피해가 되던 타이밍 버그 방지 */
+    canUseStrategy(id) {
+      const b = this.s && this.s.activeBattle;
+      if (!b) return { ok: false, why: '진행 중인 전투가 없습니다', state: 'none' };
+      const sides = this.battleSides(b);
+      const now = this.battleNow(b);
+      const foeHp = sides.foe === 'a' ? now.a : now.b;
+      const mineHp = sides.mine === 'a' ? now.a : now.b;
+      if (b.done || now.t >= b.tl.dur - 1e-6) return { ok: false, why: '전투가 끝났습니다', state: 'over' };
+      if (foeHp <= 0.5) return { ok: false, why: '적이 이미 전멸했습니다', state: 'dead' };
+      if (mineHp <= 0.5) return { ok: false, why: '아군이 이미 전멸했습니다', state: 'dead' };
+      const left = Math.max(0, (b.stratReadyAt || 0) - now.t);
+      if (left > 0.05) return { ok: false, why: `책략 준비 중 (${left.toFixed(1)}초)`, state: 'cd', left };
+      return { ok: true, left: 0, state: 'ready' };
+    }
     useStrategy(id) {
       const b = this.s && this.s.activeBattle;
       if (!b || b.done) { this.emit('deny', '진행 중인 전투가 없습니다'); return false; }
-      const now = Math.max(0, Math.min(b.t, b.tl.dur));
-      if (b.stratReadyAt && now < b.stratReadyAt - 0.05) {
-        this.emit('deny', `책략 준비 중 (${(b.stratReadyAt - now).toFixed(1)}초)`);
-        return false;
-      }
-      const S = YD.STRATEGIES.find(x => x.id === id) || YD.STRATEGIES.find(x => x.id === this.s.strategy) || YD.STRATEGIES[0];
+      const chk = this.canUseStrategy(id);
+      if (!chk.ok) { this.emit('deny', chk.why); return false; }
+      const now = chk.state === 'ready' ? Math.max(0, Math.min(b.t, b.tl.dur)) : 0;
+      const list = this.strategyList();
+      const S = list.find(x => x.id === id) || list.find(x => x.id === this.s.strategy) || list[0];
       const forces = b.forces;
       if (!forces) { this.emit('deny', '전투 정보가 없습니다'); return false; }
       this.s.strategy = S.id;
       const prev = (b.tl.strategies || []).slice();
       const cmds = prev.map(x => ({ id: x.id, t: x.t, side: x.side }));
-      const pre = simulateBattle(forces.a, forces.b, { until: now, commands: cmds.slice(), wind: !!this.season().wind });
+      const pre = simulateBattle(forces.a, forces.b, { until: now, commands: cmds.slice(), wind: !!this.season().wind, playerSide: b.pSide || 'a' });
       const idx = Math.max(0, Math.min(b.tl.frames.length - 1, Math.floor(now / 0.1)));
       const frames = b.tl.frames.slice(0, idx + 1);
       const post = simulateBattle(forces.a, forces.b, {
@@ -1415,11 +1607,13 @@
         log: b.tl.log.filter(l => l.t <= now + 0.001),
         events: b.tl.events.slice(), skills: (b.tl.skills || []).slice(),
         strategy: { id: S.id, side: b.pSide || 'a' }, noTags: true, wind: !!this.season().wind,
+        playerSide: b.pSide || 'a',
         strategies: prev.concat([{ id: S.id, t: now, side: b.pSide || 'a', name: S.name, icon: S.icon }]),
       });
       b.tl = post;
       b.stratReadyAt = now + (YD.STRATEGY_CD || 9);
       b._bf = null;
+      if (S.loot) b.lootMult = Math.max(b.lootMult || 1, 1 + S.loot);
       this.pushLog(`👑 군주 책략 · ${S.name} 발동!`, 'win');
       this.emit('strategy', { id: S.id, name: S.name, battle: b });
       this.emit('change');
@@ -1470,16 +1664,23 @@
       const x = m.to.x, y = m.to.y;
       const stationed = this.s.squads.find(sq => sq.state === 'idle' && sq.x === x && sq.y === y && !sq.march && sq.count > 0);
       const unit = ai.unit || 'cavalry';
-      const count = clamp(Math.round(5 + m.power * 0.35), 5, 36);
-      const level = clamp(1 + Math.floor(m.power / 18), 1, 4);
+      const AIn = YD.AI || {};
+      const count = clamp(Math.round((AIn.marchCountBase || 5) + m.power * (AIn.marchCountMul || 0.35)), 5, AIn.marchCountCap || 36);
+      const level = clamp(1 + Math.floor(m.power / (AIn.marchLevelDiv || 18)), 1, 5);
       const atkForce = { unit, count, level, hero: null, gear: {}, name: `${ai.name} 군세`, mods: {} };
       const def = this.tileDefenseForce(tile, x, y);
       const defForce = {
         unit: def.unit, count: def.count, level: def.level, hero: def.hero || null,
-        gear: def.gear || {}, hp: def.hp != null ? def.hp : null, name: def.name, mods: tile.owner === 'p' ? this.combatMods() : this.combatMods(false),
+        gear: def.gear || {}, hp: def.hp != null ? def.hp : null,
+        name: def.commander ? `${(YD.HEROES.find(x => x.id === def.commander) || {}).name || '장수'} 부대` : def.name,
+        mods: tile.owner === 'p' ? this.combatMods() : this.combatMods(false),
       };
-      const tl = simulateBattle(atkForce, defForce, { wind: !!this.season().wind });
+      const aiCmds = this.aiDefCommands(tile, def);
       const isPlayer = tile.owner === 'p';
+      const tl = simulateBattle(atkForce, defForce, {
+        wind: !!this.season().wind, playerSide: isPlayer ? 'b' : 'a',
+        commands: aiCmds, strategies: aiCmds,
+      });
       const battle = {
         id: ++s.battleSeq, tl, t: 0, x, y, tile, def,
         kind: 'ai', march: m, sq: stationed || null,
@@ -1492,6 +1693,18 @@
         forces: { a: atkForce, b: defForce },
         strategies: [], stratReadyAt: 0,
       };
+      // v5 — 플레이어가 관여하지 않은 AI끼리의 교전은 연출 없이 즉시 결산한다.
+      //   (전투 카드가 계속 떠 있어 플레이어가 명령을 못 내리던 문제 해결)
+      if (!isPlayer && tile.t !== 'ruin') {
+        battle.done = true; battle.t = tl.dur;
+        this.finishAiBattle(battle);
+        return null;
+      }
+      if (s.activeBattle && !s.activeBattle.done) {
+        const prev = s.activeBattle;
+        prev.done = true; prev.t = prev.tl.dur;
+        this.finishBattle(prev);
+      }
       s.activeBattle = battle;
       s.stats.battles++;
       if (isPlayer) this.pushLog(`${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 공격!`, 'lose');
@@ -1501,6 +1714,7 @@
 
     aiTick(dt) {
       const s = this.s;
+      const AI = YD.AI || {};
       if (!s.aiMarches) s.aiMarches = [];
       // 1) 진행 중인 행군 → 도착 시 실제 교전
       for (let i = s.aiMarches.length - 1; i >= 0; i--) {
@@ -1513,12 +1727,12 @@
       // 2) 새 행군 결정
       s.ai.forEach(ai => {
         if (!ai.alive) return;
-        ai.power += dt * 0.07;
+        ai.power += dt * (AI.powerRate || 0.07);
         ai.next -= dt;
         if (ai.next > 0) return;
         const ownCount = s.tiles.filter(t => t.owner === ai.id).length;
-        ai.next = Math.max(10, 15 + ownCount * 0.8 - ai.aggression * 5) + Math.random() * 5;
-        if (s.aiMarches.some(m => m.ai === ai.id)) return; // 세력당 한 번에 하나
+        ai.next = Math.max(AI.nextMin || 10, (AI.nextBase || 15) + ownCount * (AI.nextPerTile || 0.8) - ai.aggression * 5) + Math.random() * 5;
+        if (s.aiMarches.filter(m => m.ai === ai.id).length >= (ai.power > 90 ? 2 : 1)) return; // 고성장 세력은 2개 행군
         const own = [];
         s.tiles.forEach((t, i) => { if (t.owner === ai.id) own.push(i); });
         if (!own.length) { ai.alive = false; return; }
@@ -1562,6 +1776,9 @@
           }
         }
         if (isPlayerTile && Math.random() > (isBase ? 0.35 : 0.7)) return;
+        // v5 — 개막 유예: 첫 4분은 플레이어를 노리지 않고, 10분까지는 절반만 노린다
+        if (isPlayerTile && this.s.clock < 240) return;
+        if (isPlayerTile && this.s.clock < 600 && Math.random() < 0.5) return;
         this.startAiMarch(ai, pick.x, pick.y);
         ai.power = Math.max(6, ai.power * 0.97);
       });
@@ -1789,6 +2006,7 @@
       let d;
       try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return false; }
       if (!d || d.v !== 1) return false;
+      this._cm = null;
       const tiles = d.tiles.map(a => ({ t: a[0], lv: a[1], owner: a[2], rl: a[3] || 0 }));
       this.s = {
         v: 1, seed: d.seed, clock: d.clock, speed: d.speed || 1, paused: false, started: true,
@@ -1805,11 +2023,15 @@
         marchSeq: d.marchSeq || 1, perks: d.perks || this.perkLevels(),
         player: d.player || (() => { const f = YD.FACTIONS.find(x => x.id === d.factionId) || YD.FACTIONS.find(x => x.player) || YD.FACTIONS[0]; return { id: f.id, faction: f.faction, lordId: f.lord, lord: (YD.LORDS[f.lord] || {}).name || '', place: f.place, color: f.color, emblem: f.emblem, motto: f.motto || '' }; })(),
         factionId: d.factionId || (d.player && d.player.id) || 'p',
-        strategy: d.strategy || 'fire', pendingCapture: null,
+        strategy: this.validStrategy(d.strategy), pendingCapture: null,
       };
       if (this.s.over) this.s.paused = true;
       this.emit('loaded');
       return true;
+    }
+    validStrategy(id) {
+      const list = this.strategyList();
+      return list.some(s => s.id === id) ? id : list[0].id;
     }
     wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
@@ -1826,7 +2048,8 @@
       return {
         x, y, tile: t, type: tt, ownerName, owner: t.owner,
         title: this.tileName(x, y),
-        def: { unit: def.unit, unitName: YD.UNITS[def.unit].name, count: def.count, level: def.level, name: def.name },
+        def: { unit: def.unit, unitName: YD.UNITS[def.unit].name, count: def.count, level: def.level, name: def.name,
+          commander: def.commander || null, commanderName: def.commanderName || '' },
         station: this.s.squads.find(sq => sq.x === x && sq.y === y && sq.state === 'idle' && !sq.march) || null,
       };
     }

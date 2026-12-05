@@ -52,27 +52,27 @@
 
   YD.FACTIONS = [
     { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true, aiId: 'shu',
-      startHero: 'guanyu',    officers: ['guanyu', 'jangbi', 'zhaoyun'],
+      startHero: 'guanyu',    officers: ['guanyu', 'jangbi', 'zhaoyun'], strategy: 'oath',
       motto: '인의의 군주 · 관우와 함께 신야에서',
       bonus: { id: 'shu', captureChance: 0.25, recruitCost: 0.15, short: '등용 +25%', short2: '모집 -15%',
         desc: '포로 등용 확률 +25% · 병력 모집 비용 -15%' } },
     { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42,
-      startHero: 'hahoudun',  officers: ['hahoudun', 'zhangliao', 'xuhuang', 'zhanghe'],
+      startHero: 'hahoudun',  officers: ['hahoudun', 'zhangliao', 'xuhuang', 'zhanghe'], strategy: 'tiger',
       motto: '난세의 간웅 · 하후돈과 함께 허도에서',
       bonus: { id: 'wei', march: 0.82, craft: 0.20, short: '행군 +18%', short2: '대장간 -20%',
         desc: '모든 행군 속도 +18% · 대장간 철 소모 -20%' } },
     { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52,
-      startHero: 'zhouyu',    officers: ['zhouyu', 'ganning', 'taishici'],
+      startHero: 'zhouyu',    officers: ['zhouyu', 'ganning', 'taishici'], strategy: 'firestorm',
       motto: '강동의 호걸 · 주유와 함께 시상에서',
       bonus: { id: 'wu', bow: 0.15, defense: 0.20, short: '궁병 +15%', short2: '수비 +20%',
         desc: '궁병 피해 +15% · 요새·수비 병력 +20%' } },
-    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.62,
-      startHero: 'lvbu',      officers: ['lvbu', 'huaxiong'],
+    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.58,
+      startHero: 'lvbu',      officers: ['lvbu', 'huaxiong'], strategy: 'plunder',
       motto: '폭군의 횡포 · 여포와 함께 장안에서',
-      bonus: { id: 'dong', loot: 0.35, short: '전리품 +35%', short2: '약탈 특화',
-        desc: '점령·전투 전리품 자원 +35%' } },
+      bonus: { id: 'dong', loot: 0.35, march: 0.86, short: '전리품 +35%', short2: '행군 +16%',
+        desc: '점령·전투 전리품 자원 +35% · 약탈 행군 속도 +16%' } },
     { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46,
-      startHero: 'yanliang',  officers: ['yanliang', 'wenchou'],
+      startHero: 'yanliang',  officers: ['yanliang', 'wenchou'], strategy: 'muster',
       motto: '명가의 대장군 · 안량과 함께 업에서',
       bonus: { id: 'yuan', startRes: 0.25, squadCap: 3, short: '자원 +25%', short2: '병사 +3',
         desc: '시작 자원 +25% · 모든 부대 병사 상한 +3' } },
@@ -317,21 +317,27 @@
   tile({ id: 'gorge', name: '협곡', icon: '⛰', ground: '#5a5348', ground2: '#4c463d',
     resource: null, yield: 0, block: true, ice: true,
     desc: '험준한 협곡. 겨울에 얼어 우회 진격로가 열린다.' });
+  /* v5 · 여울 — 사계절 건널 수 있는 얕은 나루 (북방 세력의 초반 진출로) */
+  tile({ id: 'ford', name: '여울', icon: '🪨', ground: '#3f748f', ground2: '#37677f',
+    resource: null, yield: 0, block: false, ford: true,
+    desc: '강을 건널 수 있는 얕은 여울. 사계절 통행할 수 있다.' });
+  YD.FORDS = [[6, 7], [10, 8], [14, 7]];
+  YD.HOME_TERRAIN = ['farm', 'forest', 'mine', 'forest', 'farm'];
 
   /* ============================================================
    * 8. 건물 — 비용/시간 함수도 데이터
    * ============================================================ */
   BUILDINGS.capital = { id: 'capital', name: '본진', icon: '🏯', max: 10,
     desc: '모든 건물의 최대 레벨. 본진 Lv.이 다른 건물 상한.',
-    cost: lv => ({ wood: Math.round(55 + lv * 42), food: Math.round(45 + lv * 32) }),
+    cost: lv => ({ wood: Math.round(40 + lv * 28), food: Math.round(60 + lv * 42) }),
     time: lv => 4 + lv * 1.2 };
   BUILDINGS.barracks = { id: 'barracks', name: '병영', icon: '⚔', max: 10,
     desc: '병종 해금 · 부대 수 증가 · 병사 상한.',
-    cost: lv => ({ wood: Math.round(50 + lv * 38), food: Math.round(40 + lv * 26) }),
+    cost: lv => ({ wood: Math.round(34 + lv * 24), food: Math.round(52 + lv * 34) }),
     time: lv => 4 + lv * 1.0 };
   BUILDINGS.smithy = { id: 'smithy', name: '대장간', icon: '🔨', max: 10,
     desc: '전용장비 제련/리롤 · 장비 칸 증가.',
-    cost: lv => ({ wood: Math.round(40 + lv * 30), iron: Math.round(15 + lv * 18) }),
+    cost: lv => ({ wood: Math.round(28 + lv * 20), iron: Math.round(15 + lv * 18) }),
     time: lv => 4 + lv * 1.0 };
   BUILDINGS.fortress = { id: 'fortress', name: '요새', icon: '🚩', max: 3,
     desc: '맵당 최대 3개. 원거리 출진 거점(행군 -50%).',
@@ -345,7 +351,7 @@
   YD.SQUAD_MAX_COUNT = [{ barracks: 1, max: 12 }, { barracks: 3, max: 20 }, { barracks: 5, max: 30 }, { barracks: 7, max: 45 }, { barracks: 9, max: 60 }];
   YD.SOLDIER_LEVEL_STEP = { scroll: 35, food: 30 };
   YD.RUIN_MAX = 10;
-  YD.RUIN_UP_COST = lv => ({ wood: 30 + lv * 18, iron: 12 + lv * 10, scroll: 4 + lv * 2 });
+  YD.RUIN_UP_COST = lv => ({ wood: Math.round(52 + lv * 28), iron: Math.round(18 + lv * 15), scroll: Math.round(5 + lv * 3) });
   YD.RUIN_UP_TIME = lv => 5 + lv * 0.8;
   YD.HERO_RECRUIT = { scroll: 28, food: 60, growth: 1.45 };
 
@@ -410,20 +416,77 @@
    *   전투 시간(초) 기준 쿨타임. duration 은 효과 지속(초).
    * ============================================================ */
   YD.STRATEGY_CD = 9;
+  /* common: 모든 세력 공용 / fac: 세력 전용(촉 shu·위 wei·오 wu·동탁 dong·원소 yuan)
+   * 효과 키 — damage/burn(피해·연소) atk/spd(아군 강화) armorBreak(적 방어 무시)
+   *           heal/shield(회복·방어막) dmgReduce(받는 피해↓) weaken(적 공격↓) rage(분노 즉시)
+   *           loot(승리 전리품 배율) duration */
   YD.STRATEGIES = [
-    { id: 'fire', name: '화공', icon: '🔥', color: '#ff8a3d',
+    { id: 'fire', name: '화공', icon: '🔥', color: '#ff8a3d', common: true,
       desc: '적 전체에 최대 체력 15% 화염 피해 + 4초 연소',
       tip: '가을 강풍에는 피해 +25%',
       damage: 0.15, burn: 0.025, duration: 4 },
-    { id: 'charge', name: '일제 돌격', icon: '⚔', color: '#ffd166',
+    { id: 'charge', name: '일제 돌격', icon: '⚔', color: '#ffd166', common: true,
       desc: '4초간 아군 공격력 +50% · 공격 속도 28% 증가',
       tip: '결정적인 순간에 눌러 전세를 뒤집는다',
       atk: 1.5, spd: 0.72, duration: 4 },
-    { id: 'repair', name: '급속 정비', icon: '🛠', color: '#8ef0bb',
+    { id: 'repair', name: '급속 정비', icon: '🛠', color: '#8ef0bb', common: true,
       desc: '전열 체력 22% 회복 + 4초간 받는 피해 35% 감소',
       heal: 0.22, shield: 0.35, duration: 4 },
+    /* --- v5 세력 전용 책략 --- */
+    { id: 'oath', name: '도원결의', icon: '🤝', color: '#7ddc9a', fac: 'shu',
+      desc: '6초간 체력 18% 회복 · 공격력 +25% · 받는 피해 -20%',
+      tip: '촉 — 오래 버티며 전세를 뒤집는다',
+      heal: 0.18, atk: 1.25, dmgReduce: 0.20, duration: 6 },
+    { id: 'tiger', name: '호표기 돌격', icon: '🐯', color: '#7fb0ff', fac: 'wei',
+      desc: '4초간 아군 공격력 +80% · 공격 속도 30% 증가 · 적 방어 40% 무시',
+      tip: '위 — 짧고 굵은 한 방으로 끝낸다',
+      atk: 1.8, spd: 0.70, armorBreak: 0.40, duration: 4 },
+    { id: 'firestorm', name: '적벽화공', icon: '🌊', color: '#ff6b5a', fac: 'wu',
+      desc: '적 전체에 최대 체력 20% 화염 피해 + 6초 연소',
+      tip: '오 — 가을 강풍에 +25%, 연소가 길게 남는다',
+      damage: 0.20, burn: 0.035, duration: 6 },
+    { id: 'plunder', name: '폭압약탈', icon: '🪓', color: '#b98cff', fac: 'dong',
+      desc: '적 전체 10% 피해 · 5초 적 공격력 -25% · 승리 시 전리품 +50%',
+      tip: '동탁 — 이기면 더 많이 뜯어간다',
+      damage: 0.10, weaken: 0.25, loot: 0.50, duration: 5 },
+    { id: 'muster', name: '명문총동원', icon: '📯', color: '#e8c95a', fac: 'yuan',
+      desc: '아군 체력 30% 회복 + 분노 60 즉시 충전',
+      tip: '원소 — 병력이 많을수록 크게 버틴다',
+      heal: 0.30, rage: 60, duration: 0 },
   ];
+  /* 세력 id로 사용 가능한 책략 목록 (공용 + 그 세력 전용) */
+  YD.strategiesFor = function (facBonusId) {
+    const own = facBonusId || (YD.FACTIONS.find(f => f.player) || {}).bonus?.id;
+    return YD.STRATEGIES.filter(s => s.common || s.fac === own);
+  };
+  YD.strategyForFaction = function (facBonusId) {
+    return YD.STRATEGIES.find(s => s.fac === facBonusId) || null;
+  };
   YD.CAPTURE = { food: 150, iron: 80, eliteFood: 90, eliteIron: 45 };
+  /* v5 · AI 수비 지휘관 — 적 본진은 지휘관 필수, 정예 타일(eliteLv 이상)은 일부만 */
+  YD.COMMANDER = {
+    eliteLv: 4,          // 이 레벨 이상의 적 영지 타일을 정예 타일로 본다
+    eliteMax: 2,         // 세력당 지휘관이 붙는 정예 타일 수 (장수 1인당 1타일)
+    baseCount: 0.10,     // 지휘관 있는 본진 수비 병력 +10%
+    eliteCount: 0.08,    // 지휘관 있는 정예 타일 수비 병력 +8%
+    eliteCapture: 0.55,  // 정예 지휘관 격파 시 생포 확률(세력 특전 배율 적용)
+  };
+  /* v5 · AI도 자기 세력 전용 책략을 쓴다 — 방어전 개시 후 이 시각(초)에 발동 */
+  YD.AI_STRATEGY_AT = 3.5;
+  /* v5 · 밸런스 튜닝 노브 (엔진이 그대로 읽는다) */
+  YD.START_RES = { food: 220, wood: 220, iron: 130, scroll: 18 };
+  YD.AI = {
+    powerRate: 0.14,      // 초당 세력력 성장
+    nextBase: 13,         // 다음 행군까지 기본 대기(초)
+    nextPerTile: 0.7,    // 영지 1칸당 추가 대기
+    nextMin: 8,
+    startPower: 8,
+    startGap: 2,
+    marchCountBase: 6,    // 행군 병력 = base + power × mul
+    marchCountMul: 0.38,
+    marchCountCap: 44,
+    marchLevelDiv: 14,
+  };
   YD.PERKS = [
     { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],
       desc: '새 게임 시작 자원 +20% (단계마다 누적)' },

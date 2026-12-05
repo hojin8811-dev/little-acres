@@ -1,0 +1,7513 @@
+{
+ "summary": {
+  "runs": 15,
+  "rows": [
+   {
+    "faction": "p",
+    "name": "촉",
+    "runs": 3,
+    "pts15": 3258.3,
+    "pts30": 8223.3,
+    "rank1_30": 3,
+    "wins": 3,
+    "losses": 0,
+    "timeouts": 0,
+    "tiles30": 126.3,
+    "early_min_res_15m": 127.3,
+    "late_max_res": 7848.3,
+    "ai_tiles_30m": 124,
+    "cmdr_battles": 6,
+    "ai_strats": 0,
+    "player_strats": 197,
+    "causes": [
+     "유적 Lv.10 달성 — 천하의 주인이 되었습니다",
+     "유적 3개 동시 점령 — 천하 통일!",
+     "유적 3개 동시 점령 — 천하 통일!"
+    ],
+    "end_clock": [
+     2057,
+     1880,
+     1831
+    ]
+   },
+   {
+    "faction": "wei",
+    "name": "위",
+    "runs": 3,
+    "pts15": 2961.7,
+    "pts30": 5455,
+    "rank1_30": 3,
+    "wins": 2,
+    "losses": 1,
+    "timeouts": 0,
+    "tiles30": 101,
+    "early_min_res_15m": 98,
+    "late_max_res": 3287.7,
+    "ai_tiles_30m": 102.7,
+    "cmdr_battles": 3.7,
+    "ai_strats": 0.7,
+    "player_strats": 196.3,
+    "causes": [
+     "유적 Lv.10 달성 — 천하의 주인이 되었습니다",
+     "허도 본진이 함락되었습니다",
+     "유적 3개 동시 점령 — 천하 통일!"
+    ],
+    "end_clock": [
+     3076,
+     1097,
+     1828
+    ]
+   },
+   {
+    "faction": "wu",
+    "name": "오",
+    "runs": 3,
+    "pts15": 3163.3,
+    "pts30": 10401.7,
+    "rank1_30": 3,
+    "wins": 3,
+    "losses": 0,
+    "timeouts": 0,
+    "tiles30": 195.7,
+    "early_min_res_15m": 123.7,
+    "late_max_res": 8109,
+    "ai_tiles_30m": 85.7,
+    "cmdr_battles": 13,
+    "ai_strats": 0.7,
+    "player_strats": 239.3,
+    "causes": [
+     "유적 3개 동시 점령 — 천하 통일!",
+     "유적 3개 동시 점령 — 천하 통일!",
+     "유적 3개 동시 점령 — 천하 통일!"
+    ],
+    "end_clock": [
+     1834,
+     1833,
+     1832
+    ]
+   },
+   {
+    "faction": "dong",
+    "name": "동탁",
+    "runs": 3,
+    "pts15": 1575,
+    "pts30": 5175,
+    "rank1_30": 3,
+    "wins": 1,
+    "losses": 0,
+    "timeouts": 2,
+    "tiles30": 101.3,
+    "early_min_res_15m": 104,
+    "late_max_res": 8430.3,
+    "ai_tiles_30m": 119,
+    "cmdr_battles": 4,
+    "ai_strats": 0,
+    "player_strats": 251.7,
+    "causes": [
+     "시간 종료",
+     "유적 Lv.10 달성 — 천하의 주인이 되었습니다",
+     "시간 종료"
+    ],
+    "end_clock": [
+     3600,
+     2029,
+     3600
+    ]
+   },
+   {
+    "faction": "yuan",
+    "name": "원소",
+    "runs": 3,
+    "pts15": 3871.7,
+    "pts30": 8345,
+    "rank1_30": 2,
+    "wins": 2,
+    "losses": 1,
+    "timeouts": 0,
+    "tiles30": 149.3,
+    "early_min_res_15m": 153.7,
+    "late_max_res": 10576,
+    "ai_tiles_30m": 74.3,
+    "cmdr_battles": 20,
+    "ai_strats": 1,
+    "player_strats": 207.3,
+    "causes": [
+     "유적 3개 동시 점령 — 천하 통일!",
+     "유적 3개 동시 점령 — 천하 통일!",
+     "업 본진이 함락되었습니다"
+    ],
+    "end_clock": [
+     1829,
+     1848,
+     869
+    ]
+   }
+  ],
+  "spread": 0.695,
+  "spread15": 0.774,
+  "everyone_wins": true,
+  "everyone_top2_30": true,
+  "no_early_crush": true,
+  "errors": []
+ },
+ "runs": [
+  {
+   "faction": "p",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "p",
+     "pts": {
+      "yuan": 102,
+      "wei": 82,
+      "wu": 82,
+      "dong": 82,
+      "p": 65
+     },
+     "rank": [
+      "yuan",
+      "wei",
+      "wu",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "p": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "p",
+     "pts": {
+      "p": 4305,
+      "wu": 1064,
+      "dong": 913,
+      "yuan": 282,
+      "wei": 281
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 35,
+      "wei": 12,
+      "p": 59,
+      "wu": 35,
+      "yuan": 12
+     },
+     "res": {
+      "food": 189,
+      "wood": 3294,
+      "iron": 184,
+      "scroll": 80
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 11,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 55,
+      "wins": 55,
+      "losses": 1,
+      "battles": 56,
+      "ruins": 0,
+      "defends": 25,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 25.2,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 38.6,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 38.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 18,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 58,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 842,
+      "battlesByKind": {
+       "player": 56
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "p",
+     "pts": {
+      "p": 8625,
+      "wu": 1537,
+      "dong": 1526,
+      "yuan": 602,
+      "wei": 299
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 52,
+      "p": 98,
+      "wei": 13,
+      "wu": 50,
+      "yuan": 20
+     },
+     "res": {
+      "food": 31,
+      "wood": 11769,
+      "iron": 1213,
+      "scroll": 61
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 19,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 6,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 8,
+       "lv": 2,
+       "hero": "yanliang"
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 5,
+      "s": 6
+     },
+     "stats": {
+      "cap": 135,
+      "wins": 135,
+      "losses": 3,
+      "battles": 174,
+      "ruins": 0,
+      "defends": 46,
+      "events": 0,
+      "captures": 2
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 24.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 59.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 64,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 52.9,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 141,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 842,
+      "battlesByKind": {
+       "player": 139,
+       "ai": 35
+      }
+     }
+    },
+    {
+     "clock": 2057,
+     "faction": "p",
+     "pts": {
+      "p": 11985,
+      "dong": 2893,
+      "wu": 1690,
+      "yuan": 758,
+      "wei": 280
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wu",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 55,
+      "p": 109,
+      "wei": 13,
+      "wu": 51,
+      "yuan": 27
+     },
+     "res": {
+      "food": 190,
+      "wood": 12298,
+      "iron": 568,
+      "scroll": 12
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 29,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 6,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 4,
+       "lv": 3,
+       "hero": "yanliang"
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 5,
+      "s": 6
+     },
+     "stats": {
+      "cap": 157,
+      "wins": 157,
+      "losses": 3,
+      "battles": 207,
+      "ruins": 2,
+      "defends": 51,
+      "events": 0,
+      "captures": 2
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 20.1,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 90,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 78.2,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 49.6,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+     },
+     "ext": {
+      "playerStrats": 163,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 842,
+      "battlesByKind": {
+       "player": 160,
+       "ai": 47
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 2057,
+    "faction": "p",
+    "pts": {
+     "p": 11985,
+     "dong": 2893,
+     "wu": 1690,
+     "yuan": 758,
+     "wei": 280
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wu",
+     "yuan",
+     "wei"
+    ],
+    "tiles": {
+     "dong": 55,
+     "p": 109,
+     "wei": 13,
+     "wu": 51,
+     "yuan": 27
+    },
+    "res": {
+     "food": 190,
+     "wood": 12298,
+     "iron": 568,
+     "scroll": 12
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 29,
+      "lv": 3,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 6,
+      "lv": 3,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 4,
+      "lv": 3,
+      "hero": "yanliang"
+     }
+    ],
+    "buildings": {
+     "c": 5,
+     "b": 5,
+     "s": 6
+    },
+    "stats": {
+     "cap": 157,
+     "wins": 157,
+     "losses": 3,
+     "battles": 207,
+     "ruins": 2,
+     "defends": 51,
+     "events": 0,
+     "captures": 2
+    },
+    "ai": [
+     {
+      "id": "wei",
+      "power": 20.1,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 90,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 78.2,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 49.6,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+    },
+    "ext": {
+     "playerStrats": 163,
+     "aiStrats": 0,
+     "cmdrBattles": 0,
+     "firstLoss": 842,
+     "battlesByKind": {
+      "player": 160,
+      "ai": 47
+     }
+    }
+   }
+  },
+  {
+   "faction": "p",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "p",
+     "pts": {
+      "wu": 112,
+      "wei": 102,
+      "yuan": 92,
+      "dong": 82,
+      "p": 65
+     },
+     "rank": [
+      "wu",
+      "wei",
+      "yuan",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "p": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "p",
+     "pts": {
+      "p": 1825,
+      "wu": 1086,
+      "dong": 987,
+      "yuan": 646,
+      "wei": 305
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 32,
+      "wei": 13,
+      "p": 37,
+      "wu": 34,
+      "yuan": 24
+     },
+     "res": {
+      "food": 177,
+      "wood": 1780,
+      "iron": 1567,
+      "scroll": 80
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 10,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 46,
+      "wins": 46,
+      "losses": 0,
+      "battles": 62,
+      "ruins": 0,
+      "defends": 13,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 18.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 36.5,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 41.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 39,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 57,
+      "aiStrats": 0,
+      "cmdrBattles": 1,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 47,
+       "ai": 15
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "p",
+     "pts": {
+      "p": 5775,
+      "wu": 1540,
+      "dong": 1301,
+      "yuan": 1234,
+      "wei": 445
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 47,
+      "wei": 18,
+      "p": 95,
+      "wu": 48,
+      "yuan": 39
+     },
+     "res": {
+      "food": 198,
+      "wood": 4554,
+      "iron": 4616,
+      "scroll": 63
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 17,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": null
+      },
+      {
+       "u": "shield",
+       "c": 21,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 155,
+      "wins": 155,
+      "losses": 5,
+      "battles": 219,
+      "ruins": 0,
+      "defends": 29,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 28.7,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 52.5,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 45.1,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 68.4,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 171,
+      "aiStrats": 0,
+      "cmdrBattles": 4,
+      "firstLoss": 906,
+      "battlesByKind": {
+       "player": 161,
+       "ai": 58
+      }
+     }
+    },
+    {
+     "clock": 1880,
+     "faction": "p",
+     "pts": {
+      "p": 7145,
+      "wu": 1585,
+      "dong": 1284,
+      "yuan": 1278,
+      "wei": 446
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "wei"
+     ],
+     "tiles": {
+      "dong": 48,
+      "wei": 18,
+      "p": 103,
+      "wu": 48,
+      "yuan": 41
+     },
+     "res": {
+      "food": 334,
+      "wood": 4712,
+      "iron": 4890,
+      "scroll": 8
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 28,
+       "lv": 3,
+       "hero": null
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 167,
+      "wins": 167,
+      "losses": 5,
+      "battles": 235,
+      "ruins": 3,
+      "defends": 31,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 29.1,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 63.7,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 36,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 64.4,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 183,
+      "aiStrats": 0,
+      "cmdrBattles": 4,
+      "firstLoss": 906,
+      "battlesByKind": {
+       "player": 173,
+       "ai": 62
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1880,
+    "faction": "p",
+    "pts": {
+     "p": 7145,
+     "wu": 1585,
+     "dong": 1284,
+     "yuan": 1278,
+     "wei": 446
+    },
+    "rank": [
+     "p",
+     "wu",
+     "dong",
+     "yuan",
+     "wei"
+    ],
+    "tiles": {
+     "dong": 48,
+     "wei": 18,
+     "p": 103,
+     "wu": 48,
+     "yuan": 41
+    },
+    "res": {
+     "food": 334,
+     "wood": 4712,
+     "iron": 4890,
+     "scroll": 8
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 30,
+      "lv": 3,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 28,
+      "lv": 3,
+      "hero": null
+     },
+     {
+      "u": "shield",
+      "c": 30,
+      "lv": 3,
+      "hero": null
+     }
+    ],
+    "buildings": {
+     "c": 6,
+     "b": 6,
+     "s": 7
+    },
+    "stats": {
+     "cap": 167,
+     "wins": 167,
+     "losses": 5,
+     "battles": 235,
+     "ruins": 3,
+     "defends": 31,
+     "events": 0,
+     "captures": 0
+    },
+    "ai": [
+     {
+      "id": "wei",
+      "power": 29.1,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 63.7,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 36,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 64.4,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 183,
+     "aiStrats": 0,
+     "cmdrBattles": 4,
+     "firstLoss": 906,
+     "battlesByKind": {
+      "player": 173,
+      "ai": 62
+     }
+    }
+   }
+  },
+  {
+   "faction": "p",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "p",
+     "pts": {
+      "wei": 102,
+      "dong": 102,
+      "wu": 82,
+      "yuan": 82,
+      "p": 75
+     },
+     "rank": [
+      "wei",
+      "dong",
+      "wu",
+      "yuan",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "p": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "p",
+     "pts": {
+      "p": 3645,
+      "wu": 930,
+      "dong": 813,
+      "wei": 520,
+      "yuan": 338
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "wei",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 73,
+      "dong": 25,
+      "wei": 12,
+      "wu": 34,
+      "yuan": 16
+     },
+     "res": {
+      "food": 21,
+      "wood": 1684,
+      "iron": 73,
+      "scroll": 44
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 18,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 18,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 4,
+      "s": 5
+     },
+     "stats": {
+      "cap": 72,
+      "wins": 72,
+      "losses": 0,
+      "battles": 73,
+      "ruins": 0,
+      "defends": 16,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 80,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 37.6,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 68.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 17.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 78,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 73
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "p",
+     "pts": {
+      "p": 10270,
+      "dong": 1216,
+      "wu": 795,
+      "wei": 789,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wu",
+      "wei",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 186,
+      "dong": 40,
+      "wei": 16,
+      "wu": 29
+     },
+     "res": {
+      "food": 575,
+      "wood": 6064,
+      "iron": 215,
+      "scroll": 83
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 222,
+      "wins": 222,
+      "losses": 10,
+      "battles": 242,
+      "ruins": 0,
+      "defends": 28,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 124.9,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 36.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 74.1,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 41.5,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 238,
+      "aiStrats": 0,
+      "cmdrBattles": 12,
+      "firstLoss": 1042,
+      "battlesByKind": {
+       "player": 232,
+       "ai": 10
+      }
+     }
+    },
+    {
+     "clock": 1831,
+     "faction": "p",
+     "pts": {
+      "p": 11330,
+      "dong": 1222,
+      "wu": 808,
+      "wei": 657,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wu",
+      "wei",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 189,
+      "dong": 41,
+      "wei": 16,
+      "wu": 29
+     },
+     "res": {
+      "food": 981,
+      "wood": 6357,
+      "iron": 189,
+      "scroll": 76
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 228,
+      "wins": 228,
+      "losses": 10,
+      "battles": 248,
+      "ruins": 3,
+      "defends": 29,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "wei",
+       "power": 91.7,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 39.5,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 70.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 41.5,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 245,
+      "aiStrats": 0,
+      "cmdrBattles": 14,
+      "firstLoss": 1042,
+      "battlesByKind": {
+       "player": 238,
+       "ai": 10
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1831,
+    "faction": "p",
+    "pts": {
+     "p": 11330,
+     "dong": 1222,
+     "wu": 808,
+     "wei": 657,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wu",
+     "wei",
+     "yuan"
+    ],
+    "tiles": {
+     "p": 189,
+     "dong": 41,
+     "wei": 16,
+     "wu": 29
+    },
+    "res": {
+     "food": 981,
+     "wood": 6357,
+     "iron": 189,
+     "scroll": 76
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "taishici"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 228,
+     "wins": 228,
+     "losses": 10,
+     "battles": 248,
+     "ruins": 3,
+     "defends": 29,
+     "events": 0,
+     "captures": 5
+    },
+    "ai": [
+     {
+      "id": "wei",
+      "power": 91.7,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 39.5,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 70.4,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 41.5,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 245,
+     "aiStrats": 0,
+     "cmdrBattles": 14,
+     "firstLoss": 1042,
+     "battlesByKind": {
+      "player": 238,
+      "ai": 10
+     }
+    }
+   }
+  },
+  {
+   "faction": "wei",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "yuan": 102,
+      "shu": 82,
+      "wu": 82,
+      "dong": 82,
+      "p": 65
+     },
+     "rank": [
+      "yuan",
+      "shu",
+      "wu",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 2275,
+      "wu": 1031,
+      "dong": 978,
+      "yuan": 307,
+      "shu": 231
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 33,
+      "p": 55,
+      "shu": 10,
+      "wu": 35,
+      "yuan": 12
+     },
+     "res": {
+      "food": 178,
+      "wood": 102,
+      "iron": 115,
+      "scroll": 60
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 16,
+       "lv": 1,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 5,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 52,
+      "wins": 52,
+      "losses": 0,
+      "battles": 54,
+      "ruins": 0,
+      "defends": 25,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 22.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 37.9,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 44.6,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 24.3,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 61,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 52,
+       "ai": 2
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wei",
+     "pts": {
+      "p": 4520,
+      "dong": 1391,
+      "wu": 1289,
+      "yuan": 340,
+      "shu": 269
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wu",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 46,
+      "p": 86,
+      "shu": 13,
+      "wu": 45,
+      "yuan": 15
+     },
+     "res": {
+      "food": 461,
+      "wood": 16,
+      "iron": 1556,
+      "scroll": 46
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 2,
+       "hero": null
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 5,
+      "s": 6
+     },
+     "stats": {
+      "cap": 113,
+      "wins": 113,
+      "losses": 1,
+      "battles": 142,
+      "ruins": 0,
+      "defends": 61,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 19.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 27.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 80.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 17.4,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 121,
+      "aiStrats": 0,
+      "cmdrBattles": 1,
+      "firstLoss": 1328,
+      "battlesByKind": {
+       "player": 114,
+       "ai": 28
+      }
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "wei",
+     "pts": {
+      "p": 9458,
+      "wu": 5369,
+      "dong": 2715,
+      "yuan": 508,
+      "shu": 295
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 54,
+      "p": 109,
+      "shu": 13,
+      "wu": 54,
+      "yuan": 21
+     },
+     "res": {
+      "food": 202,
+      "wood": 654,
+      "iron": 3707,
+      "scroll": 17
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 2,
+       "hero": "huaxiong"
+      },
+      {
+       "u": "shield",
+       "c": 2,
+       "lv": 2,
+       "hero": "lvbu"
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 163,
+      "wins": 163,
+      "losses": 15,
+      "battles": 232,
+      "ruins": 0,
+      "defends": 94,
+      "events": 0,
+      "captures": 3
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 26.3,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 74.8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 51.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 22,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 192,
+      "aiStrats": 0,
+      "cmdrBattles": 3,
+      "firstLoss": 1328,
+      "battlesByKind": {
+       "player": 179,
+       "ai": 53
+      }
+     }
+    },
+    {
+     "clock": 3076,
+     "faction": "wei",
+     "pts": {
+      "p": 14775,
+      "wu": 5551,
+      "dong": 2863,
+      "yuan": 503,
+      "shu": 0
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 59,
+      "p": 154,
+      "wu": 59,
+      "yuan": 21
+     },
+     "res": {
+      "food": 175,
+      "wood": 824,
+      "iron": 4350,
+      "scroll": 11
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 19,
+       "lv": 2,
+       "hero": "huaxiong"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": "lvbu"
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 220,
+      "wins": 220,
+      "losses": 16,
+      "battles": 306,
+      "ruins": 1,
+      "defends": 106,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21.4,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 80.3,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 50.8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 20.8,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+     },
+     "ext": {
+      "playerStrats": 249,
+      "aiStrats": 0,
+      "cmdrBattles": 3,
+      "firstLoss": 1328,
+      "battlesByKind": {
+       "player": 236,
+       "ai": 70
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 3076,
+    "faction": "wei",
+    "pts": {
+     "p": 14775,
+     "wu": 5551,
+     "dong": 2863,
+     "yuan": 503,
+     "shu": 0
+    },
+    "rank": [
+     "p",
+     "wu",
+     "dong",
+     "yuan",
+     "shu"
+    ],
+    "tiles": {
+     "dong": 59,
+     "p": 154,
+     "wu": 59,
+     "yuan": 21
+    },
+    "res": {
+     "food": 175,
+     "wood": 824,
+     "iron": 4350,
+     "scroll": 11
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 30,
+      "lv": 3,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 19,
+      "lv": 2,
+      "hero": "huaxiong"
+     },
+     {
+      "u": "shield",
+      "c": 1,
+      "lv": 2,
+      "hero": "lvbu"
+     }
+    ],
+    "buildings": {
+     "c": 6,
+     "b": 6,
+     "s": 7
+    },
+    "stats": {
+     "cap": 220,
+     "wins": 220,
+     "losses": 16,
+     "battles": 306,
+     "ruins": 1,
+     "defends": 106,
+     "events": 0,
+     "captures": 5
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 21.4,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 80.3,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 50.8,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 20.8,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+    },
+    "ext": {
+     "playerStrats": 249,
+     "aiStrats": 0,
+     "cmdrBattles": 3,
+     "firstLoss": 1328,
+     "battlesByKind": {
+      "player": 236,
+      "ai": 70
+     }
+    }
+   }
+  },
+  {
+   "faction": "wei",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "wu": 112,
+      "yuan": 92,
+      "p": 85,
+      "shu": 82,
+      "dong": 82
+     },
+     "rank": [
+      "wu",
+      "yuan",
+      "p",
+      "shu",
+      "dong"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 1380,
+      "wu": 1057,
+      "dong": 726,
+      "yuan": 336,
+      "shu": 298
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 28,
+      "p": 29,
+      "shu": 13,
+      "wu": 34,
+      "yuan": 14
+     },
+     "res": {
+      "food": 176,
+      "wood": 177,
+      "iron": 167,
+      "scroll": 29
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 6,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 3,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 35,
+      "wins": 35,
+      "losses": 1,
+      "battles": 47,
+      "ruins": 0,
+      "defends": 24,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21.9,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 39.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 46.6,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 21.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 47,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 49,
+      "battlesByKind": {
+       "player": 36,
+       "ai": 11
+      }
+     }
+    },
+    {
+     "clock": 1097,
+     "faction": "wei",
+     "pts": {
+      "p": 1885,
+      "wu": 1212,
+      "dong": 818,
+      "yuan": 376,
+      "shu": 312
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 32,
+      "p": 36,
+      "shu": 13,
+      "wu": 38,
+      "yuan": 15
+     },
+     "res": {
+      "food": 61,
+      "wood": 141,
+      "iron": 204,
+      "scroll": 37
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 5,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 3,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 47,
+      "wins": 47,
+      "losses": 1,
+      "battles": 64,
+      "ruins": 0,
+      "defends": 30,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 25.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 48.1,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 51.9,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 23.9,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": false,
+      "why": "허도 본진이 함락되었습니다"
+     },
+     "ext": {
+      "playerStrats": 63,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 49,
+      "battlesByKind": {
+       "player": 48,
+       "ai": 16
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1097,
+    "faction": "wei",
+    "pts": {
+     "p": 1885,
+     "wu": 1212,
+     "dong": 818,
+     "yuan": 376,
+     "shu": 312
+    },
+    "rank": [
+     "p",
+     "wu",
+     "dong",
+     "yuan",
+     "shu"
+    ],
+    "tiles": {
+     "dong": 32,
+     "p": 36,
+     "shu": 13,
+     "wu": 38,
+     "yuan": 15
+    },
+    "res": {
+     "food": 61,
+     "wood": 141,
+     "iron": 204,
+     "scroll": 37
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 5,
+      "lv": 2,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 3,
+      "lv": 1,
+      "hero": null
+     }
+    ],
+    "buildings": {
+     "c": 4,
+     "b": 3,
+     "s": 4
+    },
+    "stats": {
+     "cap": 47,
+     "wins": 47,
+     "losses": 1,
+     "battles": 64,
+     "ruins": 0,
+     "defends": 30,
+     "events": 0,
+     "captures": 0
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 25.6,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 48.1,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 51.9,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 23.9,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": false,
+     "why": "허도 본진이 함락되었습니다"
+    },
+    "ext": {
+     "playerStrats": 63,
+     "aiStrats": 0,
+     "cmdrBattles": 0,
+     "firstLoss": 49,
+     "battlesByKind": {
+      "player": 48,
+      "ai": 16
+     }
+    }
+   }
+  },
+  {
+   "faction": "wei",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "dong": 102,
+      "shu": 92,
+      "p": 85,
+      "wu": 82,
+      "yuan": 82
+     },
+     "rank": [
+      "dong",
+      "shu",
+      "p",
+      "wu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 5230,
+      "wu": 1010,
+      "dong": 986,
+      "yuan": 299,
+      "shu": 236
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 32,
+      "p": 102,
+      "shu": 11,
+      "wu": 32,
+      "yuan": 12
+     },
+     "res": {
+      "food": 1577,
+      "wood": 25,
+      "iron": 104,
+      "scroll": 29
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 114,
+      "wins": 114,
+      "losses": 2,
+      "battles": 117,
+      "ruins": 0,
+      "defends": 22,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 19,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 42.6,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 39.1,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 24.8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 130,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 319,
+      "battlesByKind": {
+       "player": 116,
+       "ai": 1
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wei",
+     "pts": {
+      "p": 9960,
+      "wu": 1396,
+      "dong": 1361,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 46,
+      "p": 181,
+      "wu": 45
+     },
+     "res": {
+      "food": 5703,
+      "wood": 131,
+      "iron": 754,
+      "scroll": 14
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 25,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 25,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "wenchou"
+      }
+     ],
+     "buildings": {
+      "c": 9,
+      "b": 8,
+      "s": 9
+     },
+     "stats": {
+      "cap": 237,
+      "wins": 237,
+      "losses": 13,
+      "battles": 291,
+      "ruins": 0,
+      "defends": 40,
+      "events": 0,
+      "captures": 4,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 13.3,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 49.1,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 55.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 31.3,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 273,
+      "aiStrats": 2,
+      "cmdrBattles": 8,
+      "firstLoss": 319,
+      "battlesByKind": {
+       "player": 251,
+       "ai": 40
+      }
+     }
+    },
+    {
+     "clock": 1828,
+     "faction": "wei",
+     "pts": {
+      "p": 10810,
+      "dong": 1370,
+      "wu": 1349,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wu",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 46,
+      "p": 184,
+      "wu": 45
+     },
+     "res": {
+      "food": 5309,
+      "wood": 80,
+      "iron": 891,
+      "scroll": 30
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "wenchou"
+      }
+     ],
+     "buildings": {
+      "c": 9,
+      "b": 8,
+      "s": 9
+     },
+     "stats": {
+      "cap": 241,
+      "wins": 241,
+      "losses": 13,
+      "battles": 296,
+      "ruins": 3,
+      "defends": 41,
+      "events": 0,
+      "captures": 4,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 13.3,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 37.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 57.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 31.3,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 277,
+      "aiStrats": 2,
+      "cmdrBattles": 8,
+      "firstLoss": 319,
+      "battlesByKind": {
+       "player": 255,
+       "ai": 41
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1828,
+    "faction": "wei",
+    "pts": {
+     "p": 10810,
+     "dong": 1370,
+     "wu": 1349,
+     "shu": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wu",
+     "shu",
+     "yuan"
+    ],
+    "tiles": {
+     "dong": 46,
+     "p": 184,
+     "wu": 45
+    },
+    "res": {
+     "food": 5309,
+     "wood": 80,
+     "iron": 891,
+     "scroll": 30
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 3,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 2,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 2,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 2,
+      "hero": "wenchou"
+     }
+    ],
+    "buildings": {
+     "c": 9,
+     "b": 8,
+     "s": 9
+    },
+    "stats": {
+     "cap": 241,
+     "wins": 241,
+     "losses": 13,
+     "battles": 296,
+     "ruins": 3,
+     "defends": 41,
+     "events": 0,
+     "captures": 4,
+     "commanders": 1
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 13.3,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 37.2,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 57.4,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 31.3,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 277,
+     "aiStrats": 2,
+     "cmdrBattles": 8,
+     "firstLoss": 319,
+     "battlesByKind": {
+      "player": 255,
+      "ai": 41
+     }
+    }
+   }
+  },
+  {
+   "faction": "wu",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wu",
+     "pts": {
+      "yuan": 102,
+      "shu": 82,
+      "wei": 82,
+      "dong": 82,
+      "p": 65
+     },
+     "rank": [
+      "yuan",
+      "shu",
+      "wei",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "p": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "zhouyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wu",
+     "pts": {
+      "p": 4040,
+      "dong": 851,
+      "wei": 845,
+      "shu": 316,
+      "yuan": 258
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "wei": 34,
+      "dong": 25,
+      "p": 80,
+      "shu": 15,
+      "yuan": 9
+     },
+     "res": {
+      "food": 802,
+      "wood": 137,
+      "iron": 236,
+      "scroll": 60
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 1,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 83,
+      "wins": 83,
+      "losses": 6,
+      "battles": 96,
+      "ruins": 0,
+      "defends": 22,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 18.9,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 43.7,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 75.1,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 27,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 92,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 651,
+      "battlesByKind": {
+       "player": 89,
+       "ai": 7
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wu",
+     "pts": {
+      "p": 11250,
+      "dong": 1249,
+      "wei": 1152,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "wei": 38,
+      "dong": 29,
+      "p": 212
+     },
+     "res": {
+      "food": 10890,
+      "wood": 49,
+      "iron": 5011,
+      "scroll": 8
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 9,
+      "b": 7,
+      "s": 9
+     },
+     "stats": {
+      "cap": 245,
+      "wins": 245,
+      "losses": 8,
+      "battles": 270,
+      "ruins": 0,
+      "defends": 40,
+      "events": 0,
+      "captures": 5,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21.2,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 100.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 154.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 22.8,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 254,
+      "aiStrats": 2,
+      "cmdrBattles": 11,
+      "firstLoss": 651,
+      "battlesByKind": {
+       "player": 254,
+       "ai": 16
+      }
+     }
+    },
+    {
+     "clock": 1834,
+     "faction": "wu",
+     "pts": {
+      "p": 12285,
+      "dong": 1489,
+      "wei": 1171,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "wei": 38,
+      "dong": 30,
+      "p": 218
+     },
+     "res": {
+      "food": 11010,
+      "wood": 79,
+      "iron": 5348,
+      "scroll": 33
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 44,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 44,
+       "lv": 2,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 9,
+      "b": 8,
+      "s": 9
+     },
+     "stats": {
+      "cap": 254,
+      "wins": 254,
+      "losses": 8,
+      "battles": 280,
+      "ruins": 3,
+      "defends": 40,
+      "events": 0,
+      "captures": 5,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21.2,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 105.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 142.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 22.8,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 262,
+      "aiStrats": 2,
+      "cmdrBattles": 14,
+      "firstLoss": 651,
+      "battlesByKind": {
+       "player": 263,
+       "ai": 17
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1834,
+    "faction": "wu",
+    "pts": {
+     "p": 12285,
+     "dong": 1489,
+     "wei": 1171,
+     "shu": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wei",
+     "shu",
+     "yuan"
+    ],
+    "tiles": {
+     "wei": 38,
+     "dong": 30,
+     "p": 218
+    },
+    "res": {
+     "food": 11010,
+     "wood": 79,
+     "iron": 5348,
+     "scroll": 33
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 44,
+      "lv": 3,
+      "hero": "zhouyu"
+     },
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 2,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 45,
+      "lv": 2,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 44,
+      "lv": 2,
+      "hero": "guanyu"
+     }
+    ],
+    "buildings": {
+     "c": 9,
+     "b": 8,
+     "s": 9
+    },
+    "stats": {
+     "cap": 254,
+     "wins": 254,
+     "losses": 8,
+     "battles": 280,
+     "ruins": 3,
+     "defends": 40,
+     "events": 0,
+     "captures": 5,
+     "commanders": 1
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 21.2,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 105.2,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 142.4,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 22.8,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 262,
+     "aiStrats": 2,
+     "cmdrBattles": 14,
+     "firstLoss": 651,
+     "battlesByKind": {
+      "player": 263,
+      "ai": 17
+     }
+    }
+   }
+  },
+  {
+   "faction": "wu",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wu",
+     "pts": {
+      "wei": 102,
+      "p": 95,
+      "yuan": 92,
+      "shu": 82,
+      "dong": 82
+     },
+     "rank": [
+      "wei",
+      "p",
+      "yuan",
+      "shu",
+      "dong"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "p": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "zhouyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wu",
+     "pts": {
+      "p": 3995,
+      "dong": 1033,
+      "wei": 854,
+      "yuan": 321,
+      "shu": 292
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 35,
+      "wei": 34,
+      "shu": 12,
+      "p": 79,
+      "yuan": 13
+     },
+     "res": {
+      "food": 1535,
+      "wood": 58,
+      "iron": 213,
+      "scroll": 30
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 83,
+      "wins": 83,
+      "losses": 0,
+      "battles": 83,
+      "ruins": 0,
+      "defends": 24,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 25.6,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 38.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 38.2,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 22.7,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 82,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 83
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wu",
+     "pts": {
+      "p": 12510,
+      "dong": 1494,
+      "wei": 1451,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 52,
+      "wei": 55,
+      "p": 235
+     },
+     "res": {
+      "food": 8015,
+      "wood": 1708,
+      "iron": 3062,
+      "scroll": 12
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 2,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 278,
+      "wins": 278,
+      "losses": 5,
+      "battles": 286,
+      "ruins": 0,
+      "defends": 31,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 97.3,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 52.7,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 68.6,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 26.9,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 271,
+      "aiStrats": 0,
+      "cmdrBattles": 12,
+      "firstLoss": 1220,
+      "battlesByKind": {
+       "player": 284,
+       "ai": 2
+      }
+     }
+    },
+    {
+     "clock": 1833,
+     "faction": "wu",
+     "pts": {
+      "p": 13675,
+      "dong": 1513,
+      "wei": 1469,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 52,
+      "wei": 55,
+      "p": 239
+     },
+     "res": {
+      "food": 8488,
+      "wood": 2087,
+      "iron": 3375,
+      "scroll": 32
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 57,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 2,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 289,
+      "wins": 289,
+      "losses": 5,
+      "battles": 297,
+      "ruins": 3,
+      "defends": 31,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 97.3,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 57.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 73.2,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 26.9,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 281,
+      "aiStrats": 0,
+      "cmdrBattles": 14,
+      "firstLoss": 1220,
+      "battlesByKind": {
+       "player": 295,
+       "ai": 2
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1833,
+    "faction": "wu",
+    "pts": {
+     "p": 13675,
+     "dong": 1513,
+     "wei": 1469,
+     "shu": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wei",
+     "shu",
+     "yuan"
+    ],
+    "tiles": {
+     "dong": 52,
+     "wei": 55,
+     "p": 239
+    },
+    "res": {
+     "food": 8488,
+     "wood": 2087,
+     "iron": 3375,
+     "scroll": 32
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "zhouyu"
+     },
+     {
+      "u": "shield",
+      "c": 57,
+      "lv": 3,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 2,
+      "hero": "guanyu"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 289,
+     "wins": 289,
+     "losses": 5,
+     "battles": 297,
+     "ruins": 3,
+     "defends": 31,
+     "events": 0,
+     "captures": 5
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 97.3,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 57.4,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 73.2,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 26.9,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 281,
+     "aiStrats": 0,
+     "cmdrBattles": 14,
+     "firstLoss": 1220,
+     "battlesByKind": {
+      "player": 295,
+      "ai": 2
+     }
+    }
+   }
+  },
+  {
+   "faction": "wu",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wu",
+     "pts": {
+      "wei": 102,
+      "dong": 102,
+      "shu": 92,
+      "yuan": 82,
+      "p": 65
+     },
+     "rank": [
+      "wei",
+      "dong",
+      "shu",
+      "yuan",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "p": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "zhouyu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wu",
+     "pts": {
+      "p": 1455,
+      "dong": 1054,
+      "wei": 854,
+      "yuan": 556,
+      "shu": 187
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 35,
+      "wei": 29,
+      "shu": 10,
+      "p": 33,
+      "yuan": 22
+     },
+     "res": {
+      "food": 176,
+      "wood": 1908,
+      "iron": 191,
+      "scroll": 87
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 19,
+       "lv": 2,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 34,
+      "wins": 34,
+      "losses": 0,
+      "battles": 41,
+      "ruins": 0,
+      "defends": 20,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 16.9,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 61,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 38.5,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 39.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 37,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 35,
+       "ai": 6
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wu",
+     "pts": {
+      "p": 7445,
+      "dong": 1542,
+      "wei": 1037,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 53,
+      "wei": 30,
+      "p": 140
+     },
+     "res": {
+      "food": 460,
+      "wood": 4822,
+      "iron": 922,
+      "scroll": 66
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 56,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 53,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 7,
+       "lv": 2,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 9,
+      "b": 9,
+      "s": 10
+     },
+     "stats": {
+      "cap": 162,
+      "wins": 162,
+      "losses": 4,
+      "battles": 194,
+      "ruins": 0,
+      "defends": 38,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 101.8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 65.5,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 31.7,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 169,
+      "aiStrats": 0,
+      "cmdrBattles": 9,
+      "firstLoss": 979,
+      "battlesByKind": {
+       "player": 167,
+       "ai": 27
+      }
+     }
+    },
+    {
+     "clock": 1832,
+     "faction": "wu",
+     "pts": {
+      "p": 8365,
+      "dong": 1561,
+      "wei": 1043,
+      "shu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "dong": 54,
+      "wei": 30,
+      "p": 144
+     },
+     "res": {
+      "food": 212,
+      "wood": 4829,
+      "iron": 1060,
+      "scroll": 14
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "zhouyu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 42,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 7,
+       "lv": 3,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 9,
+      "s": 10
+     },
+     "stats": {
+      "cap": 169,
+      "wins": 169,
+      "losses": 4,
+      "battles": 201,
+      "ruins": 3,
+      "defends": 38,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 103.1,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 62.8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 31.7,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 175,
+      "aiStrats": 0,
+      "cmdrBattles": 11,
+      "firstLoss": 979,
+      "battlesByKind": {
+       "player": 174,
+       "ai": 27
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1832,
+    "faction": "wu",
+    "pts": {
+     "p": 8365,
+     "dong": 1561,
+     "wei": 1043,
+     "shu": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "dong",
+     "wei",
+     "shu",
+     "yuan"
+    ],
+    "tiles": {
+     "dong": 54,
+     "wei": 30,
+     "p": 144
+    },
+    "res": {
+     "food": 212,
+     "wood": 4829,
+     "iron": 1060,
+     "scroll": 14
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "zhouyu"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 42,
+      "lv": 3,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 7,
+      "lv": 3,
+      "hero": "jangbi"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 9,
+     "s": 10
+    },
+    "stats": {
+     "cap": 169,
+     "wins": 169,
+     "losses": 4,
+     "battles": 201,
+     "ruins": 3,
+     "defends": 38,
+     "events": 0,
+     "captures": 5
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 21,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 103.1,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 62.8,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 31.7,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 175,
+     "aiStrats": 0,
+     "cmdrBattles": 11,
+     "firstLoss": 979,
+     "battlesByKind": {
+      "player": 174,
+      "ai": 27
+     }
+    }
+   }
+  },
+  {
+   "faction": "dong",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "dong",
+     "pts": {
+      "yuan": 102,
+      "shu": 82,
+      "wei": 82,
+      "wu": 82,
+      "p": 65
+     },
+     "rank": [
+      "yuan",
+      "shu",
+      "wei",
+      "wu",
+      "p"
+     ],
+     "tiles": {
+      "p": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "lvbu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "dong",
+     "pts": {
+      "p": 1190,
+      "wu": 969,
+      "wei": 864,
+      "yuan": 366,
+      "shu": 275
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 27,
+      "wei": 34,
+      "wu": 34,
+      "shu": 13,
+      "yuan": 15
+     },
+     "res": {
+      "food": 188,
+      "wood": 2406,
+      "iron": 124,
+      "scroll": 86
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 8,
+       "lv": 2,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 29,
+      "wins": 29,
+      "losses": 0,
+      "battles": 37,
+      "ruins": 0,
+      "defends": 24,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 16.3,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 43.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 39.8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 24.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 43,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 30,
+       "ai": 7
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "dong",
+     "pts": {
+      "p": 4455,
+      "wu": 1682,
+      "wei": 1233,
+      "yuan": 372,
+      "shu": 290
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 85,
+      "wei": 47,
+      "wu": 55,
+      "shu": 12,
+      "yuan": 16
+     },
+     "res": {
+      "food": 41,
+      "wood": 6430,
+      "iron": 602,
+      "scroll": 71
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 7,
+       "lv": 2,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 3,
+       "lv": 2,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 4,
+      "s": 5
+     },
+     "stats": {
+      "cap": 103,
+      "wins": 103,
+      "losses": 1,
+      "battles": 131,
+      "ruins": 0,
+      "defends": 55,
+      "events": 0,
+      "captures": 2
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 19.9,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 75.9,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 53,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 20.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 121,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 1766,
+      "battlesByKind": {
+       "player": 104,
+       "ai": 27
+      }
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "dong",
+     "pts": {
+      "wu": 6934,
+      "p": 5360,
+      "wei": 2812,
+      "yuan": 876,
+      "shu": 455
+     },
+     "rank": [
+      "wu",
+      "p",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 92,
+      "wei": 61,
+      "wu": 64,
+      "shu": 18,
+      "yuan": 16
+     },
+     "res": {
+      "food": 178,
+      "wood": 12703,
+      "iron": 1962,
+      "scroll": 84
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 15,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 3,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 4,
+      "s": 5
+     },
+     "stats": {
+      "cap": 134,
+      "wins": 134,
+      "losses": 1,
+      "battles": 202,
+      "ruins": 0,
+      "defends": 66,
+      "events": 0,
+      "captures": 2
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 31.4,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 82.9,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 86,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 146.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 160,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 1766,
+      "battlesByKind": {
+       "player": 135,
+       "ai": 67
+      }
+     }
+    },
+    {
+     "clock": 3600,
+     "faction": "dong",
+     "pts": {
+      "p": 12308,
+      "wu": 7264,
+      "wei": 3249,
+      "yuan": 1380,
+      "shu": 822
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 140,
+      "wei": 73,
+      "shu": 30,
+      "wu": 73,
+      "yuan": 16
+     },
+     "res": {
+      "food": 209,
+      "wood": 22836,
+      "iron": 3653,
+      "scroll": 65
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 13,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 7,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 9,
+       "lv": 3,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 5,
+      "s": 6
+     },
+     "stats": {
+      "cap": 220,
+      "wins": 220,
+      "losses": 5,
+      "battles": 329,
+      "ruins": 0,
+      "defends": 70,
+      "events": 0,
+      "captures": 2
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 35.6,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 92.2,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 113.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 272.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 251,
+      "aiStrats": 0,
+      "cmdrBattles": 1,
+      "firstLoss": 1766,
+      "battlesByKind": {
+       "player": 226,
+       "ai": 103
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 3600,
+    "faction": "dong",
+    "pts": {
+     "p": 12308,
+     "wu": 7264,
+     "wei": 3249,
+     "yuan": 1380,
+     "shu": 822
+    },
+    "rank": [
+     "p",
+     "wu",
+     "wei",
+     "yuan",
+     "shu"
+    ],
+    "tiles": {
+     "p": 140,
+     "wei": 73,
+     "shu": 30,
+     "wu": 73,
+     "yuan": 16
+    },
+    "res": {
+     "food": 209,
+     "wood": 22836,
+     "iron": 3653,
+     "scroll": 65
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 13,
+      "lv": 3,
+      "hero": "lvbu"
+     },
+     {
+      "u": "shield",
+      "c": 7,
+      "lv": 3,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 9,
+      "lv": 3,
+      "hero": "guanyu"
+     }
+    ],
+    "buildings": {
+     "c": 5,
+     "b": 5,
+     "s": 6
+    },
+    "stats": {
+     "cap": 220,
+     "wins": 220,
+     "losses": 5,
+     "battles": 329,
+     "ruins": 0,
+     "defends": 70,
+     "events": 0,
+     "captures": 2
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 35.6,
+      "alive": true
+     },
+     {
+      "id": "wei",
+      "power": 92.2,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 113.4,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 272.5,
+      "alive": true
+     }
+    ],
+    "over": null,
+    "ext": {
+     "playerStrats": 251,
+     "aiStrats": 0,
+     "cmdrBattles": 1,
+     "firstLoss": 1766,
+     "battlesByKind": {
+      "player": 226,
+      "ai": 103
+     }
+    }
+   }
+  },
+  {
+   "faction": "dong",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "dong",
+     "pts": {
+      "wu": 112,
+      "wei": 102,
+      "yuan": 92,
+      "shu": 82,
+      "p": 65
+     },
+     "rank": [
+      "wu",
+      "wei",
+      "yuan",
+      "shu",
+      "p"
+     ],
+     "tiles": {
+      "p": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "lvbu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "dong",
+     "pts": {
+      "p": 2795,
+      "wu": 994,
+      "wei": 757,
+      "shu": 701,
+      "yuan": 214
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "shu",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 55,
+      "wei": 31,
+      "shu": 24,
+      "wu": 29,
+      "yuan": 8
+     },
+     "res": {
+      "food": 83,
+      "wood": 56,
+      "iron": 122,
+      "scroll": 30
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 14,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 61,
+      "wins": 61,
+      "losses": 0,
+      "battles": 70,
+      "ruins": 0,
+      "defends": 18,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 42.9,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 36.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 46,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 23.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 90,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 61,
+       "ai": 9
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "dong",
+     "pts": {
+      "p": 8275,
+      "wu": 1471,
+      "wei": 1287,
+      "yuan": 357,
+      "shu": 0
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "wei": 43,
+      "p": 163,
+      "wu": 44,
+      "yuan": 14
+     },
+     "res": {
+      "food": 652,
+      "wood": 72,
+      "iron": 846,
+      "scroll": 50
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "zhanghe"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 2,
+       "hero": "zhangliao"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 8,
+      "s": 10
+     },
+     "stats": {
+      "cap": 183,
+      "wins": 183,
+      "losses": 13,
+      "battles": 232,
+      "ruins": 0,
+      "defends": 33,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 48.1,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 74.2,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 62.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 24.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 230,
+      "aiStrats": 0,
+      "cmdrBattles": 6,
+      "firstLoss": 986,
+      "battlesByKind": {
+       "player": 196,
+       "ai": 36
+      }
+     }
+    },
+    {
+     "clock": 2029,
+     "faction": "dong",
+     "pts": {
+      "p": 11240,
+      "wu": 2737,
+      "yuan": 278,
+      "shu": 0,
+      "wei": 0
+     },
+     "rank": [
+      "p",
+      "wu",
+      "yuan",
+      "shu",
+      "wei"
+     ],
+     "tiles": {
+      "p": 213,
+      "wu": 43,
+      "yuan": 10
+     },
+     "res": {
+      "food": 996,
+      "wood": 1141,
+      "iron": 1752,
+      "scroll": 30
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 2,
+       "hero": "zhanghe"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 2,
+       "hero": "zhangliao"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 204,
+      "wins": 204,
+      "losses": 19,
+      "battles": 268,
+      "ruins": 1,
+      "defends": 36,
+      "events": 0,
+      "captures": 10
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 48.1,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 75.5,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 81.6,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 29.4,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+     },
+     "ext": {
+      "playerStrats": 263,
+      "aiStrats": 0,
+      "cmdrBattles": 8,
+      "firstLoss": 986,
+      "battlesByKind": {
+       "player": 224,
+       "ai": 44
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 2029,
+    "faction": "dong",
+    "pts": {
+     "p": 11240,
+     "wu": 2737,
+     "yuan": 278,
+     "shu": 0,
+     "wei": 0
+    },
+    "rank": [
+     "p",
+     "wu",
+     "yuan",
+     "shu",
+     "wei"
+    ],
+    "tiles": {
+     "p": 213,
+     "wu": 43,
+     "yuan": 10
+    },
+    "res": {
+     "food": 996,
+     "wood": 1141,
+     "iron": 1752,
+     "scroll": 30
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "lvbu"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 3,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 2,
+      "hero": "zhanghe"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 2,
+      "hero": "zhangliao"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 204,
+     "wins": 204,
+     "losses": 19,
+     "battles": 268,
+     "ruins": 1,
+     "defends": 36,
+     "events": 0,
+     "captures": 10
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 48.1,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 75.5,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 81.6,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 29.4,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 Lv.10 달성 — 천하의 주인이 되었습니다"
+    },
+    "ext": {
+     "playerStrats": 263,
+     "aiStrats": 0,
+     "cmdrBattles": 8,
+     "firstLoss": 986,
+     "battlesByKind": {
+      "player": 224,
+      "ai": 44
+     }
+    }
+   }
+  },
+  {
+   "faction": "dong",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "dong",
+     "pts": {
+      "wei": 102,
+      "shu": 92,
+      "p": 85,
+      "wu": 82,
+      "yuan": 82
+     },
+     "rank": [
+      "wei",
+      "shu",
+      "p",
+      "wu",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "lvbu"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "dong",
+     "pts": {
+      "wu": 1076,
+      "wei": 883,
+      "p": 740,
+      "yuan": 291,
+      "shu": 258
+     },
+     "rank": [
+      "wu",
+      "wei",
+      "p",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 20,
+      "wei": 33,
+      "shu": 12,
+      "wu": 34,
+      "yuan": 13
+     },
+     "res": {
+      "food": 162,
+      "wood": 252,
+      "iron": 132,
+      "scroll": 32
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 8,
+       "lv": 2,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 3,
+       "lv": 1,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 15,
+      "wins": 15,
+      "losses": 0,
+      "battles": 15,
+      "ruins": 0,
+      "defends": 26,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 22,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 38.4,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 38.9,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 17.9,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 25,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 15
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "dong",
+     "pts": {
+      "p": 2795,
+      "wu": 1657,
+      "wei": 1415,
+      "yuan": 749,
+      "shu": 293
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 56,
+      "wei": 50,
+      "shu": 13,
+      "wu": 47,
+      "yuan": 16
+     },
+     "res": {
+      "food": 191,
+      "wood": 460,
+      "iron": 159,
+      "scroll": 40
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 10,
+       "lv": 2,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 4,
+      "s": 5
+     },
+     "stats": {
+      "cap": 65,
+      "wins": 65,
+      "losses": 0,
+      "battles": 86,
+      "ruins": 0,
+      "defends": 44,
+      "events": 0,
+      "captures": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 23.3,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 71.3,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 86.8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 114.8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 91,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 66,
+       "ai": 20
+      }
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "dong",
+     "pts": {
+      "wu": 5665,
+      "p": 3255,
+      "wei": 3033,
+      "yuan": 976,
+      "shu": 384
+     },
+     "rank": [
+      "wu",
+      "p",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "wei": 62,
+      "p": 61,
+      "shu": 15,
+      "wu": 56,
+      "yuan": 18
+     },
+     "res": {
+      "food": 170,
+      "wood": 1170,
+      "iron": 453,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 18,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 9,
+       "lv": 2,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 4,
+      "b": 4,
+      "s": 5
+     },
+     "stats": {
+      "cap": 85,
+      "wins": 85,
+      "losses": 8,
+      "battles": 142,
+      "ruins": 0,
+      "defends": 56,
+      "events": 0,
+      "captures": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 80.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 121.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 161.6,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 128,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 2111,
+      "battlesByKind": {
+       "player": 93,
+       "ai": 49
+      }
+     }
+    },
+    {
+     "clock": 3600,
+     "faction": "dong",
+     "pts": {
+      "p": 7940,
+      "wu": 6094,
+      "wei": 3270,
+      "yuan": 1480,
+      "shu": 793
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "wei": 73,
+      "p": 109,
+      "shu": 29,
+      "wu": 58,
+      "yuan": 18
+     },
+     "res": {
+      "food": 193,
+      "wood": 703,
+      "iron": 108,
+      "scroll": 83
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 3,
+       "hero": "lvbu"
+      },
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 25,
+       "lv": 3,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 6
+     },
+     "stats": {
+      "cap": 180,
+      "wins": 180,
+      "losses": 17,
+      "battles": 282,
+      "ruins": 1,
+      "defends": 61,
+      "events": 0,
+      "captures": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 48.4,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 72.4,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 215.9,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 287.6,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 241,
+      "aiStrats": 0,
+      "cmdrBattles": 3,
+      "firstLoss": 2111,
+      "battlesByKind": {
+       "player": 197,
+       "ai": 85
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 3600,
+    "faction": "dong",
+    "pts": {
+     "p": 7940,
+     "wu": 6094,
+     "wei": 3270,
+     "yuan": 1480,
+     "shu": 793
+    },
+    "rank": [
+     "p",
+     "wu",
+     "wei",
+     "yuan",
+     "shu"
+    ],
+    "tiles": {
+     "wei": 73,
+     "p": 109,
+     "shu": 29,
+     "wu": 58,
+     "yuan": 18
+    },
+    "res": {
+     "food": 193,
+     "wood": 703,
+     "iron": 108,
+     "scroll": 83
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 30,
+      "lv": 3,
+      "hero": "lvbu"
+     },
+     {
+      "u": "shield",
+      "c": 12,
+      "lv": 3,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 25,
+      "lv": 3,
+      "hero": null
+     }
+    ],
+    "buildings": {
+     "c": 6,
+     "b": 6,
+     "s": 6
+    },
+    "stats": {
+     "cap": 180,
+     "wins": 180,
+     "losses": 17,
+     "battles": 282,
+     "ruins": 1,
+     "defends": 61,
+     "events": 0,
+     "captures": 1
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 48.4,
+      "alive": true
+     },
+     {
+      "id": "wei",
+      "power": 72.4,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 215.9,
+      "alive": true
+     },
+     {
+      "id": "yuan",
+      "power": 287.6,
+      "alive": true
+     }
+    ],
+    "over": null,
+    "ext": {
+     "playerStrats": 241,
+     "aiStrats": 0,
+     "cmdrBattles": 3,
+     "firstLoss": 2111,
+     "battlesByKind": {
+      "player": 197,
+      "ai": 85
+     }
+    }
+   }
+  },
+  {
+   "faction": "yuan",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "yuan",
+     "pts": {
+      "p": 85,
+      "shu": 82,
+      "wei": 82,
+      "wu": 82,
+      "dong": 82
+     },
+     "rank": [
+      "p",
+      "shu",
+      "wei",
+      "wu",
+      "dong"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "p": 5
+     },
+     "res": {
+      "food": 275,
+      "wood": 275,
+      "iron": 163,
+      "scroll": 23
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "yanliang"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "yuan",
+     "pts": {
+      "p": 6725,
+      "wei": 869,
+      "wu": 757,
+      "dong": 380,
+      "shu": 0
+     },
+     "rank": [
+      "p",
+      "wei",
+      "wu",
+      "dong",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 15,
+      "wei": 31,
+      "wu": 28,
+      "p": 123
+     },
+     "res": {
+      "food": 2329,
+      "wood": 25,
+      "iron": 3070,
+      "scroll": 34
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 2,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 42,
+       "lv": 2,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 2,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 8,
+      "b": 7,
+      "s": 7
+     },
+     "stats": {
+      "cap": 141,
+      "wins": 141,
+      "losses": 3,
+      "battles": 148,
+      "ruins": 0,
+      "defends": 19,
+      "events": 0,
+      "captures": 5,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 23.4,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 47.1,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 36.7,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 35,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 146,
+      "aiStrats": 3,
+      "cmdrBattles": 6,
+      "firstLoss": 310,
+      "battlesByKind": {
+       "player": 144,
+       "ai": 4
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "yuan",
+     "pts": {
+      "p": 14660,
+      "wei": 1267,
+      "dong": 408,
+      "shu": 0,
+      "wu": 0
+     },
+     "rank": [
+      "p",
+      "wei",
+      "dong",
+      "shu",
+      "wu"
+     ],
+     "tiles": {
+      "dong": 17,
+      "wei": 44,
+      "p": 260
+     },
+     "res": {
+      "food": 17670,
+      "wood": 9955,
+      "iron": 12104,
+      "scroll": 73
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 336,
+      "wins": 336,
+      "losses": 10,
+      "battles": 354,
+      "ruins": 0,
+      "defends": 33,
+      "events": 0,
+      "captures": 9,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 23.4,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 79.2,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 41.7,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 27,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 334,
+      "aiStrats": 3,
+      "cmdrBattles": 42,
+      "firstLoss": 310,
+      "battlesByKind": {
+       "player": 346,
+       "ai": 8
+      }
+     }
+    },
+    {
+     "clock": 1829,
+     "faction": "yuan",
+     "pts": {
+      "p": 15515,
+      "wei": 1267,
+      "dong": 421,
+      "shu": 0,
+      "wu": 0
+     },
+     "rank": [
+      "p",
+      "wei",
+      "dong",
+      "shu",
+      "wu"
+     ],
+     "tiles": {
+      "dong": 17,
+      "wei": 45,
+      "p": 262
+     },
+     "res": {
+      "food": 18361,
+      "wood": 10254,
+      "iron": 12378,
+      "scroll": 87
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 62,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 63,
+       "lv": 3,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 62,
+       "lv": 3,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 339,
+      "wins": 339,
+      "losses": 10,
+      "battles": 359,
+      "ruins": 3,
+      "defends": 33,
+      "events": 0,
+      "captures": 9,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 23.4,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 76.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 41.7,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 30.2,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 337,
+      "aiStrats": 3,
+      "cmdrBattles": 42,
+      "firstLoss": 310,
+      "battlesByKind": {
+       "player": 350,
+       "ai": 9
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1829,
+    "faction": "yuan",
+    "pts": {
+     "p": 15515,
+     "wei": 1267,
+     "dong": 421,
+     "shu": 0,
+     "wu": 0
+    },
+    "rank": [
+     "p",
+     "wei",
+     "dong",
+     "shu",
+     "wu"
+    ],
+    "tiles": {
+     "dong": 17,
+     "wei": 45,
+     "p": 262
+    },
+    "res": {
+     "food": 18361,
+     "wood": 10254,
+     "iron": 12378,
+     "scroll": 87
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 62,
+      "lv": 3,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 63,
+      "lv": 3,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 63,
+      "lv": 3,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 62,
+      "lv": 3,
+      "hero": "zhaoyun"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 339,
+     "wins": 339,
+     "losses": 10,
+     "battles": 359,
+     "ruins": 3,
+     "defends": 33,
+     "events": 0,
+     "captures": 9,
+     "commanders": 1
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 23.4,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 76.8,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 41.7,
+      "alive": false
+     },
+     {
+      "id": "dong",
+      "power": 30.2,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 337,
+     "aiStrats": 3,
+     "cmdrBattles": 42,
+     "firstLoss": 310,
+     "battlesByKind": {
+      "player": 350,
+      "ai": 9
+     }
+    }
+   }
+  },
+  {
+   "faction": "yuan",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "yuan",
+     "pts": {
+      "wu": 112,
+      "wei": 102,
+      "shu": 82,
+      "dong": 82,
+      "p": 75
+     },
+     "rank": [
+      "wu",
+      "wei",
+      "shu",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "p": 5
+     },
+     "res": {
+      "food": 275,
+      "wood": 275,
+      "iron": 163,
+      "scroll": 23
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "yanliang"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "yuan",
+     "pts": {
+      "p": 4130,
+      "wu": 887,
+      "wei": 858,
+      "shu": 449,
+      "dong": 219
+     },
+     "rank": [
+      "p",
+      "wu",
+      "wei",
+      "shu",
+      "dong"
+     ],
+     "tiles": {
+      "wei": 33,
+      "dong": 10,
+      "shu": 21,
+      "p": 80,
+      "wu": 28
+     },
+     "res": {
+      "food": 217,
+      "wood": 2584,
+      "iron": 1795,
+      "scroll": 63
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 10,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": null
+      },
+      {
+       "u": "shield",
+       "c": 5,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 5,
+      "b": 5,
+      "s": 6
+     },
+     "stats": {
+      "cap": 91,
+      "wins": 91,
+      "losses": 5,
+      "battles": 113,
+      "ruins": 0,
+      "defends": 22,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 17.4,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 39.5,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 44.3,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 19.7,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 106,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 308,
+      "battlesByKind": {
+       "player": 97,
+       "ai": 16
+      }
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "yuan",
+     "pts": {
+      "p": 9615,
+      "wei": 1350,
+      "wu": 1339,
+      "shu": 0,
+      "dong": 0
+     },
+     "rank": [
+      "p",
+      "wei",
+      "wu",
+      "shu",
+      "dong"
+     ],
+     "tiles": {
+      "p": 174,
+      "wei": 52,
+      "wu": 41
+     },
+     "res": {
+      "food": 203,
+      "wood": 11986,
+      "iron": 6624,
+      "scroll": 79
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 31,
+       "lv": 3,
+       "hero": "zhaoyun"
+      },
+      {
+       "u": "shield",
+       "c": 34,
+       "lv": 3,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 7,
+      "b": 7,
+      "s": 8
+     },
+     "stats": {
+      "cap": 220,
+      "wins": 220,
+      "losses": 16,
+      "battles": 271,
+      "ruins": 0,
+      "defends": 35,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 40.2,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 45.1,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 74.8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 32.8,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 250,
+      "aiStrats": 0,
+      "cmdrBattles": 15,
+      "firstLoss": 308,
+      "battlesByKind": {
+       "player": 237,
+       "ai": 34
+      }
+     }
+    },
+    {
+     "clock": 1848,
+     "faction": "yuan",
+     "pts": {
+      "p": 10790,
+      "wei": 1377,
+      "wu": 1366,
+      "shu": 0,
+      "dong": 0
+     },
+     "rank": [
+      "p",
+      "wei",
+      "wu",
+      "shu",
+      "dong"
+     ],
+     "tiles": {
+      "p": 181,
+      "wei": 52,
+      "wu": 41
+     },
+     "res": {
+      "food": 349,
+      "wood": 12177,
+      "iron": 6750,
+      "scroll": 93
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 46,
+       "lv": 3,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 48,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 3,
+       "hero": "zhaoyun"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 3,
+       "hero": "guanyu"
+      }
+     ],
+     "buildings": {
+      "c": 8,
+      "b": 8,
+      "s": 9
+     },
+     "stats": {
+      "cap": 230,
+      "wins": 230,
+      "losses": 18,
+      "battles": 282,
+      "ruins": 3,
+      "defends": 35,
+      "events": 0,
+      "captures": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 40.2,
+       "alive": false
+      },
+      {
+       "id": "wei",
+       "power": 51.8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 81.5,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 32.8,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "유적 3개 동시 점령 — 천하 통일!"
+     },
+     "ext": {
+      "playerStrats": 263,
+      "aiStrats": 0,
+      "cmdrBattles": 18,
+      "firstLoss": 308,
+      "battlesByKind": {
+       "player": 248,
+       "ai": 34
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 1848,
+    "faction": "yuan",
+    "pts": {
+     "p": 10790,
+     "wei": 1377,
+     "wu": 1366,
+     "shu": 0,
+     "dong": 0
+    },
+    "rank": [
+     "p",
+     "wei",
+     "wu",
+     "shu",
+     "dong"
+    ],
+    "tiles": {
+     "p": 181,
+     "wei": 52,
+     "wu": 41
+    },
+    "res": {
+     "food": 349,
+     "wood": 12177,
+     "iron": 6750,
+     "scroll": 93
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 46,
+      "lv": 3,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 48,
+      "lv": 3,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 20,
+      "lv": 3,
+      "hero": "zhaoyun"
+     },
+     {
+      "u": "shield",
+      "c": 20,
+      "lv": 3,
+      "hero": "guanyu"
+     }
+    ],
+    "buildings": {
+     "c": 8,
+     "b": 8,
+     "s": 9
+    },
+    "stats": {
+     "cap": 230,
+     "wins": 230,
+     "losses": 18,
+     "battles": 282,
+     "ruins": 3,
+     "defends": 35,
+     "events": 0,
+     "captures": 5
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 40.2,
+      "alive": false
+     },
+     {
+      "id": "wei",
+      "power": 51.8,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 81.5,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 32.8,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "유적 3개 동시 점령 — 천하 통일!"
+    },
+    "ext": {
+     "playerStrats": 263,
+     "aiStrats": 0,
+     "cmdrBattles": 18,
+     "firstLoss": 308,
+     "battlesByKind": {
+      "player": 248,
+      "ai": 34
+     }
+    }
+   }
+  },
+  {
+   "faction": "yuan",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "yuan",
+     "pts": {
+      "wei": 102,
+      "dong": 102,
+      "shu": 92,
+      "wu": 82,
+      "p": 65
+     },
+     "rank": [
+      "wei",
+      "dong",
+      "shu",
+      "wu",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "wei": 5,
+      "shu": 5,
+      "wu": 5,
+      "p": 5
+     },
+     "res": {
+      "food": 275,
+      "wood": 275,
+      "iron": 163,
+      "scroll": 23
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "yanliang"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "ext": {
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {}
+     }
+    },
+    {
+     "clock": 869,
+     "faction": "yuan",
+     "pts": {
+      "wei": 797,
+      "p": 760,
+      "wu": 522,
+      "dong": 451,
+      "shu": 234
+     },
+     "rank": [
+      "wei",
+      "p",
+      "wu",
+      "dong",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 8,
+      "wei": 30,
+      "shu": 11,
+      "p": 14,
+      "wu": 20
+     },
+     "res": {
+      "food": 219,
+      "wood": 1190,
+      "iron": 800,
+      "scroll": 48
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 7,
+       "lv": 2,
+       "hero": "yanliang"
+      },
+      {
+       "u": "shield",
+       "c": 1,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 3,
+      "b": 3,
+      "s": 4
+     },
+     "stats": {
+      "cap": 21,
+      "wins": 21,
+      "losses": 0,
+      "battles": 33,
+      "ruins": 0,
+      "defends": 18,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 21.1,
+       "alive": true
+      },
+      {
+       "id": "wei",
+       "power": 41.7,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 47.9,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 85.2,
+       "alive": true
+      }
+     ],
+     "over": {
+      "win": false,
+      "why": "업 본진이 함락되었습니다"
+     },
+     "ext": {
+      "playerStrats": 22,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 21,
+       "ai": 12
+      }
+     }
+    }
+   ],
+   "final": {
+    "clock": 869,
+    "faction": "yuan",
+    "pts": {
+     "wei": 797,
+     "p": 760,
+     "wu": 522,
+     "dong": 451,
+     "shu": 234
+    },
+    "rank": [
+     "wei",
+     "p",
+     "wu",
+     "dong",
+     "shu"
+    ],
+    "tiles": {
+     "dong": 8,
+     "wei": 30,
+     "shu": 11,
+     "p": 14,
+     "wu": 20
+    },
+    "res": {
+     "food": 219,
+     "wood": 1190,
+     "iron": 800,
+     "scroll": 48
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 7,
+      "lv": 2,
+      "hero": "yanliang"
+     },
+     {
+      "u": "shield",
+      "c": 1,
+      "lv": 2,
+      "hero": null
+     }
+    ],
+    "buildings": {
+     "c": 3,
+     "b": 3,
+     "s": 4
+    },
+    "stats": {
+     "cap": 21,
+     "wins": 21,
+     "losses": 0,
+     "battles": 33,
+     "ruins": 0,
+     "defends": 18,
+     "events": 0,
+     "captures": 0
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 21.1,
+      "alive": true
+     },
+     {
+      "id": "wei",
+      "power": 41.7,
+      "alive": true
+     },
+     {
+      "id": "wu",
+      "power": 47.9,
+      "alive": true
+     },
+     {
+      "id": "dong",
+      "power": 85.2,
+      "alive": true
+     }
+    ],
+    "over": {
+     "win": false,
+     "why": "업 본진이 함락되었습니다"
+    },
+    "ext": {
+     "playerStrats": 22,
+     "aiStrats": 0,
+     "cmdrBattles": 0,
+     "firstLoss": null,
+     "battlesByKind": {
+      "player": 21,
+      "ai": 12
+     }
+    }
+   }
+  }
+ ],
+ "errors": []
+}

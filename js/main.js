@@ -76,6 +76,10 @@
     resolveCapture(r) { return game.resolveCapture(r); },
     forceCapture(f) { return game.forceCapture(f); },
     strategy(id) { if (id) game.s.strategy = id; UI.updateStrategyBtn(); return game.s.strategy; },
+    strategies() { return game.strategyList(); },
+    canStrategy(id) { return game.canUseStrategy(id); },
+    commanders(owner) { return game.commanderList(owner).filter(o => !owner || game.tile(o.x, o.y).owner === owner); },
+    cmdrAt(x, y) { const t = game.tile(x, y); return game.aiCommander(t && t.owner, t, x, y); },
     useStrategy(id) { return game.useStrategy(id || game.s.strategy); },
     riverTiles() { return game.s.tiles.map((t, i) => ({ t: t.t, x: i % 21, y: Math.floor(i / 21) })).filter(t => t.t === 'river' || t.t === 'gorge'); },
     blocked(x, y) { return game.isBlocked(game.tile(x, y)); },
@@ -174,6 +178,20 @@
 
   global.addEventListener('beforeunload', () => { try { game.save(true); } catch (e) { } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { game.save(true); } catch (e) { } } });
+
+  /* ================= v5 · PC 키보드 조작 ================= */
+  global.addEventListener('keydown', e => {
+    if (!game.s || game.s.over) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (document.getElementById('modalWrap') && !document.getElementById('modalWrap').hidden) return;
+    if (e.code === 'Space') { e.preventDefault(); game.s.paused = !game.s.paused; game.emit('change'); UI.refreshHUD(true); }
+    else if (e.key === '1' || e.key === '2' || e.key === '3') { game.s.speed = +e.key; game.emit('change'); UI.refreshHUD(true); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); UI.setZoom(UI.cam.zoom * 1.18); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); UI.setZoom(UI.cam.zoom / 1.18); }
+    else if (e.key === 'f' || e.key === 'F') UI.focusPlayer();
+    else if (e.key === 'm' || e.key === 'M') { if (global.YJSfx) { YJSfx.toggle(); UI.syncSound(); } }
+  });
 
   /* ================= PWA ================= */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
