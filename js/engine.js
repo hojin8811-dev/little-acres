@@ -144,6 +144,8 @@
       const me = sides[side], foe = foeOf(side);
       if (!me || !foe || me.hp <= 0) return;
       const wind = 1 + (opts.wind ? 0.25 : 0);
+      /* v7 — 유적 '강동의 궁진'을 가진 쪽은 화공·연소 피해가 커진다 */
+      const sBonus = 1 + ((opts.strategyBonus && opts.strategyBonus[side]) || 0);
       const who = side === (opts.playerSide || 'a') ? '군주 책략' : '적 장수 책략';
       const notes = [];
       const say = () => {
@@ -152,12 +154,12 @@
         events.push({ t: at, type: 'strategy', side, id: S.id, name: S.name, text: txt });
       };
       if (S.damage) {
-        const dmg = foe.maxHp * S.damage * wind;
+        const dmg = foe.maxHp * S.damage * wind * (S.burn ? sBonus : 1);
         foe.hp = Math.max(0, foe.hp - dmg);
-        notes.push(`적 전체 ${S.burn ? '화염 ' : ''}${Math.round(dmg)} 피해${opts.wind && S.burn ? ' (강풍 +25%)' : ''}`);
+        notes.push(`적 전체 ${S.burn ? '화염 ' : ''}${Math.round(dmg)} 피해${opts.wind && S.burn ? ' (강풍 +25%)' : ''}${S.burn && sBonus > 1 ? ` (유적 +${Math.round((sBonus - 1) * 100)}%)` : ''}`);
       }
       if (S.burn) {
-        foe.burn = { until: at + (S.duration || 4), dps: foe.maxHp * S.burn * wind };
+        foe.burn = { until: at + (S.duration || 4), dps: foe.maxHp * S.burn * wind * sBonus };
         notes.push(`${S.duration || 4}초 연소`);
       }
       if (S.atk || S.spd) {
@@ -512,26 +514,101 @@
     ruinName(x, y) {
       const t = this.tile(x, y);
       if (!t || t.t !== 'ruin') return '';
-      const site = YD.RUIN_SITES.find(r => r.x === x && r.y === y);
+      const site = (YD.ruinAt ? YD.ruinAt(x, y) : null) || (YD.RUIN_SITES || []).find(r => r.x === x && r.y === y);
       return site ? site.name : '유적';
+    }
+    ruinSite(x, y) { return (YD.ruinAt ? YD.ruinAt(x, y) : null) || (YD.RUIN_SITES || []).find(r => r.x === x && r.y === y) || null; }
+    /* v7 — 유적 목록(좌표·소유·레벨·버프) */
+    relicList() {
+      if (!this.s) return [];
+      return (YD.RUINS || []).map(site => {
+        const i = idx(site.x, site.y), t = this.s.tiles[i];
+        return { site, x: site.x, y: site.y, tile: t, owner: t ? t.owner : null, rl: t ? (t.rl || 1) : 1 };
+      });
+    }
+    relicsOf(team) { return this.relicList().filter(r => r.owner === team); }
+    /* v7 — 그 세력이 지금 누리는 유적 고유 버프 합계 */
+    relicBuff(team) {
+      const out = { resAll: 0, march: 0, replenish: 0, bow: 0, rage: 0, count: 0, names: [] };
+      if (!this.s || !team) return out;
+      this.relicList().forEach(r => {
+        if (r.owner !== team) return;
+        const b = (r.site && r.site.buff) || null;
+        if (!b) return;
+        out[b.key] = (out[b.key] || 0) + b.value;
+        out.count++;
+        out.names.push(r.site.name);
+      });
+      return out;
+    }
+    relicBuffText(team) {
+      const rb = this.relicBuff(team);
+      if (!rb.count) return '';
+      return this.relicList().filter(r => r.owner === team)
+        .map(r => r.site.buff.short).join(' · ');
+    }
+    /* v7 — 3개 동시 점령 유지 상태. s.relicHold 에 진행도를 남긴다. */
+    /* v7 — 유적 패권전은 겨울에만 열린다. 가을에는 유적을 차지해 버프·점수를 쌓고,
+     *   겨울(45분)에 3개를 지켜 4분을 버티는 쪽이 천하를 통일한다. */
+    relicPhase() {
+      const si = this.s ? this.seasonIdx() : 0;
+      return si >= 3 ? 'decisive' : (si === 2 ? 'contest' : 'before');
+    }
+    relicHoldState() {
+      if (!this.s) return { team: null, t: 0, need: 0, pct: 0 };
+      const H = YD.RELIC_HOLD || { player: 240, ai: 300 };
+      const armed = this.relicPhase() === 'decisive';
+      const counts = {};
+      this.relicList().forEach(r => { if (r.owner) counts[r.owner] = (counts[r.owner] || 0) + 1; });
+      const pN = counts['p'] || 0;
+      const aiTop = Object.keys(counts).filter(k => k !== 'p').sort((a, b) => counts[b] - counts[a])[0];
+      const aiN = aiTop ? counts[aiTop] : 0;
+      /* Lv.10 유적도 겨울에 1분을 지켜야 천하의 주인 — 빼앗기면 처음부터. */
+      const topRl = teamId => this.relicList().reduce((a, r) => (r.owner === teamId ? Math.max(a, r.rl) : a), 0);
+      const pTop = topRl('p');
+      const aiTopRl = aiTop ? topRl(aiTop) : 0;
+      let team = null, need = 0;
+      if (armed && pN >= 3) { team = 'p'; need = H.player || 240; }
+      else if (armed && aiN >= 3) { team = aiTop; need = H.ai || 300; }
+      else if (armed && pTop >= YD.RUIN_MAX) { team = 'p'; need = H.top || 60; }
+      else if (armed && aiTopRl >= YD.RUIN_MAX) { team = aiTop; need = H.topAi || 90; }
+      if (!need) need = team === 'p' ? (H.player || 240) : (H.ai || 300);
+      const hold = this.s.relicHold || { team: null, t: 0 };
+      if (hold.team !== team) { hold.team = team; hold.t = 0; }
+      this.s.relicHold = hold;
+      return { team, t: hold.t, need, armed, pct: team ? Math.min(1, hold.t / need) : 0,
+        left: team ? Math.max(0, Math.ceil(need - hold.t)) : 0, pCount: pN, aiCount: aiN, aiId: aiTop };
     }
     tileName(x, y) {
       const t = this.tile(x, y);
       if (!t) return '';
       if (t.t === 'ruin') return this.ruinName(x, y);
       return (YD.TILE_TYPES[t.t] || {}).name || '';
-    }    combatMods(forPlayer) {
+    }
+    /* v7 — 세력별 전투 보정. 내 세력은 보물·특전·유적, 적은 유적 버프를 받는다. */
+    modsFor(team) {
       const wind = this.season() && this.season().wind ? 1 + this.season().wind : 1;
-      if (forPlayer === false) return { bowMult: wind };
+      if (!team) return { bowMult: wind };   // 중립 수비대 — 유적·세력 버프 없음, 계절 강풍만
+      if (team !== 'p') {
+        const rb = this.relicBuff(team);
+        return { bowMult: wind * (1 + (rb.bow || 0)), rageSpeed: (rb.rage || 0) };
+      }
       const fb = this.factionBonus();
+      const rb = this.relicBuff('p');
       return {
-        rageSpeed: this.treasuryEffect('rageSpeed'),
+        rageSpeed: this.treasuryEffect('rageSpeed') + (rb.rage || 0),
         dmgReduce: this.treasuryEffect('dmgReduce'),
         // v6 · 세력 특전 '공격력' — 끼인 입지를 무력으로 뚫는 세력(촉·동탁)의 몫
         atkMult: this.treasuryEffect('atkMult') + (fb.atk || 0),
         regen: this.treasuryEffect('regen'),
-        bowMult: wind * (1 + (fb.bow || 0)),
+        bowMult: wind * (1 + (fb.bow || 0) + (rb.bow || 0)),
       };
+    }
+    combatMods(forPlayer) { return this.modsFor(forPlayer === false ? null : 'p'); }
+    /* v7 — 화공 책략 피해 배율(건업 계열 유적). simulateBattle 에 넘긴다. */
+    strategyBonusFor(team) {
+      if (!team || team === 'p') return this.relicBuff('p').bow || 0;
+      return this.relicBuff(team).bow || 0;
     }
     isEnemy(tile) { return tile.owner && tile.owner !== 'p'; }
 
@@ -572,7 +649,9 @@
         if (tt.extra) Object.keys(tt.extra).forEach(k => { out[k] += tt.extra[k] * (1 + 0.3 * (t.lv - 1)); });
         if (t.t === 'ruin') out.scroll += 0.03 * t.rl;
       });
-      Object.keys(out).forEach(k => { out[k] *= this.prodMultFor(k); });
+      const rb = this.relicBuff('p');
+      const relicMul = 1 + (rb.resAll || 0);
+      Object.keys(out).forEach(k => { out[k] *= this.prodMultFor(k) * relicMul; });
       return out;
     }
 
@@ -835,7 +914,7 @@
       const A = YD.affixById(g.affix);
       const v = A.tiers[Math.min(g.tier, A.tiers.length - 1)];
       const val = A.pct ? Math.round(v * 100) + '%' : v;
-      return `${g.name ? g.name + ' · ' : ''}${A.icon} ${A.name} ${val}`;
+      return `${g.name ? g.name + ' · ' : ''}${A.name} ${val}`;
     }
     noteGear(g) {
       if (!g || !global.YJMeta) return;
@@ -1120,6 +1199,7 @@
       if (tile.t === 'base') unit = tile.owner === 'p' ? 'shield' : 'cavalry';
       let count = 2 + tile.lv * 3;
       let level = Math.max(1, tile.lv - 1);
+      let defName = null, guardian = false;
       if (tile.t === 'base') {
         if (tile.owner === 'p') { count = Math.round((18 + this.s.buildings.capital.lv * 10) * (1 + 0.4 * this.perk('home_guard')) * this.defMul('p')); level = Math.max(2, this.s.buildings.capital.lv + 1); }
         else {
@@ -1127,13 +1207,39 @@
           const pw = ai ? ai.power : 10;
           // v6 · 본진 수비는 세력력 + 시간 — 영지를 잃었다고 본진이 감쪽같이 무너지던 연쇄를 막고,
           //   개막 직후 한 부대로 적 본진을 긁어가는 것을 막는다. 뚫으려면 합동 출진이 필요하다.
-          count = Math.max(112, 22 + Math.round(Math.min(56, pw * 0.8) + Math.min(36, this.s.clock / 50)));
-          level = Math.min(5, Math.max(4, 1 + Math.floor(pw / 16)));
+          /* v7 — 후반의 적 본진은 성 하나를 공성하는 규모. 한 부대로 긁어가던 것을 막는다. */
+          /* 적 본진은 최후의 보루 — 공격해 오는 쪽 군세가 클수록 수비도 두껍다 */
+          const foeArmy = (this.s.squads || []).reduce((a, q) => a + (q.count || 0), 0);
+          count = Math.max(130, 34 + Math.round(Math.min(80, pw * 0.95) + Math.min(120, this.s.clock / 24) + Math.min(80, foeArmy * 0.35)));
+          level = Math.min(6, Math.max(4, 1 + Math.floor(pw / 14)));
           // 본진은 행군 중이라도 크게 비지 않는다 — 한 부대로 적 본진을 긁어가는 것을 막는다
-          if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.85));
+          if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.92));
         }
       } else if (tile.t === 'ruin') {
-        count = 14 + tile.rl * 12; level = 2 + tile.rl;
+        /* v7 · 유적 수비 — 중립은 정예 수호군, 주인이 있으면 세력력·영지·유적 레벨을 반영.
+         *   한두 부대로 31분에 세 개를 싹쓸이하지 못하게 하고, 뺏긴 유적은 되찾기 어렵게. */
+        const site = this.ruinSite(x, y) || {};
+        const G = YD.RUIN_GUARD || {};
+        const rl = tile.rl || 1;
+        if (site.unit) unit = site.unit;
+        if (!tile.owner) {
+          count = Math.round(((G.base || 30) + rl * (G.perLevel || 12) + Math.min(G.timeCap || 50, this.s.clock / (G.timeDiv || 60))) * (tile.gm || 1));
+          level = Math.min(G.levelCap || 6, (G.baseLevel || 3) + Math.floor(rl / 2));
+          defName = '유적 수호군'; guardian = true;
+        } else if (tile.owner === 'p') {
+          /* v7 — 내 유적은 주둔 부대가 지킨다. 기본 수비는 얇아서, 세 개를 동시에 지키려면
+           *   부대를 나눠 주둔시켜야 한다(적도 노린다). */
+          count = Math.round(10 + rl * 4 + this.s.buildings.capital.lv * 2 + this.perk('home_guard') * 4);
+          level = 2 + Math.floor(rl / 3);
+          defName = '유적 수비대';
+        } else {
+          const ai = this.s.ai.find(a => a.id === tile.owner);
+          const pw = ai ? ai.power : 10;
+          const own = ai ? this.countTiles(ai.id) : 0;
+          count = Math.round(16 + rl * 8 + Math.min(40, pw * 0.5) + Math.min(26, own * 0.45));
+          level = Math.min(5, 3 + Math.floor(rl / 3));
+          defName = '유적 수비대';
+        }
       } else if (tile.owner && tile.owner !== 'p') {
         const ai = this.s.ai.find(a => a.id === tile.owner);
         const pw = ai ? ai.power : 4;
@@ -1151,7 +1257,7 @@
       }
       return {
         unit, count: Math.round(count * this.defMul(tile.owner)), level,
-        name: `${tt.name} 수비대`, garrison: true,
+        name: defName || `${tt.name} 수비대`, garrison: true, guardian,
         hero: cmd || null, commander: cmd || null,
         commanderName: cmd ? ((YD.HEROES.find(h => h.id === cmd) || {}).name || '') : '',
       };
@@ -1211,6 +1317,7 @@
       const sn = this.season();
       if (sn && sn.marchSpeed) sec *= sn.marchSpeed;   // v4 봄 — 개척 행군 +10%
       sec *= (this.factionBonus().march || 1);        // v4 위 — 행군 +18%
+      sec *= 1 / (1 + (this.relicBuff('p').march || 0));   // v7 허창 — 행군 속도 +15%
       return Math.max(0.9, sec);
     }
 
@@ -1324,12 +1431,13 @@
       const defForce = {
         unit: def.unit, count: def.count, level: def.level, hero: def.hero || null, gear: def.gear || {},
         name: def.commander ? `${(YD.HEROES.find(x => x.id === def.commander) || {}).name || '장수'} 부대` : def.name,
-        mods: this.combatMods(false),
+        mods: this.modsFor(tile.owner),
       };
       const aiCmds = this.aiDefCommands(tile, def);
       const tl = simulateBattle(atkForce, defForce, {
         wind: !!this.season().wind, playerSide: 'a',
         commands: aiCmds, strategies: aiCmds,
+        strategyBonus: { a: this.strategyBonusFor('p'), b: this.strategyBonusFor(tile.owner) },
       });
       const E = ev ? (YD.EVENTS.find(e => e.id === ev.type) || {}) : null;
       const battle = {
@@ -1337,7 +1445,7 @@
         sq, tile, def, attacker: 'p', defender: tile.owner || 'neutral',
         kind: ev ? 'event' : 'player', event: ev || null,
         aName: atkForce.name, bName: defForce.name,
-        aUnit: atkForce.unit, bUnit: defForce.unit,
+        aUnit: atkForce.unit, bUnit: defForce.unit, teamA: 'p', teamB: tile.owner || null,
         heroA: sq.hero || null, heroB: def.hero || null,
         colorA: this.playerColor(),
         colorB: ev ? (E.color || '#c9a7ff') : (this.ownerColor(tile.owner) || '#e8524a'),
@@ -1381,7 +1489,7 @@
         // v5 — 승리해도 피해만큼 병사를 잃는다 (전투 소모). 무손실 연습 점령으로 지도가 순식간에 먹히던 문제
         const keep = Math.max(0.05, Math.min(1, tl.a.hp / Math.max(1, tl.a.maxHp)));
         // v6 · 동탁 '약탈' — 이긴 뒤 노획한 인력으로 병사를 조금 더 건진다
-        const replenish = this.factionBonus().replenish || 0;
+        const replenish = (this.factionBonus().replenish || 0) + (this.relicBuff('p').replenish || 0);
         sq.count = Math.max(1, Math.round(sq.count * Math.min(1, 0.62 + 0.38 * keep + replenish)));
         sq.hp = Math.min(sq.count * this.hpPer(sq), Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp));
         sq.x = battle.x; sq.y = battle.y;
@@ -1389,8 +1497,15 @@
         this.pushLog(`점령 성공! ${this.ruinName(battle.x, battle.y) ? this.ruinName(battle.x, battle.y) + ' ' : ''}(${battle.x},${battle.y}) Lv.${tile.lv} · 잔존 ${sq.count}명`, 'win');
         if (tile.t === 'ruin' && prevOwner !== 'p') {
           this.s.stats.ruins++;
+          tile.gm = 1;
           const pool = YD.TREASURES.filter(t => t.source === 'ruin' && !this.s.treasuresOwned.includes(t.id));
           if (pool.length) this.addTreasure(pool[Math.floor(Math.random() * pool.length)].id);
+          /* v7 — 유적 고유 버프 획득 알림 */
+          const site = this.ruinSite(battle.x, battle.y);
+          if (site && site.buff) {
+            this.pushLog(`유적 ${site.name} ${prevOwner ? '탈환' : '점령'}! 세력 버프 — ${site.buff.name}: ${site.buff.short}`, 'hero');
+            this.emit('relic', { gain: true, x: battle.x, y: battle.y, site, buff: site.buff, prevOwner });
+          }
         }
         if (tile.t === 'base' && prevOwner && prevOwner !== 'p') {
           const ai = this.s.ai.find(a => a.id === prevOwner);
@@ -1415,6 +1530,12 @@
         const home = this.baseTile('p');
         sq.x = home.x; sq.y = home.y; sq.state = 'idle';
         this.pushLog(`공격 실패 — 병사 ${Math.round(sq.count / 0.55)}명 중 ${sq.count}명 생환, 본진 후퇴`, 'lose');
+        // v7 — 중립 유적 수호군은 한 번의 공격으로 지친다. 다음 공격이 쉬워진다.
+        if (tile.t === 'ruin' && !tile.owner) {
+          const GR = YD.RUIN_GRIND || { step: 0.22, floor: 0.35 };
+          tile.gm = Math.max(GR.floor, +((tile.gm || 1) - GR.step).toFixed(2));
+          this.pushLog(`유적 수호군이 지쳤습니다 — 다음 공격이 쉽습니다 (수호군 ${Math.round(tile.gm * 100)}%)`, 'warn');
+        }
       }
       sq.state = 'idle';
       this.emit('capture', { win, x: battle.x, y: battle.y });
@@ -1462,7 +1583,7 @@
       if (win) {
         if (!ai || !ai.alive) return;
         tile.owner = ai.id;
-        if (tile.t === 'ruin') tile.rl = Math.max(tile.rl, 1);
+        if (tile.t === 'ruin') { tile.rl = Math.max(tile.rl, 1); tile.gm = 1; }
         if (battle.sq) {
           battle.sq.count = Math.max(1, Math.round(battle.sq.count * 0.5));
           battle.sq.hp = this.hpPer(battle.sq) * battle.sq.count * 0.45;
@@ -1470,6 +1591,13 @@
           battle.sq.x = home.x; battle.sq.y = home.y; battle.sq.state = 'idle';
         }
         this.pushLog(`${ai.name}이(가) (${x},${y}) ${this.tileName(x, y)} 점령${prev === 'p' ? ' — 내 영지 상실!' : ''}`, prev === 'p' ? 'lose' : 'ai');
+        if (tile.t === 'ruin') {
+          const site = this.ruinSite(x, y);
+          if (site && site.buff) {
+            this.pushLog(`${ai.name}이(가) 유적 ${site.name}을(를) 차지했습니다 — ${site.buff.name}: ${site.buff.short}`, 'warn');
+            this.emit('relic', { gain: false, x, y, site, buff: site.buff, owner: ai.id, prevOwner: prev });
+          }
+        }
         if (tile.t === 'base' && prev && prev !== 'p') {
           const victim = this.s.ai.find(a => a.id === prev);
           if (victim) { victim.alive = false; this.pushLog(`${victim.name} 본진이 함락되었습니다`, 'ai'); }
@@ -1485,6 +1613,11 @@
         this.s.stats.defends = (this.s.stats.defends || 0) + 1;
         if (battle.defender === 'p') this.pushLog(`${ai ? ai.name : '적군'}의 행군을 격퇴했습니다! (${x},${y})`, 'win');
         else this.pushLog(`${ai ? ai.name : '적군'}의 행군이 (${x},${y})에서 막혔습니다`, 'ai');
+        if (tile.t === 'ruin' && !tile.owner) {
+          const GR = YD.RUIN_GRIND || { step: 0.22, floor: 0.35 };
+          tile.gm = Math.max(GR.floor, +((tile.gm || 1) - GR.step).toFixed(2));
+          this.pushLog(`유적 수호군이 지쳤습니다 — 수호군 ${Math.round(tile.gm * 100)}%`, 'ai');
+        }
         this.emit('defendWin', { x, y });
       }
       this.emit('change');
@@ -1633,6 +1766,7 @@
         events: b.tl.events.slice(), skills: (b.tl.skills || []).slice(),
         strategy: { id: S.id, side: b.pSide || 'a' }, noTags: true, wind: !!this.season().wind,
         playerSide: b.pSide || 'a',
+        strategyBonus: { a: this.strategyBonusFor(b.teamA || 'p'), b: this.strategyBonusFor(b.teamB) },
         strategies: prev.concat([{ id: S.id, t: now, side: b.pSide || 'a', name: S.name, icon: S.icon }]),
       });
       b.tl = post;
@@ -1662,23 +1796,39 @@
       opts = opts || {};
       const from = this.aiOrigin(ai, x, y);
       const dist = Math.abs(from.x - x) + Math.abs(from.y - y);
-      const dur = opts.dur || clamp(4 + dist * 0.30 + Math.random() * 1.2, 4, 8);
+      let dur = opts.dur || clamp(4 + dist * 0.30 + Math.random() * 1.2, 4, 8);
+      dur /= 1 + (this.relicBuff(ai.id).march || 0);   // v7 허창 — 그 세력의 행군 속도
       const m = {
         id: 'am' + (s.marchSeq++), ai: ai.id, from,
-        to: { x, y }, t: 0, dur, color: ai.color, power: ai.power,
+        to: { x, y }, t: 0, dur, color: ai.color, power: ai.power, relic: !!opts.relic,
       };
       s.aiMarches.push(m);
       const tile = this.tile(x, y);
       const isPlayer = !!tile && tile.owner === 'p';
       const isRuin = !!tile && tile.t === 'ruin';
-      if (isPlayer || isRuin) {
-        this.pushLog(`⚠ ${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 방면으로 행군 중 — ${Math.round(dur)}초`, 'warn');
+      if (isRuin && opts.relic) {
+        this.pushLog(`${ai.name}이(가) 유적 ${this.ruinName(x, y)} 원정군을 보냈습니다 — ${Math.round(dur)}초`, isPlayer ? 'warn' : 'ai');
+        this.emit('alarm', { aiId: ai.id, aiName: ai.name, color: ai.color, x, y, dur, march: m, relic: true });
+      } else if (isPlayer || isRuin) {
+        this.pushLog(`⚠ ${ai.name} 군세가 (${x},{y}) ${this.tileName(x, y)} 방면으로 행군 중 — ${Math.round(dur)}초`, 'warn');
         this.emit('alarm', { aiId: ai.id, aiName: ai.name, color: ai.color, x, y, dur, march: m });
       } else {
         this.pushLog(`${ai.name} 군세가 (${x},${y})로 행군을 시작했습니다`, 'ai');
       }
       this.emit('change');
       return m;
+    }
+    /* v7 — AI가 실제로 보낼 군세(병력·레벨·전투력). 유적 원정은 별도로 두껍다. */
+    aiMarchForce(ai, relic) {
+      const AIn = YD.AI || {};
+      /* v7 — 시간이 흐르면 AI 군세도 커진다(사람 병력이 커지는 만큼). 후반에도 행군이 위협이 되게. */
+      const tRamp = (this.s.clock || 0) / (AIn.countClockDiv || 60);
+      let count = clamp(Math.round((AIn.marchCountBase || 6) + (ai.power || 0) * (AIn.marchCountMul || 0.42) + tRamp), 5, AIn.marchCountCap || 52);
+      if (relic) count = clamp(Math.round((AIn.relicBase || 26) + (ai.power || 0) * (AIn.relicPowerMul || 0.95) + (this.s.clock || 0) / (AIn.relicClockDiv || 55)), 12, AIn.relicCap || 104);
+      const level = clamp(1 + Math.floor((ai.power || 0) / (AIn.marchLevelDiv || 18)), 1, 5);
+      const U = YD.UNITS[ai.unit || 'cavalry'] || YD.UNITS.shield;
+      const power = count * (U.hp * 0.30 + U.atk * 1.5) * (1 + (level - 1) * 0.1);
+      return { count, level, power };
     }
     resolveAiMarch(m) {
       const s = this.s;
@@ -1689,29 +1839,28 @@
       const x = m.to.x, y = m.to.y;
       const stationed = this.s.squads.find(sq => sq.state === 'idle' && sq.x === x && sq.y === y && !sq.march && sq.count > 0);
       const unit = ai.unit || 'cavalry';
-      const AIn = YD.AI || {};
-      const count = clamp(Math.round((AIn.marchCountBase || 5) + m.power * (AIn.marchCountMul || 0.35)), 5, AIn.marchCountCap || 36);
-      const level = clamp(1 + Math.floor(m.power / (AIn.marchLevelDiv || 18)), 1, 5);
-      const atkForce = { unit, count, level, hero: null, gear: {}, name: `${ai.name} 군세`, mods: {} };
+      const mf = this.aiMarchForce(ai, !!m.relic);
+      const atkForce = { unit, count: mf.count, level: mf.level, hero: null, gear: {}, name: `${ai.name} 군세`, mods: this.modsFor(ai.id) };
       const def = this.tileDefenseForce(tile, x, y);
       const defForce = {
         unit: def.unit, count: def.count, level: def.level, hero: def.hero || null,
         gear: def.gear || {}, hp: def.hp != null ? def.hp : null,
         name: def.commander ? `${(YD.HEROES.find(x => x.id === def.commander) || {}).name || '장수'} 부대` : def.name,
-        mods: tile.owner === 'p' ? this.combatMods() : this.combatMods(false),
+        mods: this.modsFor(tile.owner),
       };
       const aiCmds = this.aiDefCommands(tile, def);
       const isPlayer = tile.owner === 'p';
       const tl = simulateBattle(atkForce, defForce, {
         wind: !!this.season().wind, playerSide: isPlayer ? 'b' : 'a',
         commands: aiCmds, strategies: aiCmds,
+        strategyBonus: { a: this.strategyBonusFor(ai.id), b: this.strategyBonusFor(tile.owner) },
       });
       const battle = {
         id: ++s.battleSeq, tl, t: 0, x, y, tile, def,
         kind: 'ai', march: m, sq: stationed || null,
         attacker: ai.id, defender: tile.owner || 'neutral',
         aName: atkForce.name, bName: defForce.name,
-        aUnit: atkForce.unit, bUnit: defForce.unit,
+        aUnit: atkForce.unit, bUnit: defForce.unit, teamA: ai.id, teamB: tile.owner || null,
         heroA: null, heroB: def.hero || null,
         colorA: ai.color, colorB: this.playerColor(),
         pSide: isPlayer ? 'b' : 'a', event: null, done: false,
@@ -1758,7 +1907,11 @@
       const pBiasMul = Math.max(0.4, Math.min(1.9, 0.45 + myShare * 2.4));
       s.ai.forEach(ai => {
         if (!ai.alive) return;
-        ai.power += dt * (AI.powerRate || 0.07) * (ai.alive ? band : 1);
+        /* v7 — 유적을 가진 AI는 그 버프만큼 빨리 크고, 유적 패권이 걸리면 나머지 세력이 연합해 힘을 키운다 */
+        const rb0 = this.relicBuff(ai.id);
+        const relicGrow = 1 + (rb0.resAll || 0) * (AI.relicBuffPower || 0.6) + 0.05 * (rb0.count || 0);
+        const coalition = (s.relicHold && s.relicHold.team) ? 1.55 : 1;
+        ai.power += dt * (AI.powerRate || 0.07) * (ai.alive ? band : 1) * relicGrow * coalition;
         ai.next -= dt;
         if (ai.next > 0) return;
         const ownCount = s.tiles.filter(t => t.owner === ai.id).length;
@@ -1782,13 +1935,33 @@
             if (!cands.has(key)) cands.set(key, { x: nx, y: ny, t });
           });
         });
+        /* v7 — 유적 원정군은 두 칸 너머까지 간다. 유적만은 인접하지 않아도 공략 가능. */
+        if (this.ruinsOpen() && this.s.clock >= (AI.relicAt || 900)) {
+          s.tiles.forEach((t, i) => {
+            if (t.t !== 'ruin' || t.owner === ai.id) return;
+            const x = i % W, y = Math.floor(i / W);
+            const near = own.some(j => Math.abs((j % W) - x) + Math.abs(Math.floor(j / W) - y) <= 2);
+            if (!near) return;
+            const key = x + ',' + y;
+            if (!cands.has(key)) cands.set(key, { x, y, t });
+          });
+        }
         const list = [...cands.values()];
         if (!list.length) return;
+        /* v7 — 유적 쟁탈전: 가을 개방 이후에는 유적이 최우선 표적이고,
+         *   남의 유적은 더 높은 점수로 되찾으러 온다. */
+        const relicWar = this.ruinsOpen() && this.s.clock >= (AI.relicAt || 900);
+        const ruinScore = t => {
+          if (t.t !== 'ruin') return 0;
+          if (!relicWar) return 60;
+          const p3 = !!(this.s.relicHold && this.s.relicHold.team === 'p');
+          return t.owner ? ((AI.relicEnemyScore || 240) + (p3 && t.owner === 'p' ? 260 : 0)) : (AI.relicScore || 170);
+        };
         list.sort((p, q) => {
           const pb = (p.t.owner === 'p' ? (8 + ai.aggression * 20) * pBiasMul : 0);
           const qb = (q.t.owner === 'p' ? (8 + ai.aggression * 20) * pBiasMul : 0);
-          const sp = (p.t.t === 'ruin' ? 60 : 0) + p.t.lv * 4 + pb + Math.random() * 6;
-          const sq2 = (q.t.t === 'ruin' ? 60 : 0) + q.t.lv * 4 + qb + Math.random() * 6;
+          const sp = ruinScore(p.t) + p.t.lv * 4 + pb + Math.random() * 6;
+          const sq2 = ruinScore(q.t) + q.t.lv * 4 + qb + Math.random() * 6;
           return sq2 - sp;
         });
         const pick = list[0];
@@ -1798,8 +1971,11 @@
         const myPower = ai.power * 22;
         const isPlayerTile = pick.t.owner === 'p';
         const isBase = pick.t.t === 'base';
-        const need = isBase ? 3.4 : (isPlayerTile ? 1.25 : 1.1);
-        if (myPower < defPower * need) {
+        const isRuin = pick.t.t === 'ruin';
+        const need = isBase ? 3.4 : (isRuin ? (AI.relicNeed || 1.05) : (isPlayerTile ? 1.25 : 1.1));
+        // 유적 원정군은 병력이 두꺼워 실제 전투력이 myPower보다 크다
+        const myPowerR = isRuin ? this.aiMarchForce(ai, true).power : myPower;
+        if (myPowerR < defPower * need) {
           const raid = isPlayerTile && !isBase && myPower > defPower * 0.5 && Math.random() < 0.18;
           if (!raid) {
             if (isPlayerTile && myPower > defPower * 0.7) {
@@ -1808,23 +1984,58 @@
             return;
           }
         }
-        if (isPlayerTile && Math.random() > (isBase ? 0.35 : 0.7)) return;
+        if (isRuin && (this.s.clock < (AI.relicAt || 900) || ai.power < (AI.relicPowerGate || 20))) return;
+        if (isPlayerTile && Math.random() > (isBase ? 0.35 : 0.7) && !isRuin) return;   // 유적은 이 확률 필터를 통과한다
         // v5 — 개막 유예: 첫 4분은 플레이어를 노리지 않고, 10분까지는 절반만 노린다
         if (isPlayerTile && this.s.clock < 240) return;
         if (isPlayerTile && this.s.clock < 600 && Math.random() < 0.5) return;
-        this.startAiMarch(ai, pick.x, pick.y);
-        ai.power = Math.max(6, ai.power * 0.97);
+        this.startAiMarch(ai, pick.x, pick.y, { relic: isRuin });
+        ai.power = Math.max(6, ai.power * (isRuin ? 0.99 : 0.97));
       });
 
-      // 3) AI 유적 증축
-      if (Math.floor(this.s.clock * 10) % 40 === 0) {
-        s.tiles.forEach(t => {
-          if (t.t === 'ruin' && t.owner && t.owner !== 'p' && t.rl < 10) {
-            const ai = s.ai.find(a => a.id === t.owner);
-            if (ai && ai.alive && ai.power > 25) { t.rl++; }
-          }
-        });
+      // 3) AI 유적 증축 — v7: 타이머로 한 단계씩, 최대 Lv.6까지만.
+      //    (예전에는 매 틱마다 올라가 AI 유적이 순식간에 Lv.10이 되고, 빼앗으면 즉시 승리하는 구멍이 있었다)
+      if (!this._aiRuinAt || this.s.clock - this._aiRuinAt >= 60) {
+        this._aiRuinAt = this.s.clock;
+        const cand = s.tiles.filter(t => t.t === 'ruin' && t.owner && t.owner !== 'p' && t.rl < 6);
+        if (cand.length) {
+          const t = cand[Math.floor(Math.random() * cand.length)];
+          const ai = s.ai.find(a => a.id === t.owner);
+          if (ai && ai.alive && ai.power > 25) { t.rl++; }
+        }
       }
+    }
+
+    /* v7 — AI 유적 원정대. 일반 행군 결정과 별도로, 가을 이후 일정 주기마다
+     *   가까운 유적(내 유적 우선)을 노려 원정군을 보낸다. 쟁탈전이 끊기지 않게 하는 장치. */
+    aiRelicTick(dt) {
+      const s = this.s, AI = YD.AI || {};
+      if (!s || !this.ruinsOpen() || s.clock < (AI.relicAt || 900)) return;
+      const relics = this.relicList();
+      s.ai.forEach((ai, idx) => {
+        if (!ai.alive || ai.power < (AI.relicPowerGate || 20)) return;
+        if (ai.relicNext == null) ai.relicNext = 12 + idx * 6;
+        ai.relicNext -= dt;
+        if (ai.relicNext > 0) return;
+        ai.relicNext = 24 + Math.random() * 18;
+        if (this.aiIsMarching(ai.id) && ai.power < 90) return;
+        // 원정군은 전국 어디든 유적을 노린다 (멀수록 행군이 길다)
+        const reach = relics.filter(r => r.owner !== ai.id);
+        if (!reach.length) return;
+        const holdTeam = (s.relicHold && s.relicHold.team) || null;
+        reach.sort((a, b) => {
+          const sa = (a.owner === 'p' ? 40 : a.owner ? 20 : 10) + (holdTeam === 'p' && a.owner === 'p' ? 30 : 0);
+          const sb = (b.owner === 'p' ? 40 : b.owner ? 20 : 10) + (holdTeam === 'p' && b.owner === 'p' ? 30 : 0);
+          return sb - sa;
+        });
+        const force = this.aiMarchForce(ai, true).power;
+        const target = reach.find(r => force >= this.tilePower(r.x, r.y) * (AI.relicNeed || 0.95));
+        this._relTry = this._relTry || { sent: 0, weak: 0, none: 0 };
+        if (!target) { this._relTry.weak++; return; }
+        this._relTry.sent++;
+        this.startAiMarch(ai, target.x, target.y, { relic: true });
+        ai.power = Math.max(6, ai.power * 0.985);
+      });
     }
 
     /* --- 종료 판정 --- */
@@ -1833,8 +2044,20 @@
       if (this.s.pendingCapture) return;   // 생포 모달 결정 후 결산
       const s = this.s;
       const myRuins = s.tiles.filter(t => t.owner === 'p' && t.t === 'ruin');
-      if (myRuins.some(t => t.rl >= YD.RUIN_MAX)) { this.endGame(true, '유적 Lv.10 달성 — 천하의 주인이 되었습니다'); return; }
-      if (myRuins.length >= 3) { this.endGame(true, '유적 3개 동시 점령 — 천하 통일!'); return; }
+      const decisive = this.relicPhase() === 'decisive';
+      /* v7 — 유적 3개를 점령해도 바로 끝나지 않는다. 2분(적은 3분)을 지켜야 패권.
+       *   하나를 빼았기면 처음부터 다시 센다 — 후반 45분 이후까지 긴장이 이어진다. */
+      const hold = this.relicHoldState();
+      if (hold.team === 'p' && hold.t >= hold.need) {
+        const lv10 = myRuins.some(t => t.rl >= YD.RUIN_MAX);
+        this.endGame(true, lv10 ? `유적 Lv.${YD.RUIN_MAX}을 지켜 천하의 주인이 되었습니다!`
+          : `유적 3개를 ${Math.round(hold.need / 60)}분간 지켜 천하를 통일했습니다!`);
+        return;
+      }
+      if (hold.team && hold.team !== 'p' && hold.t >= hold.need) {
+        const ai = s.ai.find(a => a.id === hold.team);
+        this.endGame(false, `${ai ? ai.name : '적 세력'}이(가) 유적 3개를 지켜 패권을 차지했습니다`); return;
+      }
       if (s.ai.every(a => !a.alive)) { this.endGame(true, '모든 적 본진을 함락했습니다!'); return; }
       const base = s.tiles.find(t => t.t === 'base' && t.owner === 'p');
       if (!base) { this.endGame(false, `${this.player().place} 본진이 함락되었습니다`); return; }
@@ -1923,7 +2146,7 @@
           ok: i < st.stage || value >= need, done: i < st.stage };
       });
       const cur = st.stage < stages.length ? stages[st.stage] : null;
-      return { title: def.title, icon: def.icon, color: def.color, motto: def.motto,
+      return { title: def.title, icon: def.icon, crest: def.crest, color: def.color, motto: def.motto,
         stage: st.stage, total: stages.length, stages, current: cur, allDone: st.stage >= stages.length };
     }
     /* 1초마다 호출 — 달성하면 즉시 보상 지급 */
@@ -2048,6 +2271,12 @@
         }
       }
 
+      // v7 · 유적 패권 카운트다운
+      const holdBefore = (s.relicHold && s.relicHold.team) || null;
+      const rh = this.relicHoldState();
+      if (rh.team) s.relicHold.t += dt;
+      if (rh.team !== holdBefore) this.emit('relicHold', this.relicHoldState());
+
       // 계절 전환
       const si = this.seasonIdx();
       if (this._seasonIdx == null) this._seasonIdx = si;
@@ -2060,6 +2289,7 @@
 
       // AI
       this.aiTick(dt);
+      this.aiRelicTick(dt);
 
       // 돌발 이벤트 (생성 · 소멸)
       this.eventTick(dt);
@@ -2085,7 +2315,7 @@
         v: s.v, seed: s.seed, clock: s.clock, speed: s.speed, started: s.started,
         over: s.over ? { win: s.over.win, why: s.over.why, merit: s.over.merit || null } : null,
         res: s.res,
-        tiles: s.tiles.map(t => [t.t, t.lv, t.owner, t.rl || 0]),
+        tiles: s.tiles.map(t => [t.t, t.lv, t.owner, t.rl || 0, t.gm == null ? 1 : t.gm]),
         buildings: s.buildings, forts: s.forts,
         squads: s.squads.filter(sq => !sq.march || true).map(sq => ({
           id: sq.id, unit: sq.unit, count: sq.count, level: sq.level, x: sq.x, y: sq.y,
@@ -2097,6 +2327,7 @@
         treasuresOwned: s.treasuresOwned, treasuresActive: s.treasuresActive,
         ai: s.ai, log: s.log.slice(-40), stats: s.stats, achievements: s.achievements,
         missions: s.missions || { stage: 0 },
+        relicHold: s.relicHold ? { team: s.relicHold.team, t: s.relicHold.t } : null,
         events: (s.events || []).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, born: e.born, life: e.life })),
         nextEvent: s.nextEvent, eventSeq: s.eventSeq,
         aiMarches: (s.aiMarches || []).map(m => ({ id: m.id, ai: m.ai, from: m.from, to: m.to, t: Math.min(m.t, m.dur), dur: m.dur, color: m.color, power: m.power })),
@@ -2127,7 +2358,7 @@
       try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return false; }
       if (!d || d.v !== 1) return false;
       this._cm = null;
-      const tiles = d.tiles.map(a => ({ t: a[0], lv: a[1], owner: a[2], rl: a[3] || 0 }));
+      const tiles = d.tiles.map(a => ({ t: a[0], lv: a[1], owner: a[2], rl: a[3] || 0, gm: a[4] == null ? 1 : a[4] }));
       this.s = {
         v: 1, seed: d.seed, clock: d.clock, speed: d.speed || 1, paused: false, started: true,
         over: d.over || null, res: d.res, tiles,
@@ -2137,6 +2368,7 @@
         treasuresOwned: d.treasuresOwned || [], treasuresActive: d.treasuresActive || [],
         ai: d.ai, log: d.log || [], stats: d.stats || { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0 },
         achievements: d.achievements || [], missions: d.missions || { stage: 0 }, activeBattle: null, battleSeq: 0,
+        relicHold: d.relicHold || null,
         events: (d.events || []).map(e => Object.assign({}, e)),
         nextEvent: d.nextEvent == null ? 40 : d.nextEvent, eventSeq: d.eventSeq || 1,
         aiMarches: (d.aiMarches || []).map(m => Object.assign({}, m)),
@@ -2167,11 +2399,12 @@
       const tt = YD.TILE_TYPES[t.t];
       const ownerName = this.factionName(t.owner);
       const def = this.tileDefenseForce(t, x, y);
+      const site = t.t === 'ruin' ? this.ruinSite(x, y) : null;
       return {
         x, y, tile: t, type: tt, ownerName, owner: t.owner,
-        title: this.tileName(x, y),
+        title: this.tileName(x, y), relic: site, relicOwnerBuff: site ? this.relicBuff(t.owner) : null,
         def: { unit: def.unit, unitName: YD.UNITS[def.unit].name, count: def.count, level: def.level, name: def.name,
-          commander: def.commander || null, commanderName: def.commanderName || '' },
+          commander: def.commander || null, commanderName: def.commanderName || '', guardian: !!def.guardian },
         station: this.s.squads.find(sq => sq.x === x && sq.y === y && sq.state === 'idle' && !sq.march) || null,
       };
     }

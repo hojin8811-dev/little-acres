@@ -37,6 +37,49 @@
   UI.ic = ICON;
   UI.unitIcon = id => ICON(['shield', 'spear', 'bow', 'cavalry'].includes(id) ? id : 'swords');
 
+  /* ================= v7 · 아이콘 (OS 이모지 대체) ================= */
+  const TILE_IC = { plain: 'plain', farm: 'food', forest: 'forest', mine: 'iron', ruin: 'crest-temple', base: 'castle', river: 'river', gorge: 'gorge', ford: 'ford' };
+  const TREASURE_IC = { chitu: 'cavalry', jade_seal: 'seal', sunzi: 'book', taepyeong: 'book', paljin: 'temple', uicheon: 'sword', golden_plow: 'plow', frost_lantern: 'lantern' };
+  const EVENT_IC = { turban: 'flag', merchant: 'chest', relic: 'temple', supply: 'cavalry' };
+  const AFFIX_IC = { flat: 'swords', guard: 'shield', regen: 'heart', lifesteal: 'drop', rage: 'bolt', range: 'bow' };
+  const PERK_IC = { start_res: 'food', starter_hero: 'helm', home_guard: 'castle', squad_cap: 'swords', march: 'cavalry' };
+  const SEASON_IC = { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter' };
+  UI.crest = id => ICON('crest-' + (id || 'palace'));
+  UI.tileIcon = (t, x, y) => {
+    if (!t) return ICON('plain');
+    if (t.t === 'ruin') {
+      const site = (YD.ruinAt && x != null) ? YD.ruinAt(x, y) : null;
+      return ICON('crest-' + ((site && site.crest) || 'temple'));
+    }
+    return ICON(TILE_IC[t.t] || 'plain');
+  };
+  UI.treasureIcon = t => ICON((t && TREASURE_IC[t.id]) || 'chest');
+  UI.eventIcon = e => ICON((e && EVENT_IC[e.id]) || 'star');
+  UI.affixIcon = a => ICON((a && AFFIX_IC[a.id]) || 'swords');
+  UI.perkIcon = p => ICON((p && PERK_IC[p.id]) || 'star');
+  UI.factionCrest = teamId => {
+    const f = YD.FACTIONS.find(x => x.id === teamId || x.aiId === teamId) || null;
+    return ICON('crest-' + ((f && f.crest) || 'palace'));
+  };
+  /* 로그 앞머리 이모지 → SVG (로그는 텍스트라 아이콘을 따로 붙인다) */
+  const LOG_IC = { '💰': 'chest', '⚔': 'swords', '🎲': 'star', '🎯': 'flag', '🎖': 'helm', '👑': 'crown',
+    '🚪': 'chevron', '🎁': 'chest', '🏆': 'trophy', '⚠': 'warn', '🔗': 'link', '🌱': 'spring', '☀': 'summer',
+    '🍂': 'autumn', '❄': 'winter', '🧊': 'winter', '🏛': 'temple', '📜': 'scroll', '🌾': 'food', '🛡': 'shield', '🏯': 'castle' };
+  const LOG_IC_KEYS = Object.keys(LOG_IC).join('');
+  UI.logParts = function (text) {
+    const s = String(text || '');
+    let icon = null, out = '';
+    for (const ch of s) {
+      if (!out && LOG_IC[ch]) { icon = LOG_IC[ch]; continue; }
+      out += ch;
+    }
+    // 앞쪽 띄어쓰기와 남은 이모지(문장 중간의 영우·보물 아이콘 포함) 제거
+    out = out.replace(/^\s+/, '');
+    try { out = out.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, ''); }
+    catch (e) { out = out.replace(new RegExp('[' + LOG_IC_KEYS + ']', 'g'), ''); }
+    return { icon, text: out.replace(/\s{2,}/g, ' ').trim() };
+  };
+
   /* ================= 초기화 ================= */
   UI.init = function (game) {
     UI.game = game;
@@ -63,23 +106,25 @@
     game.on('deny', why => UI.toast(why, true));
     game.on('battle', b => UI.onBattle(b));
     game.on('over', r => UI.showResult(r));
-    game.on('treasure', tr => UI.toast(`${tr.icon} ${tr.name} 획득!`, false));
+    game.on('treasure', tr => UI.toast(`${tr.name} 획득! (${tr.desc})`, false));
     game.on('saved', () => { });
     game.on('season', sn => {
-      if (sn.id !== 'winter') UI.toast(`${sn.icon} ${sn.name} — ${sn.desc}`, false);   // 겨울은 개통 배너가 알린다
+      if (sn.id !== 'winter') UI.toast(`${sn.name} — ${sn.desc}`, false);   // 겨울은 개통 배너가 알린다
       UI.onSeason(sn);
     });
     game.on('alarm', a => UI.onAlarm(a));
     game.on('alarmClear', () => UI.updateAlarm());
-    game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('🛡 적 행군을 격퇴했습니다!', false); });
-    game.on('eventSpawn', () => { YJSfx.play('event'); UI.toast('🎲 돌발 이벤트가 나타났습니다', false); });
+    game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('적 행군을 격퇴했습니다!', false); });
+    game.on('eventSpawn', () => { YJSfx.play('event'); UI.toast('돌발 이벤트가 나타났습니다', false); });
     game.on('eventDone', r => UI.onEventDone(r));
     game.on('captureOffer', pc => UI.onCaptureOffer(pc));
     game.on('strategy', s => UI.onStrategy(s));
     game.on('mission', m => UI.onMission(m));
+    game.on('relic', r => UI.onRelic(r));
+    game.on('relicHold', h => UI.onRelicHold(h));
     game.on('heroUnlock', (h, put) => {
       YJSfx.play('capture');
-      UI.toast(put ? `🎖 ${h.name} → ${put.text} 배치 완료!` : `🎖 ${h.name} 합류! (부대 없음 — [부대] 탭에서 영웅 배치)`, false);
+      UI.toast(put ? `${h.name} → ${put.text} 배치 완료!` : `${h.name} 합류! (부대 없음 — [부대] 탭에서 영웅 배치)`, false);
       if (UI.tab === 'army' || UI.tab === 'hero') UI.renderPanel();
     });
     global.addEventListener('yj:data', () => { UI.renderPanel(); });
@@ -89,6 +134,7 @@
     UI.bindStrategy();
     UI.bindIce();
     UI.bindMission();
+    UI.bindRelic();
     UI.renderPanel();
     UI.startLoop();
     UI.refreshHUD(true);
@@ -158,7 +204,7 @@
     if (bj) bj.onclick = () => {
       if (!UI.sel) return;
       const r = UI.game.sendJoint(UI.sel.x, UI.sel.y);
-      if (r.ok) { UI.toast(`🔗 합동 출진 — ${r.count}명`, false); $('#tileCard').hidden = true; UI.dirty = true; }
+      if (r.ok) { UI.toast(`합동 출진 — ${r.count}명`, false); $('#tileCard').hidden = true; UI.dirty = true; }
       else UI.toast(r.why || '합동 출진 불가', true);
     };
     UI.tutBind();
@@ -167,7 +213,7 @@
       const sq = UI.game.activeSquad();
       const i = UI.game.s.squads.indexOf(sq);
       if (UI.game.defendSquad(i, UI.sel.x, UI.sel.y)) {
-        UI.toast('🛡 방어 주둔을 시작합니다', false);
+        UI.toast('방어 주둔을 시작합니다', false);
         $('#tileCard').hidden = true;
       }
       UI.dirty = true;
@@ -287,31 +333,34 @@
     const ev = g.eventAt(x, y);
     const E = ev ? (YD.EVENTS.find(e => e.id === ev.type) || {}) : null;
     const card = $('#tileCard'); card.hidden = false;
-    $('#tileIcon').textContent = E ? (E.icon || sum.type.icon) : sum.type.icon;
+    $('#tileIcon').innerHTML = E ? UI.eventIcon(YD.EVENTS.find(e => e.id === ev.type)) : UI.tileIcon(sum.tile, x, y);
     $('#tileName').textContent = E ? E.name : (sum.title + (sum.tile.t === 'ruin' ? ` · Lv.${sum.tile.rl}` : ''));
+    const lvEl = $('#tileLv');
+    if (lvEl) lvEl.textContent = E ? '돌발' : (sum.tile.t === 'ruin' ? `유적 Lv.${sum.tile.rl}` : `Lv.${sum.tile.lv}`);
     $('#tileOwner').textContent = E ? '돌발 이벤트' : sum.ownerName;
     $('#tileOwner').style.color = E ? (E.color || '#ffd166') : (g.ownerColor(sum.owner) || '#7f8ba3');
     const evEl = $('#tileEvent');
     if (evEl) {
-      if (E) { evEl.hidden = false; evEl.innerHTML = `<b>${esc(E.icon + ' ' + E.name)}</b> · ${esc(E.hint || '')} · ${esc(E.desc || '')}`; }
+      if (E) { evEl.hidden = false; evEl.innerHTML = `<b>${UI.eventIcon(E)} ${esc(E.name)}</b> · ${esc(E.hint || '')} · ${esc(E.desc || '')}`; }
       else evEl.hidden = true;
     }
 
     const tt = sum.type;
+    const RIC = { food: 'food', wood: 'wood', iron: 'iron', scroll: 'scroll' };
     let yieldTxt = '생산 없음';
     if (tt.resource) {
       const n = (tt.yield * (1 + 0.35 * (sum.tile.lv - 1))).toFixed(2);
-      const R = { food: '🌾', wood: '🪵', iron: '⛏', scroll: '📜' }[tt.resource];
-      yieldTxt = `${R} +${n}/s`;
+      yieldTxt = `${ICON(RIC[tt.resource] || 'food')} +${n}/s`;
     }
     if (tt.block) {
-      yieldTxt = g.isIceTile(sum.tile) ? '🧊 빙판길 · 통행 가능' : '🧊 겨울에 개방';
+      yieldTxt = g.isIceTile(sum.tile) ? `${ICON('winter')} 빙판길 · 통행 가능` : `${ICON('winter')} 겨울에 개방`;
     }
-    if (tt.ford) yieldTxt = '🪨 여울 · 사계절 통행';
-    $('#tileYield').textContent = yieldTxt;
+    if (tt.ford) yieldTxt = `${ICON('ford')} 여울 · 사계절 통행`;
+    $('#tileYield').innerHTML = yieldTxt;
     const isIce = tt.block && g.isIceTile(sum.tile);
-    $('#tileDef').textContent = tt.block && !isIce ? '건널 수 없음'
-      : (isIce ? `🧊 얼음 위 수비 ${sum.def.count} · ${sum.def.unitName}` : `수비 ${sum.def.count} · ${sum.def.unitName}${sum.station ? ' · 주둔' : ''}`);
+    $('#tileDef').innerHTML = tt.block && !isIce ? '건널 수 없음'
+      : (isIce ? `${ICON('winter')} 얼음 위 수비 <b>${sum.def.count}</b> · ${esc(sum.def.unitName)}`
+        : `${sum.def.guardian ? '수호군' : '수비'} <b>${sum.def.count}</b> · ${esc(sum.def.unitName)}${sum.station ? ' · 주둔' : ''}`);
 
     // v5 — 적 수비 지휘관(삼국지 장수) 표시
     const cmdEl = $('#tileCmdr');
@@ -323,6 +372,19 @@
         cmdEl.style.setProperty('--fc', g.ownerColor(sum.owner) || '#e8c86a');
         cmdEl.innerHTML = `<img src="${h.portrait || ''}" alt="${esc(h.name)}"><div class="tcm-t"><b>지휘관 ${esc(h.name)}</b><span>${esc((h.passive && h.passive.desc) || '')} · ${esc(h.active ? '분노 ' + h.active.name : '')} · 격파 시 생포</span></div>`;
       } else cmdEl.hidden = true;
+    }
+
+    /* v7 — 유적 고유 버프 카드 */
+    const relicEl = $('#tileRelic');
+    if (relicEl) {
+      const site = sum.tile.t === 'ruin' ? g.ruinSite(x, y) : null;
+      if (site && site.buff) {
+        relicEl.hidden = false;
+        relicEl.innerHTML = `<span class="tr-ic">${UI.crest(site.crest)}</span><div class="tr-t">
+          <b>${esc(site.buff.name)} · ${esc(site.buff.short)}</b>
+          <span>${esc(site.buff.desc)}</span>
+          <em>${sum.owner ? esc(g.factionName(sum.owner)) + ' 점령 중' : `중립 수호군 ${Math.round((sum.tile.gm == null ? 1 : sum.tile.gm) * 100)}% — 점령하면 내 세력 전체 버프`}</em></div>`;
+      } else relicEl.hidden = true;
     }
 
     const sq = g.activeSquad();
@@ -412,6 +474,7 @@
     $('#hudFaction').style.color = g.playerColor();
     UI.setSeasonSkin(season.id);
     UI.updateMissionBar();
+    UI.updateRelicBar();
     $$('.spd').forEach(b => b.classList.toggle('on', +b.dataset.speed === s.speed));
     $('#btnPause').classList.toggle('on', !!s.paused);
     $('#btnPause').innerHTML = ICON(s.paused ? 'play' : 'pause');
@@ -437,7 +500,7 @@
   UI.onMission = function (m) {
     if (!m) return;
     YJSfx.play('upgrade');
-    UI.toast(`🎯 임무 달성 — ${m.name}${m.allDone ? ' · 세력 임무 완수!' : ''}`, false);
+    UI.toast(`임무 달성 — ${m.name}${m.allDone ? ' · 세력 임무 완수!' : ''}`, false);
     const el = $('#missionBar');
     if (el) {
       el.classList.remove('pulse');
@@ -449,12 +512,95 @@
     UI.updateMissionBar();
     if (m.allDone) {
       UI.modal(`
-        <h2>🏆 ${esc(m.icon || '')} 세력 임무 완수!</h2>
+        <h2>${ICON('trophy')} ${esc(m.title)} — 세력 임무 완수!</h2>
         <p class="ms-motto">세 단계 목표를 모두 달성했습니다.</p>
         <p class="ms-tip">보상: ${esc((m.reward || []).join(' · '))}</p>
         <div class="modal-btns"><button class="btn btn-primary" id="mxClose">계속</button></div>`);
       $('#mxClose').onclick = UI.closeModal;
     }
+  };
+
+  /* ================= v7 · 유적 쟁탈전 ================= */
+  UI.bindRelic = function () {
+    const b = $('#relicBar');
+    if (b) b.onclick = () => UI.showRelics();
+    UI.updateRelicBar();
+  };
+
+  UI.updateRelicBar = function () {
+    const g = UI.game, el = $('#relicBar');
+    if (!el || !g || !g.s) return;
+    const hold = g.relicHoldState();
+    const mine = g.relicsOf('p');
+    const aiHold = hold.team && hold.team !== 'p';
+    if (!mine.length && !aiHold) { el.hidden = true; el.classList.remove('holding'); return; }
+    el.hidden = false;
+    el.classList.toggle('holding', !!hold.team);
+    const ic = $('#rbIcon');
+    if (ic) ic.innerHTML = mine.length ? UI.crest(mine[0].site.crest) : ICON('crest-palace');
+    const title = $('#rbTitle');
+    if (title) title.textContent = `유적 ${mine.length}/5`;
+    const buffs = $('#rbBuffs');
+    if (buffs) buffs.textContent = mine.length ? mine.map(r => r.site.buff.short).join(' · ') : '적 세력이 유적 패권을 노립니다';
+    const holdEl = $('#rbHold');
+    if (holdEl) {
+      if (hold.team === 'p') holdEl.textContent = `패권 ${Math.ceil(hold.left)}초`;
+      else if (hold.team) holdEl.textContent = `적 패권 ${Math.ceil(hold.left)}초`;
+      else if (!hold.armed && mine.length >= 3) holdEl.textContent = '겨울에 패권전';
+      else if (hold.armed && mine.length >= 3) holdEl.textContent = '패권 시작';
+      else holdEl.textContent = '';
+    }
+  };
+
+  UI.onRelic = function (r) {
+    if (!r || !r.site) return;
+    UI.updateRelicBar();
+    if (r.gain) {
+      YJSfx.play('upgrade');
+      UI.toast(`유적 ${r.site.name} ${r.prevOwner ? '탈환' : '점령'}! ${r.buff.name} — ${r.buff.short}`, false);
+      UI.flashTile(r.x, r.y, true);
+    } else {
+      YJSfx.play('alarm');
+      UI.toast(`유적 ${r.site.name}을(를) 빼앗겼습니다 — ${r.buff.short} 상실`, true);
+    }
+  };
+
+  UI.onRelicHold = function (h) {
+    if (!h || !h.team) return;
+    if (h.team === 'p') {
+      YJSfx.play('victory');
+      UI.toast(`유적 3개 패권 — ${Math.round(h.need / 60)}분을 지키면 천하 통일!`, false);
+    } else {
+      YJSfx.play('alarm');
+      const nm = UI.game.factionName(h.team);
+      UI.toast(`${nm}이(가) 유적 3개를 지켰습니다 — ${Math.round(h.need / 60)}분 안에 하나를 빼앗으세요!`, true);
+    }
+  };
+
+  UI.showRelics = function () {
+    const g = UI.game;
+    if (!g || !g.s) return;
+    const hold = g.relicHoldState();
+    const rows = g.relicList().map(r => {
+      const own = r.owner ? g.factionName(r.owner) : '중립';
+      const mine = r.owner === 'p';
+      return `<div class="rl-row ${mine ? 'mine' : ''}">
+        <span class="rl-ic">${UI.crest(r.site.crest)}</span>
+        <div class="rl-b"><b>${esc(r.site.name)} <i>Lv.${r.rl}</i></b>
+          <span>${esc(r.site.buff.name)} — ${esc(r.site.buff.short)}</span>
+          <em>${esc(r.site.buff.desc)}</em></div>
+        <span class="rl-own" style="color:${r.owner ? (g.ownerColor(r.owner) || '#c9b58e') : '#9d8a6a'}">${esc(own)}</span>
+      </div>`;
+    }).join('');
+    const holdTip = hold.team ? `<p class="rl-hold-tip">${esc(hold.team === 'p' ? '내가' : g.factionName(hold.team) + '이(가)')} 유적 3개를 지키는 중 — ${Math.ceil(hold.left)}초 남았습니다. 하나라도 빼앗기면 처음부터 다시 셉니다.</p>` : '';
+    UI.modal(`
+      <h2>${ICON('crest-palace')} 유적 쟁탈전</h2>
+      <p class="ms-motto">유적은 가을에 열립니다. 점령하면 그 세력 전체가 고유 버프를 받고, 빠앗기면 버프도 넘어갑니다.</p>
+      ${rows}
+      <p class="ms-tip"><b>가을</b>에는 유적을 차지해 버프와 점수를 쌓고, <b>겨울(45분)</b>에 패권전이 열립니다. 유적 3개를 동시에 점령하고 <b>${Math.round((YD.RELIC_HOLD || { player: 240 }).player / 60)}분</b>을 지키면 천하 통일 — 하나라도 빼앗기면 처음부터 다시 셉니다. 적도 같은 조건을 노리므로, 겨울에는 빼앗고 지키는 싸움이 이어집니다. 유적 1개를 <b>Lv.10</b>까지 증축해도 겨울에 승리합니다.</p>
+      ${holdTip}
+      <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);
+    $('#mxClose').onclick = UI.closeModal;
   };
 
   UI.updateMissionBar = function () {
@@ -465,7 +611,7 @@
     el.hidden = false;
     el.classList.toggle('done', !!m.allDone);
     const ic = $('#mbIcon');
-    if (ic) ic.textContent = m.allDone ? '🏆' : (m.icon || '🎯');
+    if (ic) ic.innerHTML = m.allDone ? ICON('trophy') : ICON('crest-' + (m.crest || 'palace'));
     const title = $('#mbTitle');
     if (title) title.textContent = m.allDone ? `${m.title} 완수` : (m.current ? m.current.name : m.title);
     const goal = $('#mbGoal'), step = $('#mbStep'), fill = $('#mbFill');
@@ -511,7 +657,7 @@
         </div></div>`;
     }).join('');
     UI.modal(`
-      <h2>${esc(m.icon || '🎯')} ${esc(m.title)}</h2>
+      <h2>${ICON('crest-' + (m.crest || 'palace'))} ${esc(m.title)}</h2>
       <p class="ms-motto">${esc(m.motto || '')}</p>
       <div class="ms-list">${rows}</div>
       <p class="ms-tip">임무는 달성하는 순간 보상이 바로 들어옵니다. 세 단계를 모두 마치면 한 판의 목표를 완수한 것입니다.</p>
@@ -533,19 +679,21 @@
   /* ================= 로그 ================= */
   UI.onLog = function (entry) {
     if (!entry) return;
+    const p = UI.logParts(entry.text);
+    const ic = p.icon ? `<svg class="ic ml-ic"><use href="#ic-${p.icon}"/></svg>` : '';
     const box = $('#logBox');
     if (box) {
+      box.innerHTML = '';
       const d = document.createElement('div');
       d.className = entry.cls || 'sys';
-      d.textContent = `[${UI.game.fmtTime(entry.t)}] ${entry.text}`;
-      box.innerHTML = '';
+      d.innerHTML = `<span class="lg-t">[${UI.game.fmtTime(entry.t)}]</span> ${ic}${esc(p.text)}`;
       box.appendChild(d);
     }
 
     const mini = $('#miniLog');
     const m = document.createElement('div');
     m.className = 'ml ' + (entry.cls || '');
-    m.textContent = entry.text;
+    m.innerHTML = ic + esc(p.text);
     mini.appendChild(m);
     while (mini.children.length > 2) mini.removeChild(mini.firstChild);
     setTimeout(() => { if (m.parentNode) m.remove(); }, 5200);
@@ -623,7 +771,7 @@
     UI.iceOpenAt = UI.game && UI.game.s ? UI.game.s.clock : 0;
     const ice = UI.game.s.tiles.map((t, i) => ({ t, x: i % 21, y: Math.floor(i / 21) })).filter(o => UI.game.isIceTile(o.t));
     const txt = $('#iceText');
-    if (txt) txt.textContent = `강과 협곡이 얼었습니다 — 빙판길 ${ice.length}칸 개통 · 군량 -30%`;
+    if (txt) txt.textContent = `강과 협곡이 얼었습니다 — 빙판길 ${ice.length}칸 개통 · 유적 패권전 개막`;
     el.hidden = false;
     // 배너가 뜨는 순간 떠 있던 토스트는 접어 두었다가 배너가 닫힐 때 다시 보여준다
     const cur = $('#toast');
@@ -634,6 +782,8 @@
     }
     clearTimeout(UI._iceT);
     UI._iceT = setTimeout(() => { el.hidden = true; UI.flushToasts(); }, 8200);
+    // v7 — 겨울 = 유적 패권전. 승리 조건이 지금 열렸음을 알린다
+    UI._toastQ.push(['유적 패권전 개막 — 3개를 4분 지키면 천하 통일!', false]);
     if (ice.length) {
       const mx = ice.reduce((a, o) => a + o.x, 0) / ice.length;
       const my = ice.reduce((a, o) => a + o.y, 0) / ice.length;
@@ -693,7 +843,7 @@
     if (ok) {
       YJSfx.play('skill');
       const b = UI.game.s.activeBattle;
-      if (b) UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: `👑 ${S.name}!`, color: S.color || '#ffd166' });
+      if (b) UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: `군주 책략 · ${S.name}!`, color: S.color || '#ffd166' });
     }
     UI.updateStrategyBtn();
   };
@@ -725,7 +875,7 @@
     if (bar) bar.style.width = chk.state === 'ready' ? '100%' : chk.state === 'cd' ? Math.min(100, (1 - (chk.left || 0) / (YD.STRATEGY_CD || 9)) * 100) + '%' : '0%';
   };
   UI.onStrategy = function (s) {
-    UI.toast(`👑 군주 책략 · ${s.name} 발동!`, false);
+    UI.toast(`군주 책략 · ${s.name} 발동!`, false);
     UI.updateStrategyBtn();
   };
 
@@ -743,7 +893,7 @@
     UI._captureOpen = true;
     const U = YD.UNITS[h.unit] || {};
     const reward = pc.elite ? { food: YD.CAPTURE.eliteFood, iron: YD.CAPTURE.eliteIron } : { food: YD.CAPTURE.food, iron: YD.CAPTURE.iron };
-    UI.modal(`<div class="cap-kicker">⚔ 적 장수 생포</div>
+    UI.modal(`<div class="cap-kicker">${ICON('swords')} 적 장수 생포</div>
       <h2 class="cap-title">${esc(h.name)} <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span></h2>
       <div class="cap-hero">
         <img src="${h.portrait}" alt="${esc(h.name)}">
@@ -771,7 +921,7 @@
     if (res) {
       if (recruit) {
         YJSfx.play('victory');
-        UI.toast(`🎖 ${res.hero.name} 등용 완료!`, false);
+        UI.toast(`${res.hero.name} 등용 완료!`, false);
       } else {
         YJSfx.play('upgrade');
         UI.toast(`${res.hero.name} 추방 — 식량 +${res.reward.food} · 철 +${res.reward.iron}`, false);
@@ -818,12 +968,12 @@
     const gains = r.gained || [];
     const txt = gains.map(x => x.text).join(' · ') || '보상 없음';
     YJSfx.play('event');
-    UI.toast(`🎲 ${r.name || '돌발 이벤트'} 완료 — ${txt}`, false);
+    UI.toast(`${r.name || '돌발 이벤트'} 완료 — ${txt}`, false);
     if (gains.some(x => x.kind === 'treasure' || x.kind === 'hero')) UI.showRewardModal(r);
   };
   UI.showRewardModal = function (r) {
     const gains = r.gained || [];
-    UI.modal(`<h2>🎲 ${esc(r.name || '돌발 이벤트')} 완료!</h2>
+    UI.modal(`<h2>${ICON('star')} ${esc(r.name || '돌발 이벤트')} 완료!</h2>
       <p>(${r.x},${r.y})의 이벤트를 해결했습니다.</p>
       <ul>${gains.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">확인</button></div>`);
@@ -881,12 +1031,12 @@
       return `<span class="${short ? 'lack' : ''}">${g.label(k)} ${cost[k]}</span>`;
     }).join('');
     return `<div class="card">
-      <div class="card-head">${BICON[key] ? ICON(BICON[key]) : def.icon} <b>${def.name}</b><span class="lv">Lv.${b.lv}${b.lv >= max ? ' · MAX' : ''}</span></div>
+      <div class="card-head">${BICON[key] ? ICON(BICON[key]) : ICON('castle')} <b>${def.name}</b><span class="lv">Lv.${b.lv}${b.lv >= max ? ' · MAX' : ''}</span></div>
       <div class="card-desc">${def.desc}</div>
       ${b.up ? `<div class="hint">증축 중… Lv.${b.up.to} (${Math.max(0, b.up.dur - b.up.t).toFixed(1)}초)</div>
         <div class="bar"><i style="width:${Math.min(100, b.up.t / b.up.dur * 100)}%"></i></div>`
         : `<div class="cost">${b.lv >= max ? '<span>최대 레벨</span>' : costHtml}</div>
-           <button class="btn btn-primary btn-sm btn-block" id="btnUp-${key}" ${can.ok ? '' : 'disabled'}>${b.lv >= max ? '완성' : `⬆ Lv.${nextLv} 증축`}</button>`}
+           <button class="btn btn-primary btn-sm btn-block" id="btnUp-${key}" ${can.ok ? '' : 'disabled'}>${b.lv >= max ? '완성' : `${ICON('plus')} Lv.${nextLv} 증축`}</button>`}
     </div>`;
   };
 
@@ -906,9 +1056,9 @@
       <div class="hint">점령한 땅을 탭하고 [요새] 버튼을 누르세요.</div>
     </div>
     <div class="card">
-      <div class="card-head">📊 <b>세력 현황</b></div>
+      <div class="card-head">${ICON('star')} <b>세력 현황</b></div>
       <div class="cost"><span>영지 ${myTiles}칸</span><span>유적 ${ruins.length}개</span><span>${g.season().name}</span></div>
-      <div class="hint">생산 🌾${prod.food.toFixed(1)} / 🪵${prod.wood.toFixed(1)} / ⛏${prod.iron.toFixed(1)} / 📜${prod.scroll.toFixed(2)} (초당)</div>
+      <div class="hint">생산 ${ICON('food')}${prod.food.toFixed(1)} / ${ICON('wood')}${prod.wood.toFixed(1)} / ${ICON('iron')}${prod.iron.toFixed(1)} / ${ICON('scroll')}${prod.scroll.toFixed(2)} (초당)</div>
       <div class="hint">승리: 유적 Lv.10 · 유적 3개 · 적 본진 전멸 · 겨울 결산 1위</div>
     </div>`;
   };
@@ -922,7 +1072,7 @@
       const U = YD.UNITS[sq.unit], H = sq.hero ? YD.HEROES.find(h => h.id === sq.hero) : null;
       const marchLeft = sq.march ? Math.max(0, sq.march.dur - sq.march.t) : 0;
       const img = H ? `<img src="${H.portrait}" alt="${esc(H.name)}">` : `<div class="ph">${UI.unitIcon(sq.unit)}</div>`;
-      const gears = Object.values(sq.gear || {}).map(gr => `<span class="gear-chip">${esc(g.equipText(gr))}</span>`).join('') || '<span class="gear-chip">장비 없음</span>';
+      const gears = Object.values(sq.gear || {}).map(gr => `<span class="gear-chip">${UI.affixIcon(YD.affixById(gr.affix))} ${esc(g.equipText(gr))}</span>`).join('') || '<span class="gear-chip">장비 없음</span>';
       const heroChip = H
         ? `<div class="sq-hero"><img src="${H.portrait}" alt="${esc(H.name)}"> ${esc(H.name)} 빙의 중 · ${esc(H.active.name)}<span class="deploy" data-act="unhero" data-i="${i}" title="영웅 빼기">해제</span></div>`
         : `<div class="sq-hero empty">영웅 미배치<span class="deploy" data-act="pickhero" data-i="${i}" title="영웅 배치">영웅 배치</span></div>`;
@@ -971,10 +1121,10 @@
     const g = UI.game, s = g.s;
     const cost = g.heroRecruitCost();
     let html = `<div class="card">
-      <div class="card-head">🎖 <b>영웅 영입</b><span class="lv">보유 ${s.heroesOwned.length} / ${YD.HEROES.length}</span></div>
+      <div class="card-head">${ICON('helm')} <b>영웅 영입</b><span class="lv">보유 ${s.heroesOwned.length} / ${YD.HEROES.length}</span></div>
       <div class="card-desc">태그를 누르면 패시브·액티브 스킬을 볼 수 있습니다. 영입하면 부대에 빙의시켜 분노 스킬을 쓸 수 있습니다.</div>
-      <div class="cost"><span class="${s.res.scroll < cost.scroll ? 'lack' : ''}">📜 ${cost.scroll}</span><span class="${s.res.food < cost.food ? 'lack' : ''}">🌾 ${cost.food}</span></div>
-      <button class="btn btn-primary btn-sm btn-block" id="btnRecruitHero" ${s.heroPool.length ? '' : 'disabled'}>${s.heroPool.length ? '🌟 영웅 영입 (무작위)' : '모든 영웅 영입 완료'}</button>
+      <div class="cost"><span class="${s.res.scroll < cost.scroll ? 'lack' : ''}">${ICON('scroll')} ${cost.scroll}</span><span class="${s.res.food < cost.food ? 'lack' : ''}">${ICON('food')} ${cost.food}</span></div>
+      <button class="btn btn-primary btn-sm btn-block" id="btnRecruitHero" ${s.heroPool.length ? '' : 'disabled'}>${s.heroPool.length ? ICON('star') + ' 영웅 영입 (무작위)' : '모든 영웅 영입 완료'}</button>
     </div>`;
 
     if (UI.heroSel) {
@@ -999,7 +1149,7 @@
     YD.HEROES.forEach(h => {
       const owned = s.heroesOwned.includes(h.id);
       if (!owned) {
-        html += `<div class="hero-tile empty" data-act="hero" data-id="${h.id}"><div><div style="font-size:15px">❔</div>${esc(h.name)}<br><span style="font-size:9px">미영입</span></div></div>`;
+        html += `<div class="hero-tile empty" data-act="hero" data-id="${h.id}"><div><div style="font-size:15px;opacity:.5">???</div>${esc(h.name)}<br><span style="font-size:9px">미영입</span></div></div>`;
       } else {
         const U = YD.UNITS[h.unit];
         const at = s.squads.findIndex(sq => sq.hero === h.id);
@@ -1020,7 +1170,7 @@
       const sqs = s.squads.map((sq, i) => `<option value="${i}">${YD.UNITS[sq.unit].name} 부대 ${i + 1} (${sq.count}명)</option>`).join('');
       const quick = s.squads.map((sq, i) => `<button class="btn btn-mini" data-act="heroTo" data-id="${UI.heroSel}" data-i="${i}">${UI.unitIcon(sq.unit)} 부대 ${i + 1}에 배치</button>`).join('');
       html += `<div class="card" style="margin-top:6px">
-        <div class="card-head">🎖 어느 부대에 배치할까요?</div>
+        <div class="card-head">${ICON('helm')} 어느 부대에 배치할까요?</div>
         <div class="hero-quick">${quick}</div>
         <div class="row" style="margin-top:4px"><select id="heroAssign" class="grow" style="background:#1a1208;color:#f2e9d8;border:1px solid #6d5228;border-radius:4px;padding:4px">${sqs}</select>
         <button class="btn btn-primary btn-sm" id="btnAssignHero">빙의</button></div>
@@ -1043,7 +1193,7 @@
       rageSpeed: '분노 충전 +', winterFood: '겨울 식량 -', regen: '체력 재생 +', dmgReduce: '받는 피해 -',
       atkMult: '공격력 +',
     };
-    const RES = { food: '🌾', wood: '🪵', iron: '⛏', scroll: '📜' };
+    const RES = { food: 'food', wood: 'wood', iron: 'iron', scroll: 'scroll' };
     return Object.keys(sum).map(k => {
       const [type, res] = k.split(':');
       const pct = Math.round(sum[k] * 100);
@@ -1058,21 +1208,21 @@
       const id = s.treasuresActive[i];
       const t = id ? YD.TREASURES.find(x => x.id === id) : null;
       slots.push(`<div class="tre-slot ${t ? 'on' : 'empty'}" data-act="slot" data-slot="${i}" title="${t ? esc(t.name + ' — ' + t.desc) : '빈 슬롯 — 보유 보물을 장착'}">
-        <span class="tsi">${t ? t.icon : '＋'}</span><span class="tsn">${t ? esc(t.name) : '빈 슬롯'}</span></div>`);
+        <span class="tsi">${t ? UI.treasureIcon(t) : '＋'}</span><span class="tsn">${t ? esc(t.name) : '빈 슬롯'}</span></div>`);
     }
     const buffs = UI.treasureBuffs(g);
     let html = `<div class="card">
-      <div class="card-head">🏺 <b>세력 보물함</b><span class="lv">${s.treasuresActive.length} / ${YD.TREASURE_SLOTS}</span></div>
+      <div class="card-head">${ICON('chest')} <b>세력 보물함</b><span class="lv">${s.treasuresActive.length} / ${YD.TREASURE_SLOTS}</span></div>
       <div class="tre-slots">${slots.join('')}</div>
       <div class="buff-sum">${buffs.length ? '적용 중 · <b>' + esc(buffs.join(' · ')) + '</b>' : '장착된 보물이 없습니다 — 아래 보유 보물을 탭하세요.'}</div>
-      <button class="btn btn-ghost btn-sm btn-block" id="btnExplore" style="margin-top:5px">🔍 유적 탐색 (📜 ${g.exploreCost().scroll})</button>
+      <button class="btn btn-ghost btn-sm btn-block" id="btnExplore" style="margin-top:5px">${ICON('search')} 유적 탐색 (${ICON('scroll')} ${g.exploreCost().scroll})</button>
     </div>`;
     html += `<div class="tre-grid">`;
     YD.TREASURES.forEach(t => {
       const owned = s.treasuresOwned.includes(t.id);
       const on = s.treasuresActive.includes(t.id);
       html += `<div class="tre ${on ? 'on' : ''} ${owned ? '' : 'off'}" data-act="tre" data-id="${t.id}" title="${esc(t.desc)}">
-        <span class="ti">${t.icon}</span>
+        <span class="ti">${UI.treasureIcon(t)}</span>
         <div style="min-width:0"><div class="tn">${esc(t.name)} ${on ? '<span class="eq">장착</span>' : ''}</div><div class="td">${owned ? esc(t.desc) : '미보유 · ' + (t.source === 'ruin' ? '유적 점령' : t.source === 'explore' ? '탐색' : '업적')}</div></div>
       </div>`;
     });
@@ -1087,9 +1237,9 @@
     const idx = s.squads.indexOf(sq);
     const cost = g.craftCost(), rcost = g.rerollCost();
     let html = `<div class="card">
-      <div class="card-head">🔨 <b>대장간</b><span class="lv">Lv.${s.buildings.smithy.lv}</span></div>
+      <div class="card-head">${ICON('hammer')} <b>대장간</b><span class="lv">Lv.${s.buildings.smithy.lv}</span></div>
       <div class="card-desc">${YD.UNITS[sq.unit].name} 부대의 전용장비를 제련·리롤합니다. 대장간 Lv.4/7에서 칸이 늘어납니다.</div>
-      <div class="cost"><span>제련 ⛏ ${cost.iron}</span><span>리롤 ⛏ ${rcost.iron}</span></div>
+      <div class="cost"><span>제련 ${ICON('iron')} ${cost.iron}</span><span>리롤 ${ICON('iron')} ${rcost.iron}</span></div>
     </div>`;
 
     const slots = g.gearSlots();
@@ -1097,15 +1247,15 @@
       const unlocked = slots.some(x => x.id === slot.id);
       const gear = (sq.gear || {})[slot.id];
       if (!unlocked) {
-        html += `<div class="card" style="opacity:.5"><div class="card-head">🔒 <b>${slot.name}</b><span class="lv">대장간 Lv.${si * 3 + 1}</span></div></div>`;
+        html += `<div class="card" style="opacity:.5"><div class="card-head">${ICON('lock')} <b>${slot.name}</b><span class="lv">대장간 Lv.${si * 3 + 1}</span></div></div>`;
         return;
       }
       html += `<div class="card">
         <div class="card-head">${slot.name}<span class="lv">${gear ? '제련됨' : '비어 있음'}</span></div>
-        <div class="card-desc">${gear ? esc(g.equipText(gear)) : '옵션을 뽑아 장비를 만드세요.'}</div>
+        <div class="card-desc">${gear ? UI.affixIcon(YD.affixById(gear.affix)) + ' ' + esc(g.equipText(gear)) : '옵션을 뽑아 장비를 만드세요.'}</div>
         <div class="sq-btns">
-          <button class="btn ${gear ? 'btn-ghost' : 'btn-primary'} btn-sm" data-act="craft" data-slot="${slot.id}" id="btnCraft-${slot.id}">${gear ? '다시 제련' : '제련'} (⛏${cost.iron})</button>
-          ${gear ? `<button class="btn btn-ghost btn-sm" data-act="reroll" data-slot="${slot.id}" id="btnReroll-${slot.id}">리롤 (⛏${rcost.iron})</button>` : ''}
+          <button class="btn ${gear ? 'btn-ghost' : 'btn-primary'} btn-sm" data-act="craft" data-slot="${slot.id}" id="btnCraft-${slot.id}">${gear ? '다시 제련' : '제련'} (${ICON('iron')}${cost.iron})</button>
+          ${gear ? `<button class="btn btn-ghost btn-sm" data-act="reroll" data-slot="${slot.id}" id="btnReroll-${slot.id}">리롤 (${ICON('iron')}${rcost.iron})</button>` : ''}
         </div>
       </div>`;
     });
@@ -1131,7 +1281,7 @@
           const j = UI.game.s.squads.findIndex((o, k) => k !== i && o.unit === sq.unit && o.state === 'idle' && !o.march);
           if (j < 0) { UI.toast('합칠 수 있는 같은 병종 부대가 없습니다', true); return; }
           const r = UI.game.mergeSquads(i, j);
-          if (r.ok) { YJSfx.play('upgrade'); UI.toast(`🔗 부대 합류 — ${r.count}명`, false); UI.renderPanel(); }
+          if (r.ok) { YJSfx.play('upgrade'); UI.toast(`부대 합류 — ${r.count}명`, false); UI.renderPanel(); }
           else UI.toast(r.why, true);
         }
         else if (act === 'pickhero') { UI.pickHero(+el.dataset.i); }
@@ -1139,7 +1289,7 @@
         else if (act === 'heroTo') {
           if (UI.game.assignHero(+el.dataset.i, el.dataset.id)) {
             YJSfx.play('capture');
-            UI.toast(`🎖 ${YD.HEROES.find(h => h.id === el.dataset.id).name} → 부대 ${(+el.dataset.i) + 1} 배치!`, false);
+            UI.toast(`${YD.HEROES.find(h => h.id === el.dataset.id).name} → 부대 ${(+el.dataset.i) + 1} 배치!`, false);
             UI.renderPanel();
           }
         }
@@ -1153,7 +1303,7 @@
       if (h) { UI.heroSel = h.id; UI.showHeroModal(h); }
     };
     const ex = body.querySelector('#btnExplore');
-    if (ex) ex.onclick = () => { const r = UI.game.explore(); if (r && r.name) UI.toast(`${r.icon} ${r.name} 발견!`); };
+    if (ex) ex.onclick = () => { const r = UI.game.explore(); if (r && r.name) UI.toast(`${r.name} 발견! — ${r.desc || ''}`); };
     const as = body.querySelector('#btnAssignHero');
     if (as) as.onclick = () => {
       const i = +($('#heroAssign') || {}).value;
@@ -1179,7 +1329,7 @@
         <div class="sn"><b>${esc(h.name)}${rec}</b><p>${esc(h.active.name)} · 현재 ${where}</p></div>
         <span class="tag">배치</span></div>`;
     }).join('') || '<p>보유한 영웅이 없습니다. [영웅] 탭에서 영입하세요.</p>';
-    UI.modal(`<h2>🎖 영웅 배치</h2>
+    UI.modal(`<h2>${ICON('helm')} 영웅 배치</h2>
       <p>${UI.unitIcon(sq.unit)} ${YD.UNITS[sq.unit].name} 부대 ${sqIdx + 1} (${sq.count}명)에 빙의시킬 영웅을 고르세요.</p>
       ${rows}
       <div class="modal-btns"><button class="btn btn-ghost" id="mxClose">닫기</button></div>`);
@@ -1189,7 +1339,7 @@
         const id = el.dataset.heroPick;
         if (UI.game.assignHero(sqIdx, id)) {
           YJSfx.play('capture');
-          UI.toast(`🎖 ${YD.HEROES.find(h => h.id === id).name} 배치 완료`, false);
+          UI.toast(`${YD.HEROES.find(h => h.id === id).name} 배치 완료`, false);
           UI.closeModal(); UI.renderPanel();
         }
       };
@@ -1201,11 +1351,11 @@
     const rows = owned.map(t => {
       const on = s.treasuresActive.includes(t.id);
       return `<div class="shop-row" data-tre-pick="${t.id}" style="cursor:pointer;${on ? 'border-color:#e8c86a' : ''}">
-        <span class="si">${t.icon}</span>
+        <span class="si">${UI.treasureIcon(t)}</span>
         <div class="sn"><b>${esc(t.name)} ${on ? '<span class="tag">장착 중</span>' : ''}</b><p>${esc(t.desc)}</p></div>
         <span class="tag">${on ? '해제' : '장착'}</span></div>`;
     }).join('') || '<p>보유한 보물이 없습니다. 유적을 점령하거나 탐색하세요.</p>';
-    UI.modal(`<h2>🏺 보물 ${slot + 1}번 칸</h2>
+    UI.modal(`<h2>${ICON('chest')} 보물 ${slot + 1}번 칸</h2>
       <p>장착할 보물을 고르세요. 같은 보물은 한 칸에만 들어갑니다.</p>
       ${rows}
       <div class="modal-btns"><button class="btn btn-ghost" id="mxClose">닫기</button></div>`);
@@ -1294,7 +1444,7 @@
         <li><b>봄</b> — 개척 행군 속도 +10%</li>
         <li><b>여름</b> — 식량 생산 +15%</li>
         <li><b>가을</b> — 강풍: 화공·궁병 피해 +25% · 유적 개방</li>
-        <li><b>겨울</b> — 식량 생산 -30% · <b>하천·협곡이 얼어 빙판길</b>로 열려 새 우회로가 생깁니다. 지도 위 ❄ 타일을 점령해 진격로를 여세요.</li>
+        <li><b>겨울</b> — 식량 생산 -30% · <b>하천·협곡이 얼어 빙판길</b>로 열려 새 우회로가 생깁니다. 지도 위 빙판길 타일을 점령해 진격로를 여세요.</li>
       </ul>
       <h3>승리 조건</h3>
       <ul>
@@ -1323,12 +1473,12 @@
       <p>전투 전에 미리 고르거나, 전투 카드의 ⇄로 바꿀 수 있습니다. 전투 중 버튼을 누르면 ${YD.STRATEGY_CD}초 쿨타임으로 발동합니다.</p>
       <div class="hero-quick">${stratBtns}</div>
       <div class="modal-btns" style="justify-content:flex-start;margin-top:10px">
-        <button class="btn" id="mxTut">🎓 튜토리얼 다시 보기</button>
-        <button class="btn" id="mxHelp">❓ 게임 안내</button>
-        <button class="btn" id="mxShop">🏆 공적 상점</button>
-        <button class="btn" id="mxCodex">📖 도감</button>
-        <button class="btn" id="mxSave">💾 저장하기</button>
-        <button class="btn" id="mxNew">🔄 새 게임</button>
+        <button class="btn" id="mxTut">${ICON('tutorial')} 튜토리얼 다시 보기</button>
+        <button class="btn" id="mxHelp">${ICON('question')} 게임 안내</button>
+        <button class="btn" id="mxShop">${ICON('trophy')} 공적 상점</button>
+        <button class="btn" id="mxCodex">${ICON('book')} 도감</button>
+        <button class="btn" id="mxSave">${ICON('save')} 저장하기</button>
+        <button class="btn" id="mxNew">${ICON('refresh')} 새 게임</button>
         <button class="btn" id="mxClose">닫기</button>
       </div>`);
     document.querySelectorAll('[data-menu-strat]').forEach(b => {
@@ -1355,13 +1505,13 @@
   const TUT_STEPS = [
     {
       title: '① 인접한 땅을 점령하세요',
-      text: '내 영지와 <b>맞닿은 타일</b>을 탭 → <b>[⚔ 출진]</b> → 행군 후 자동 교전. 점령한 땅에서 <b>🌾식량 · 🪵목재 · ⛏철 · 📜두루마리</b>가 계속 생산됩니다.',
+      text: '내 영지와 <b>맞닿은 타일</b>을 탭 → <b>[출진]</b> → 행군 후 자동 교전. 점령한 땅에서 <b>식량 · 목재 · 철 · 두루마리</b>가 계속 생산됩니다.',
       hint: '지도에서 내 영지 옆 땅을 눌러 보세요',
       sel: null,
     },
     {
       title: '② 병영 · 대장간 · 부대 합류',
-      text: '<b>[내정]</b>에서 병영·대장간을 증축하고, <b>[부대]</b> 탭에서 부대를 모집합니다. 같은 병종 부대는 <b>🔗 합류</b>로 병력을 합치고, 타일 카드의 <b>🔗 합동 출진</b>으로 2부대를 한 번에 보낼 수 있습니다.',
+      text: '<b>[내정]</b>에서 병영·대장간을 증축하고, <b>[부대]</b> 탭에서 부대를 모집합니다. 같은 병종 부대는 <b>합류</b>로 병력을 합치고, 타일 카드의 <b>합동 출진</b>으로 2부대를 한 번에 보낼 수 있습니다.',
       hint: '부대 탭에서 합류 · 합동 출진을 확인하세요',
       sel: '#tabs [data-tab="army"]',
     },
@@ -1446,18 +1596,18 @@
         <span class="nm" style="color:${x.color}">${esc(x.name)}${x.me ? ' (나)' : ''}</span>
         <span class="pt">${num(x.pts)}점</span></div>`).join('');
     const m = (UI.game.s.over || {}).merit;
-    const merit = m ? `<h3>🏆 공적 정산</h3>
+    const merit = m ? `<h3>${ICON('trophy')} 공적 정산</h3>
       <p style="font-size:11px">점수 ${num(m.breakdown.points)} · 승리 ${num(m.breakdown.win)} · 영지 ${num(m.breakdown.tiles)} · 유적 ${num(m.breakdown.ruins)}<br>
       보물 ${num(m.breakdown.treasures)} · 영웅 ${num(m.breakdown.heroes)} · 교전 ${num(m.breakdown.battles)} · 이벤트 ${num(m.breakdown.events)}</p>
       <p>획득 <b style="color:var(--gold);font-size:14px">+${num(m.total)}</b> 공적 · 누적 <b>${num(m.merits)}</b></p>` : '';
     UI.modal(`
-      <h2>${r.win ? '🏆 천하 통일!' : '💀 패배'}</h2>
+      <h2>${r.win ? ICON('trophy') + ' 천하 통일!' : ICON('warn') + ' 패배'}</h2>
       <p>${esc(r.why || '')} · ${UI.game.fmtTime(UI.game.s.clock)} 진행</p>
       <h3>세력 순위</h3>${rows}
       ${merit}
       <div class="modal-btns">
-        <button class="btn btn-ghost" id="mxShop">🏆 공적 상점</button>
-        <button class="btn btn-ghost" id="mxCodex">📖 도감</button>
+        <button class="btn btn-ghost" id="mxShop">${ICON('trophy')} 공적 상점</button>
+        <button class="btn btn-ghost" id="mxCodex">${ICON('book')} 도감</button>
         <button class="btn btn-ghost" id="mxStay">기록 보기</button>
         <button class="btn btn-primary" id="mxRestart">새 게임</button>
       </div>`);
@@ -1524,7 +1674,7 @@
     if (bcCmd) {
       const h = b.heroB ? YD.HEROES.find(x => x.id === b.heroB) : null;
       bcCmd.hidden = !h;
-      bcCmd.textContent = h ? `🎖 ${h.name}` : '';
+      bcCmd.innerHTML = h ? `${ICON('helm')} ${esc(h.name)}` : '';
       bcCmd.title = h ? `적 지휘관 ${h.name} — ${(h.passive && h.passive.desc) || ''}` : '';
     }
     $('#bcABar').style.width = Math.max(0, ar * 100).toFixed(1) + '%';
@@ -2059,9 +2209,9 @@
       ctx.strokeStyle = hexA(col, pulse * 0.6);
       ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, now * 1.2, now * 1.2 + Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = `${Math.max(11, Math.round(tp * 0.5))}px sans-serif`;
+      ctx.font = `700 ${Math.max(10, Math.round(tp * 0.4))}px 'Jua',sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(E.icon || '🎲', cx, cy + bob);
+      ctx.fillText((E.name || '돌발').slice(0, 1), cx, cy + bob);
       if (tp >= 15) {
         const label = E.name || '돌발';
         ctx.font = `700 ${Math.max(7, Math.round(tp * 0.24))}px 'Gowun Dodum',sans-serif`;
@@ -2314,10 +2464,12 @@
             ctx.fillRect(cx + Math.sin((i + 1) * 2 + now) * tp * 0.22, cy - k * tp * 0.62, s, s);
           }
           if (locked) {
-            ctx.font = `${Math.max(8, Math.round(tp * 0.26))}px sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            // v7 · 잠금 표시(자물쇠) — OS 이모지 대신 직접 그린다
+            const lw = tp * 0.18, lh = tp * 0.14, lx = px + tp * 0.5, ly = py + tp * 0.24;
+            ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, tp * 0.03);
+            ctx.beginPath(); ctx.arc(lx, ly - lh * 0.55, lw * 0.34, Math.PI, 0); ctx.stroke();
             ctx.fillStyle = 'rgba(255,255,255,.55)';
-            ctx.fillText('🔒', px + tp * 0.5, py + tp * 0.2);
+            ctx.fillRect(lx - lw * 0.5, ly - lh * 0.55, lw, lh);
           }
         } else if (t.t === 'ford') {
           if (tp < 10) continue;
@@ -2370,11 +2522,17 @@
               ctx.globalAlpha = 1;
             }
             if (tp >= 16) {
-              ctx.font = `${Math.max(8, Math.round(tp * 0.3))}px sans-serif`;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              // v7 · 눈송이(직접 그린 6선) — OS 이모지 대신
+              const sx0 = px + tp * 0.5, sy0 = py + tp * 0.5, sr = tp * 0.15;
+              ctx.strokeStyle = 'rgba(234,250,255,.8)'; ctx.lineWidth = Math.max(1, tp * 0.025);
               ctx.globalAlpha = 0.8;
-              ctx.fillStyle = '#eafaff';
-              ctx.fillText('❄', px + tp * 0.5, py + tp * 0.5);
+              for (let k = 0; k < 3; k++) {
+                const a = (Math.PI / 3) * k;
+                ctx.beginPath();
+                ctx.moveTo(sx0 - Math.cos(a) * sr, sy0 - Math.sin(a) * sr);
+                ctx.lineTo(sx0 + Math.cos(a) * sr, sy0 + Math.sin(a) * sr);
+                ctx.stroke();
+              }
               ctx.globalAlpha = 1;
             }
           } else {
@@ -2419,10 +2577,10 @@
           ctx.fillStyle = 'rgba(12,10,6,.85)'; ctx.fill();
           ctx.strokeStyle = hexA(g.ownerColor(t.owner) || '#e8c86a', 0.95);
           ctx.lineWidth = Math.max(1, tp * 0.045); ctx.stroke();
-          ctx.font = `${Math.max(7, Math.round(tp * 0.26))}px sans-serif`;
+          ctx.font = `700 ${Math.max(7, Math.round(tp * 0.28))}px 'Jua',sans-serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffe9b0';
-          ctx.fillText(h.icon || '🎖', cx, cy + tp * 0.01);
+          ctx.fillText((h.name || '장').slice(0, 1), cx, cy + tp * 0.01);
         }
       }
     }
@@ -2628,7 +2786,7 @@
     const tm = $('#titleMerit');
     if (tm && global.YJMeta) {
       const meta = YJMeta.read();
-      tm.innerHTML = `🏆 공적 <b>${num(meta.merits)}</b> · 최고 점수 <b>${num(meta.best ? meta.best.score : 0)}</b>${meta.best && meta.best.win ? ' · 👑' : ''}`;
+      tm.innerHTML = `${ICON('trophy')} 공적 <b>${num(meta.merits)}</b> · 최고 점수 <b>${num(meta.best ? meta.best.score : 0)}</b>${meta.best && meta.best.win ? ' · ' + ICON('crown') : ''}`;
     }
   };
 
@@ -2641,14 +2799,14 @@
       const cost = max ? null : p.cost[Math.min(lv, p.cost.length - 1)];
       const can = !max && meta.merits >= cost;
       return `<div class="shop-row ${max ? 'max' : ''}">
-        <span class="si">${p.icon}</span>
+        <span class="si">${UI.perkIcon(p)}</span>
         <div class="sn"><b>${esc(p.name)} <span class="tag">${lv}/${p.max}</span></b><p>${esc(p.desc)}</p></div>
-        ${max ? '<span class="tag">완료</span>' : `<button class="btn btn-primary btn-sm" data-buy="${p.id}" ${can ? '' : 'disabled'}>🏆 ${cost}</button>`}
+        ${max ? '<span class="tag">완료</span>' : `<button class="btn btn-primary btn-sm" data-buy="${p.id}" ${can ? '' : 'disabled'}>${ICON('trophy')} ${cost}</button>`}
       </div>`;
     }).join('');
     const pick = (meta.perks.starter_hero || 0) > 0 ? UI.starterHeroPicker(meta) : '';
-    UI.modal(`<h2>🏆 공적 상점</h2>
-      <div class="hd-merit"><span class="merit-pill">🏆 ${num(meta.merits)} 공적</span><span style="font-size:11px;color:var(--ink3)">누적 ${num(meta.earned)}</span></div>
+    UI.modal(`<h2>${ICON('trophy')} 공적 상점</h2>
+      <div class="hd-merit"><span class="merit-pill">${ICON('trophy')} ${num(meta.merits)} 공적</span><span style="font-size:11px;color:var(--ink3)">누적 ${num(meta.earned)}</span></div>
       <p>한 판을 마치면 점수에 따라 공적을 얻습니다. 특전은 모든 판에 영구 적용됩니다.</p>
       ${rows}${pick}
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);
@@ -2678,7 +2836,7 @@
   UI.showCodex = function (tab) {
     const meta = global.YJMeta ? YJMeta.read() : { heroes: {}, treasures: {}, gear: {}, best: null, runs: [] };
     UI.codexTab = tab || UI.codexTab || 'hero';
-    const tabs = [['hero', '🎖 영웅'], ['treasure', '🏺 보물'], ['gear', '🗡 명검'], ['record', '📜 기록']];
+    const tabs = [['hero', ICON('helm') + ' 영웅'], ['treasure', ICON('chest') + ' 보물'], ['gear', ICON('sword') + ' 명검'], ['record', ICON('scroll') + ' 기록']];
     const tabHtml = tabs.map(([id, label]) => `<button class="btn ${UI.codexTab === id ? 'on' : ''}" data-cx="${id}">${label}</button>`).join('');
     let body = '';
     if (UI.codexTab === 'hero') {
@@ -2687,14 +2845,14 @@
         const got = !!meta.heroes[h.id];
         return `<div class="cx ${got ? 'own' : ''}" title="${esc(h.name)}">
           <img src="${h.portrait}" alt="${esc(h.name)}"><div class="cn">${got ? esc(h.name) : '???'}</div>
-          ${got ? '' : '<span class="lock">🔒</span>'}</div>`;
+          ${got ? '' : '<span class="lock">' + ICON('lock') + '</span>'}</div>`;
       }).join('')}</div>`;
     } else if (UI.codexTab === 'treasure') {
       const n = YD.TREASURES.filter(t => meta.treasures[t.id]).length;
       body = `<p>보물 ${n} / ${YD.TREASURES.length} 수집</p><div class="codex-grid">${YD.TREASURES.map(t => {
         const got = !!meta.treasures[t.id];
         return `<div class="cx tre ${got ? 'own' : ''}" title="${esc(t.desc)}">
-          <span class="ti">${got ? t.icon : '❔'}</span><div class="cn">${got ? esc(t.name) : '???'}</div></div>`;
+          <span class="ti">${got ? UI.treasureIcon(t) : '???'}</span><div class="cn">${got ? esc(t.name) : '???'}</div></div>`;
       }).join('')}</div>`;
     } else if (UI.codexTab === 'gear') {
       const keys = Object.keys(meta.gear || {});
@@ -2703,14 +2861,14 @@
         : '<p style="color:var(--ink3)">대장간에서 장비를 제련하면 여기에 이름이 남습니다.</p>');
     } else {
       const best = meta.best;
-      body = `<p>최고 점수 <b style="color:var(--gold)">${num(best ? best.score : 0)}</b>${best && best.win ? ' · 👑 승리' : ''}</p>` +
+      body = `<p>최고 점수 <b style="color:var(--gold)">${num(best ? best.score : 0)}</b>${best && best.win ? ' · ' + ICON('crown') + ' 승리' : ''}</p>` +
         (meta.runs && meta.runs.length
           ? meta.runs.map(r => `<div class="rec-line"><span class="${r.win ? 'win' : 'lose'}">${r.win ? '승' : '패'}</span>
               <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.why || '')}</span>
               <b>${num(r.score)}점</b><span style="color:var(--gold)">+${num(r.merits)}</span></div>`).join('')
           : '<p style="color:var(--ink3)">아직 기록이 없습니다. 한 판을 마치면 공적과 기록이 남습니다.</p>');
     }
-    UI.modal(`<h2>📖 삼국지 도감</h2>
+    UI.modal(`<h2>${ICON('book')} 삼국지 도감</h2>
       <div class="codex-tabs">${tabHtml}</div>
       ${body}
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);

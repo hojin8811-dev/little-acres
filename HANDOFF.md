@@ -1,18 +1,29 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v6, 2026-12-06)
+## 1. 현재 상태 (v7, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v6** (세력별 임무 3단계 · AI 지휘관 영지 확장 · 5세력 밸런스 정밀 보정 · UI 마감) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=6 |
+| 버전 | **v7** (유적 쟁탈전 · 유적별 고유 버프 · 정예 수호군/소모 · AI 유적 원정 · 겨울 패권전 · OS 이모지 제거) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=7 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v6_check.py` **132/132 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v6_live.py` **27/27 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v6/` |
-| 밸런스 | `scripts/sim_v6_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v6/balance.json` · `BALANCE.md` (30분 편차 **29.7%**, 목표 30% 이내) |
-| 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 2.5초 자동 저장 |
+| 검증 | `scripts/v7_check.py` **148/148 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v7_live.py` **31/31 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v7/` |
+| 밸런스 | `scripts/sim_v7_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v7/balance.json` · `BALANCE.md` (30분 편차 **26.4%**, 45분 이후 종료 **87%**) |
+| 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 타일 배열 5번째 값 = 수호군 잔량(gm). 2.5초 자동 저장 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v6'` + `?v=6` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v7'` + `?v=7` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v7에 들어간 것
+- **유적 5곳 고유 버프**(`js/data.js` `YD.RUINS` · `engine.relicBuff(team)`): 낙양 `resAll +25%` · 허창 `march +15%` · 성도 `replenish +20%` · 건업 `bow +15%`(궁병 피해 + 화공 책략) · 적벽 `rage +25%`. 실제 계산에 들어가는 곳: `production()`(모든 자원), `marchTime()`, `finishPlayerBattle()`(승리 보충), `modsFor(team).bowMult/rageSpeed`, `simulateBattle(opts.strategyBonus)`. **AI도 같은 계산 경로를 쓴다** — `modsFor(aiId)`, `aiTick`의 세력력 성장(`relicBuff(ai.id)`)에 반영.
+- **정예 수호군**(`YD.RUIN_GUARD`): 중립 유적 수비 = `30 + rl×12 + min(50, clock/60)`, 레벨 `3 + rl/2`. **소모**(`YD.RUIN_GRIND`): 공격 실패마다 `tile.gm -= 0.22`(바닥 0.35), 수비 병력에 곱해진다. 세이브 타일에 `gm` 포함.
+- **주인별 유적 수비**(`tileDefenseForce`의 ruin 분기): 내 유적은 얇고(주둔 부대가 핵심), AI 유적은 세력력·영지·유적 레벨을 반영해 두껍다.
+- **AI 유적 원정대**(`engine.aiRelicTick` · `YD.AI.relic*`): 가을(900초)부터 AI마다 24~42초 간격으로 유적 원정군을 결정. 전국 어디든 유적을 노리고(멀면 행군이 길다), 병력은 `aiMarchForce(ai, true)` = `20 + 세력력×0.8 + clock/55`(최대 96). 일반 행군도 `clock/110` 램프로 후반에 두꺼워진다. 유적 패권(3개)이 걸리면 나머지 AI 세력력 성장 ×1.55(연합).
+- **겨울 패권전**(`engine.relicHoldState/relicPhase` · `YD.RELIC_HOLD`): 유적 기반 승리는 **겨울(45분)에만** 판정한다. 3개 동시 점령 → 4분 유지(적은 5분) → 천하 통일, 하나라도 빼앗기면 리셋. Lv.10 유적은 겨울에 1분 유지. `s.relicHold`에 진행도 저장.
+- **유적 증축 상향**: `RUIN_UP_COST` = 목재 120+55lv · 철 45+22lv · 두루마리 10+5lv, `RUIN_UP_TIME` = 18+5lv초. Lv.10은 후반 프로젝트.
+- **적 본진 강화**: 수비 = `max(130, 34 + min(80, 세력력×0.95) + min(120, clock/24) + min(80, 내 병사 총합×0.35))`, 레벨 최대 6. 행군 중에도 92%만 감소.
+- **UI**: `#relicBar`(보유 수·버프 요약·패권 카운트다운, 탭 → `UI.showRelics`), 타일 카드 `#tileRelic`(버프 이름·설명·수호군 잔량), 점령/상실 토스트(`UI.onRelic`), 겨울 개막 시 패권전 안내. **OS 이모지 제거**: `index.html` SVG 스프라이트에 세력 문장 5종(`ic-crest-*`)·유적 문장 5종·지형/상태 아이콘 추가, `UI.tileIcon/treasureIcon/eventIcon/affixIcon/perkIcon/factionCrest`와 로그 변환(`UI.logParts`)로 대체. 캔버스 마커(사건·지휘관·자물쇠·눈송이)는 직접 그린다.
+- **검증 도구**: `scripts/v7_check.py`(148항목, P=버프 7 · Q=쟁탈 9 · R=UI 6) · `scripts/v7_live.py`(31항목, L28~L31 유적) · `scripts/sim_v7_balance.py`(`--tag`로 세력별 분할 실행) · `scripts/merge_v7_balance.py`(분할 결과 병합 → BALANCE.md).
 
 ### v6에 들어간 것
 - **세력별 임무 3단계**(`YD.MISSIONS` · `engine.missionState/missionValue/missionTick/grantMission`): 세력마다 목표 3단계(촉 영지12→영웅3→유적, 위 영지10→제련→낙양, 오 요새→방어3→적벽, 동탁 적지6→지휘관2→영지24, 원소 자원900→병사90→영지22). 상단 HUD 아래 **임무 바**(`#missionBar`)에 지금 단계·진행도가 한 줄로 뜨고, 탭하면 3단계 모달. 달성 즉시 자원·두루마리(+3단계 보물) 지급, `s.missions.stage`로 저장. 새 목표 타입은 `missionValue()`의 switch에 한 줄 추가하고 `YD.MISSIONS`에 쓰면 된다.
@@ -57,6 +68,12 @@
 - **돌발 이벤트** (`YD.EVENTS` · `eventTick` · `grantEventReward`): 75~115초 간격, 최대 3개, 170초 유지. 황건적(영지 획득+자원) · 유랑 상인(자원/보물) · 고대 유적(보물 확정) · 보급 마차(영웅 확정). 내 영지 6칸 이내에서만 공략 가능.
 - **회차 메타** (`js/meta.js` · `YD.PERKS`): 결산 시 공적 지급(점수/승리/영지/유적/보물/영웅/교전/이벤트), 최고 점수·최근 12판 기록, 영웅·보물·전용명검 도감. 공적 상점 5종(원로의 비축·명장 지참·본진 수비 강화·병영 확장·역참 정비)이 새 게임 시작에 적용된다.
 - **전투 버그 수정**: v1에서 영웅 액티브 스킬이 `self.dps` 미정의로 `NaN` 피해를 내 오히려 패배하던 문제, 방패병의 궁병 피해 감소(`resist`)가 적용되지 않던 문제를 고쳤다.
+
+### 알려진 한계 (v7)
+- 봇(1초마다 최적 결정) 기준으로도 유적 첫 점령은 30분 전후다. 수호군이 두꺼워 사람은 보통 늦가을~겨울에 첫 유적을 가져간다. 자동 플레이 15판 중 13판이 45분 이후에 끝났고, 1판은 29분에 적 본진 전멸(정복 승리)로 끝났다.
+- 유적 패권전은 겨울에만 열린다. 가을에 3개를 먼저 잡아도 이득은 버프·점수뿐이다(의도된 규칙).
+- AI 유적 원정대는 맵 어디든 출발할 수 있다(거리만큼 행군이 길다). 실제 플레이에서는 "먼 원정군"으로 보인다.
+- 상단 유적 바는 보유 유적이 없고 적 패권도 없으면 숨는다.
 
 ### 알려진 한계 (v5)
 - AI는 세력당 행군 1~2개만 동시에 보낸다(power>90이면 2개). 플레이어처럼 여러 방향 동시 공격은 하지 않는다.

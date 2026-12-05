@@ -50,44 +50,75 @@
     yuanshao: { id: 'yuanshao', name: '원소', title: '명가의 대장군', portrait: 'assets/portraits/yuanshao.webp', sprite: 'assets/sprites/yuanshao.webp' },
   };
 
+  /* v7 · crest — UI가 쓰는 세력 문장(SVG). emblem(이모지)은 세이브 호환용으로만 남긴다. */
   YD.FACTIONS = [
-    { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true, aiId: 'shu',
+    { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', crest: 'dragon', place: '신야', x: 3,  y: 10, player: true, aiId: 'shu',
       startHero: 'guanyu',    officers: ['guanyu', 'jangbi', 'zhaoyun'], strategy: 'oath',
       motto: '인의의 군주 · 관우와 함께 신야에서',
       bonus: { id: 'shu', captureChance: 0.25, recruitCost: 0.10, atk: 0.16,
         short: '등용 +25%', short2: '공격 +16%',
         desc: '포로 등용 확률 +25% · 모집 비용 -10% · 모든 부대 공격력 +16%' } },
-    { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42,
+    { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', crest: 'tiger', place: '허도', x: 17, y: 4,  aggression: 0.42,
       startHero: 'hahoudun',  officers: ['hahoudun', 'zhangliao', 'xuhuang', 'zhanghe'], strategy: 'tiger',
       motto: '난세의 간웅 · 하후돈과 함께 허도에서',
       bonus: { id: 'wei', march: 0.94, craft: 0.30, short: '행군 +6%', short2: '제련 -30%',
         desc: '모든 행군 속도 +6% · 대장간 철 소모 -30% · 제련 비용 -30%' } },
-    { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52,
+    { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', crest: 'turtle', place: '시상', x: 17, y: 16, aggression: 0.52,
       startHero: 'zhouyu',    officers: ['zhouyu', 'ganning', 'taishici'], strategy: 'firestorm',
       motto: '강동의 호걸 · 주유와 함께 시상에서',
       bonus: { id: 'wu', bow: 0.12, defense: 0.14, short: '궁병 +12%', short2: '수비 +14%',
         desc: '궁병 피해 +12% · 요새·수비 병력 +14%' } },
-    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.58,
+    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', crest: 'wolf', place: '장안', x: 8, y: 2, aggression: 0.58,
       startHero: 'lvbu',      officers: ['lvbu', 'huaxiong'], strategy: 'plunder',
       motto: '폭군의 횡포 · 여포와 함께 장안에서',
       bonus: { id: 'dong', loot: 0.55, march: 0.80, replenish: 0.14, atk: 0.10,
         short: '전리품 +55%', short2: '약탈 보충 +14%',
         desc: '점령·전투 전리품 자원 +55% · 약탈 행군 +20% · 승리 후 병사 보충 14% · 공격력 +10%' } },
-    { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46,
+    { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', crest: 'eagle', place: '업', x: 8, y: 18, aggression: 0.46,
       startHero: 'yanliang',  officers: ['yanliang', 'wenchou'], strategy: 'muster',
       motto: '명가의 대장군 · 안량과 함께 업에서',
       bonus: { id: 'yuan', startRes: 0.25, squadCap: 3, short: '자원 +25%', short2: '병사 +3',
         desc: '시작 자원 +25% · 모든 부대 병사 상한 +3' } },
   ];
 
-  /* 유적/거점 이름 (좌표는 맵 배치) */
-  YD.RUIN_SITES = [
-    { name: '낙양', x: 10, y: 10, rl: 2 },
-    { name: '허창', x: 7, y: 10, rl: 1 },
-    { name: '성도', x: 13, y: 10, rl: 1 },
-    { name: '건업', x: 10, y: 7, rl: 1 },
-    { name: '적벽', x: 10, y: 13, rl: 1 },
+  /* ============================================================
+   * 2-1. v7 · 유적 5곳 — 점령하면 세력 전체에 고유 버프
+   *   buff.key 는 engine.relicBuff()가 모아 실제 계산에 넣는다.
+   *     resAll   모든 자원 생산 +%      march   행군 속도 +% (시간 감소)
+   *     replenish 승리 후 병력 보충 +%  bow     궁병 피해 +% · 화공 책략 +%
+   *     rage     분노 충전 +%
+   *   unit 은 중립 수호군 병종.
+   * ============================================================ */
+  YD.RUINS = [
+    { id: 'luoyang', name: '낙양', hanja: '낙양', x: 10, y: 10, rl: 2, unit: 'shield', crest: 'palace',
+      buff: { key: 'resAll', value: 0.25, name: '천하의 조정', short: '자원 +25%',
+        desc: '점령한 세력의 모든 자원 생산 +25%' } },
+    { id: 'hechang', name: '허창', hanja: '허창', x: 7, y: 10, rl: 1, unit: 'spear', crest: 'gate',
+      buff: { key: 'march', value: 0.15, name: '군량의 길', short: '행군 +15%',
+        desc: '점령한 세력의 모든 부대 행군 속도 +15%' } },
+    { id: 'seongdo', name: '성도', hanja: '성도', x: 13, y: 10, rl: 1, unit: 'shield', crest: 'mountain',
+      buff: { key: 'replenish', value: 0.20, name: '천부의 땅', short: '병력 회복 +20%',
+        desc: '전투 승리 후 병력 보충 +20% — 연전에 강해진다' } },
+    { id: 'geoneop', name: '건업', hanja: '건업', x: 10, y: 7, rl: 1, unit: 'bow', crest: 'tower',
+      buff: { key: 'bow', value: 0.15, name: '강동의 궁진', short: '궁병·화공 +15%',
+        desc: '궁병 피해 +15% · 화공 책략 피해 +15%' } },
+    { id: 'jeokbyeok', name: '적벽', hanja: '적벽', x: 10, y: 13, rl: 1, unit: 'bow', crest: 'wave',
+      buff: { key: 'rage', value: 0.25, name: '동남풍', short: '분노 +25%',
+        desc: '점령한 세력의 모든 부대 분노 충전 +25%' } },
   ];
+  /* 좌표만 쓰는 옛 코드 · 세이브 호환용 */
+  YD.RUIN_SITES = YD.RUINS.map(r => ({ name: r.name, x: r.x, y: r.y, rl: r.rl }));
+  YD.ruinAt = function (x, y) { return YD.RUINS.find(r => r.x === x && r.y === y) || null; };
+
+  /* v7 · 유적 수호군 — 중립일 때의 정예 수비대. 한두 부대로 31분에 싹쓸이하지 못하게.
+   *   count = base + rl×perLevel + min(timeCap, clock/timeDiv)
+   *   레벨 = baseLevel + rl/2 (최대 levelCap) */
+  YD.RUIN_GUARD = { base: 30, perLevel: 12, timeDiv: 60, timeCap: 50, baseLevel: 3, levelCap: 6 };
+  /* 수호군 소모 — 공격에 실패할 때마다 수호군이 지쳐 다음 공격이 쉬워진다(0.22씩, 바닥 0.35).
+   *   AI도 여러 번 두드려 유적을 가져가고, 나도 한 번 실패가 완전한 손실이 되지 않는다. */
+  YD.RUIN_GRIND = { step: 0.22, floor: 0.35 };
+  /* v7 · 유적 패권 — 3개를 동시에 점령해도 곧바로 끝나지 않는다. 이 시간을 지켜야 승리. */
+  YD.RELIC_HOLD = { player: 240, ai: 300, top: 60, topAi: 90 };
 
   /* ============================================================
    * 3. 병종 — 상성은 bonus/weak 배율표만 읽는다
@@ -356,8 +387,8 @@
   YD.SQUAD_MAX_COUNT = [{ barracks: 1, max: 12 }, { barracks: 3, max: 20 }, { barracks: 5, max: 30 }, { barracks: 7, max: 45 }, { barracks: 9, max: 60 }];
   YD.SOLDIER_LEVEL_STEP = { scroll: 35, food: 30 };
   YD.RUIN_MAX = 10;
-  YD.RUIN_UP_COST = lv => ({ wood: Math.round(52 + lv * 28), iron: Math.round(18 + lv * 15), scroll: Math.round(5 + lv * 3) });
-  YD.RUIN_UP_TIME = lv => 5 + lv * 0.8;
+  YD.RUIN_UP_COST = lv => ({ wood: Math.round(120 + lv * 55), iron: Math.round(45 + lv * 22), scroll: Math.round(10 + lv * 5) });
+  YD.RUIN_UP_TIME = lv => 18 + lv * 5;
   YD.HERO_RECRUIT = { scroll: 28, food: 60, growth: 1.45 };
 
   /* ============================================================
@@ -378,7 +409,7 @@
    * ============================================================ */
   YD.MISSIONS = {
     shu: {
-      title: '인의의 길', icon: '🐉', color: '#3fc46a',
+      title: '인의의 길', icon: '🐉', crest: 'dragon', color: '#3fc46a',
       motto: '백성을 품고 인재를 모아 유적에 깃든다',
       stages: [
         { name: '영지를 넓혀라', goal: { type: 'tiles', n: 12 },
@@ -390,7 +421,7 @@
       ],
     },
     wei: {
-      title: '중원의 주인', icon: '🐯', color: '#4b8bf5',
+      title: '중원의 주인', icon: '🐯', crest: 'tiger', color: '#4b8bf5',
       motto: '빠르게 뻗고, 벼리고, 낙양에 깃발을 꽂는다',
       stages: [
         { name: '빠르게 개척하라', goal: { type: 'tiles', n: 10 },
@@ -402,7 +433,7 @@
       ],
     },
     wu: {
-      title: '강동의 방패', icon: '🐢', color: '#e8524a',
+      title: '강동의 방패', icon: '🐢', crest: 'turtle', color: '#e8524a',
       motto: '성을 세우고 막아내고 적벽에서 불을 놓는다',
       stages: [
         { name: '요새를 세워라', goal: { type: 'forts', n: 1 },
@@ -414,7 +445,7 @@
       ],
     },
     dong: {
-      title: '폭군의 약탈', icon: '🐺', color: '#a569d6',
+      title: '폭군의 약탈', icon: '🐺', crest: 'wolf', color: '#a569d6',
       motto: '빼앗고 부수고, 천하의 패권을 쥔다',
       stages: [
         { name: '적지를 약탈하라', goal: { type: 'enemyCap', n: 6 },
@@ -426,7 +457,7 @@
       ],
     },
     yuan: {
-      title: '명문의 제패', icon: '🦅', color: '#e3b53f',
+      title: '명문의 제패', icon: '🦅', crest: 'eagle', color: '#e3b53f',
       motto: '곳간을 채우고 군세를 키워 북방을 제패한다',
       stages: [
         { name: '곳간을 채워라', goal: { type: 'res', n: 900 },
@@ -563,15 +594,29 @@
     nextMin: 8,
     startPower: 8,
     startGap: 2,
-    marchCountBase: 6,    // 행군 병력 = base + power × mul
-    marchCountMul: 0.38,
-    marchCountCap: 44,
+    marchCountBase: 6,    // 행군 병력 = base + power × mul + 시간 램프
+    marchCountMul: 0.42,
+    marchCountCap: 52,
+    countClockDiv: 110,   // clock/이 값만큼 병력이 늘어난다 (후반 행군이 두꺼워진다)
     marchLevelDiv: 14,
     /* v6 · 견제 — 내 영지가 커질수록 나머지 세력이 힘을 합쳐 성장한다.
      * bandRef칸까지는 그대로, 그 뒤로는 칸당 bandRate만큼 성장이 빨라진다(bandMax 상한). */
-    bandRef: 110,
-    bandRate: 1 / 150,
-    bandMax: 2.1,
+    bandRef: 60,
+    bandRate: 1 / 80,
+    bandMax: 2.6,
+    /* v7 · 유적 쟁탈전 — 가을 개방 직후부터 AI도 유적을 노리고,
+     *   뺏긴 유적은 되찾으러 온다. 유적 행군은 병력이 두껍다. */
+    relicScore: 170,        // 후보 점수 가산(중립 유적)
+    relicEnemyScore: 240,   // 남의 유적(특히 내 유적)을 뺏을 때
+    relicAt: 900,           // 이 시각(초)부터 유적 행군을 적극적으로 결정
+    relicNeed: 1.05,        // 유적 공략에 필요한 전투력 배율(보통 타일 1.1보다 약간 낮게 — 시도는 하되 지면 손해)
+    relicCountMul: 1.45,    // 유적 행군 병력 배율(일반 행군 대비)
+    relicBase: 20,          // 유적 원정 병력 = relicBase + 세력력 × relicPowerMul + clock/relicClockDiv
+    relicPowerMul: 0.80,
+    relicCap: 96,
+    relicClockDiv: 55,
+    relicPowerGate: 20,     // 세력력이 이 이상이어야 유적 원정
+    relicBuffPower: 0.6,    // 유적 버프(자원) → AI 세력력 성장 가산
   };
   YD.PERKS = [
     { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],

@@ -1,0 +1,5129 @@
+{
+ "summary": {
+  "runs": 3,
+  "rows": [
+   {
+    "faction": "wei",
+    "name": "위",
+    "runs": 3,
+    "pts15": 8635.3,
+    "pts30": 18105,
+    "rank1_30": 3,
+    "wins": 3,
+    "losses": 0,
+    "timeouts": 0,
+    "tiles30": 187.3,
+    "early_min_res_15m": 171.7,
+    "late_max_res": 30100.7,
+    "ai_tiles_30m": 64.7,
+    "cmdr_battles": 32.3,
+    "ai_strats": 5,
+    "player_strats": 502.7,
+    "causes": [
+     "모든 적 본진을 함락했습니다!",
+     "모든 적 본진을 함락했습니다!",
+     "모든 적 본진을 함락했습니다!"
+    ],
+    "end_clock": [
+     2873,
+     2791,
+     2932
+    ],
+    "relic_gain": 34.3,
+    "relic_loss": 29.3,
+    "ai_relic_gain": 8.7,
+    "relics_owned_at_30": 0,
+    "ends_after_45": 3
+   }
+  ],
+  "late_ratio": 1.0,
+  "early_ratio": 0.0,
+  "min_end": 2791,
+  "spread": 0.0,
+  "spread15": 0.0,
+  "everyone_wins": true,
+  "everyone_top2_30": true,
+  "no_early_crush": true,
+  "errors": []
+ },
+ "runs": [
+  {
+   "faction": "wei",
+   "seed": 101,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "wu": 92,
+      "dong": 92,
+      "yuan": 92,
+      "shu": 82,
+      "p": 65
+     },
+     "rank": [
+      "wu",
+      "dong",
+      "yuan",
+      "shu",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {},
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 9923,
+      "shu": 963,
+      "dong": 871,
+      "yuan": 829,
+      "wu": 815
+     },
+     "rank": [
+      "p",
+      "shu",
+      "dong",
+      "yuan",
+      "wu"
+     ],
+     "tiles": {
+      "shu": 26,
+      "dong": 20,
+      "p": 123,
+      "yuan": 30,
+      "wu": 30
+     },
+     "res": {
+      "food": 2536,
+      "wood": 127,
+      "iron": 518,
+      "scroll": 34
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 69,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 46,
+       "lv": 2,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 1,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 6,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 141,
+      "wins": 141,
+      "losses": 0,
+      "battles": 145,
+      "ruins": 0,
+      "defends": 2,
+      "events": 0,
+      "captures": 2,
+      "enemyCap": 5
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 75.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 56.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 112.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 34.8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 152,
+      "aiStrats": 1,
+      "cmdrBattles": 1,
+      "firstLoss": null,
+      "battlesByKind": {
+       "player": 142,
+       "ai": 3
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wei",
+     "pts": {
+      "p": 18975,
+      "shu": 1079,
+      "dong": 1037,
+      "wu": 321,
+      "yuan": 288
+     },
+     "rank": [
+      "p",
+      "shu",
+      "dong",
+      "wu",
+      "yuan"
+     ],
+     "tiles": {
+      "shu": 24,
+      "dong": 22,
+      "p": 197,
+      "wu": 4,
+      "yuan": 5
+     },
+     "res": {
+      "food": 15118,
+      "wood": 8349,
+      "iron": 5059,
+      "scroll": 67
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "ganning"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 304,
+      "wins": 304,
+      "losses": 2,
+      "battles": 354,
+      "ruins": 0,
+      "defends": 23,
+      "events": 0,
+      "captures": 5,
+      "enemyCap": 88,
+      "commanders": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 122.2,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 67.8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 136.9,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 57.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 310,
+      "aiStrats": 1,
+      "cmdrBattles": 17,
+      "firstLoss": 968,
+      "battlesByKind": {
+       "player": 306,
+       "ai": 48
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "wei",
+     "pts": {
+      "p": 39758,
+      "dong": 425,
+      "shu": 328,
+      "wu": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "shu",
+      "wu",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 327,
+      "shu": 12,
+      "dong": 13
+     },
+     "res": {
+      "food": 33757,
+      "wood": 15600,
+      "iron": 8404,
+      "scroll": 87
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 309,
+       "lv": 5,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 196,
+       "lv": 4,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "ganning"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 499,
+      "wins": 499,
+      "losses": 8,
+      "battles": 619,
+      "ruins": 26,
+      "defends": 51,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 145,
+      "commanders": 2
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 32,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 91.5,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 48.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 77.7,
+       "alive": false
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 0,
+      "need": 240
+     },
+     "trace": [
+      [
+       1969,
+       "허창",
+       "loss",
+       "dong",
+       "shu"
+      ],
+      [
+       1973,
+       "적벽",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       1976,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       1982,
+       "성도",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       1984,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       1989,
+       "건업",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       1989,
+       "적벽",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       1998,
+       "건업",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2007,
+       "성도",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2017,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2022,
+       "낙양",
+       "loss",
+       "shu",
+       "dong"
+      ],
+      [
+       2037,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2061,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2066,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2084,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2097,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2115,
+       "허창",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2123,
+       "허창",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2141,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2148,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2156,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2167,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2178,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2190,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2216,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2221,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2230,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2239,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2277,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2284,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2306,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2316,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2349,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2357,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2554,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2565,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2609,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2625,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2643,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2658,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 50,
+      "aiRuinWins": 41,
+      "playerStrats": 488,
+      "aiStrats": 3,
+      "cmdrBattles": 31,
+      "firstLoss": 968,
+      "battlesByKind": {
+       "player": 507,
+       "ai": 112
+      },
+      "relicGain": 26,
+      "relicLoss": 21,
+      "aiRelicGain": 5,
+      "holdStarts": 1
+     }
+    },
+    {
+     "clock": 2873,
+     "faction": "wei",
+     "pts": {
+      "p": 41738,
+      "shu": 0,
+      "wu": 0,
+      "dong": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "shu",
+      "wu",
+      "dong",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 354
+     },
+     "res": {
+      "food": 39472,
+      "wood": 22625,
+      "iron": 11995,
+      "scroll": 52
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 429,
+       "lv": 5,
+       "hero": "wenchou"
+      },
+      {
+       "u": "shield",
+       "c": 168,
+       "lv": 4,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "ganning"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 533,
+      "wins": 533,
+      "losses": 10,
+      "battles": 670,
+      "ruins": 27,
+      "defends": 57,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 170,
+      "commanders": 2
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 54.7,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 91.5,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 50.9,
+       "alive": false
+      },
+      {
+       "id": "yuan",
+       "power": 77.7,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "모든 적 본진을 함락했습니다!"
+     },
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 173,
+      "need": 240
+     },
+     "trace": [
+      [
+       1976,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       1982,
+       "성도",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       1984,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       1989,
+       "건업",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       1989,
+       "적벽",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       1998,
+       "건업",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2007,
+       "성도",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2017,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2022,
+       "낙양",
+       "loss",
+       "shu",
+       "dong"
+      ],
+      [
+       2037,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2061,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2066,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2084,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2097,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2115,
+       "허창",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2123,
+       "허창",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2141,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2148,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2156,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2167,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2178,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2190,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2216,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2221,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2230,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2239,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2277,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2284,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2306,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2316,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2349,
+       "낙양",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2357,
+       "낙양",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2554,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2565,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2609,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2625,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2643,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2658,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2784,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2795,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 56,
+      "aiRuinWins": 45,
+      "playerStrats": 522,
+      "aiStrats": 3,
+      "cmdrBattles": 33,
+      "firstLoss": 968,
+      "battlesByKind": {
+       "player": 544,
+       "ai": 126
+      },
+      "relicGain": 27,
+      "relicLoss": 22,
+      "aiRelicGain": 5,
+      "holdStarts": 1
+     }
+    }
+   ],
+   "final": {
+    "clock": 2873,
+    "faction": "wei",
+    "pts": {
+     "p": 41738,
+     "shu": 0,
+     "wu": 0,
+     "dong": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "shu",
+     "wu",
+     "dong",
+     "yuan"
+    ],
+    "tiles": {
+     "p": 354
+    },
+    "res": {
+     "food": 39472,
+     "wood": 22625,
+     "iron": 11995,
+     "scroll": 52
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 429,
+      "lv": 5,
+      "hero": "wenchou"
+     },
+     {
+      "u": "shield",
+      "c": 168,
+      "lv": 4,
+      "hero": "taishici"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 4,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 4,
+      "hero": "ganning"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 533,
+     "wins": 533,
+     "losses": 10,
+     "battles": 670,
+     "ruins": 27,
+     "defends": 57,
+     "events": 0,
+     "captures": 10,
+     "enemyCap": 170,
+     "commanders": 2
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 54.7,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 91.5,
+      "alive": false
+     },
+     {
+      "id": "dong",
+      "power": 50.9,
+      "alive": false
+     },
+     {
+      "id": "yuan",
+      "power": 77.7,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "모든 적 본진을 함락했습니다!"
+    },
+    "relics": [
+     {
+      "n": "낙양",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "허창",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "성도",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "건업",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "적벽",
+      "o": "p",
+      "rl": 10
+     }
+    ],
+    "hold": {
+     "team": "p",
+     "t": 173,
+     "need": 240
+    },
+    "trace": [
+     [
+      1976,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      1982,
+      "성도",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      1984,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      1989,
+      "건업",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      1989,
+      "적벽",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      1998,
+      "건업",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2007,
+      "성도",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2017,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2022,
+      "낙양",
+      "loss",
+      "shu",
+      "dong"
+     ],
+     [
+      2037,
+      "낙양",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2061,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2066,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2084,
+      "낙양",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2097,
+      "낙양",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2115,
+      "허창",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2123,
+      "허창",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2141,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2148,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2156,
+      "낙양",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2167,
+      "낙양",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2178,
+      "허창",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2190,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2216,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2221,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2230,
+      "낙양",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2239,
+      "낙양",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2277,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2284,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2306,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2316,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2349,
+      "낙양",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2357,
+      "낙양",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2554,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2565,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2609,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2625,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2643,
+      "허창",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2658,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2784,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2795,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ]
+    ],
+    "ext": {
+     "aiRuinBattles": 56,
+     "aiRuinWins": 45,
+     "playerStrats": 522,
+     "aiStrats": 3,
+     "cmdrBattles": 33,
+     "firstLoss": 968,
+     "battlesByKind": {
+      "player": 544,
+      "ai": 126
+     },
+     "relicGain": 27,
+     "relicLoss": 22,
+     "aiRelicGain": 5,
+     "holdStarts": 1
+    }
+   }
+  },
+  {
+   "faction": "wei",
+   "seed": 202,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "shu": 102,
+      "yuan": 92,
+      "wu": 82,
+      "dong": 82,
+      "p": 75
+     },
+     "rank": [
+      "shu",
+      "yuan",
+      "wu",
+      "dong",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {},
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 6698,
+      "dong": 998,
+      "yuan": 996,
+      "shu": 876,
+      "wu": 755
+     },
+     "rank": [
+      "p",
+      "dong",
+      "yuan",
+      "shu",
+      "wu"
+     ],
+     "tiles": {
+      "dong": 34,
+      "p": 84,
+      "shu": 29,
+      "wu": 24,
+      "yuan": 35
+     },
+     "res": {
+      "food": 211,
+      "wood": 871,
+      "iron": 924,
+      "scroll": 46
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 28,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 9,
+       "lv": 2,
+       "hero": "ganning"
+      },
+      {
+       "u": "shield",
+       "c": 20,
+       "lv": 2,
+       "hero": null
+      }
+     ],
+     "buildings": {
+      "c": 8,
+      "b": 5,
+      "s": 8
+     },
+     "stats": {
+      "cap": 101,
+      "wins": 101,
+      "losses": 2,
+      "battles": 120,
+      "ruins": 0,
+      "defends": 3,
+      "events": 0,
+      "captures": 1,
+      "enemyCap": 1
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 39,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 43.8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 44.4,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 44.1,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 106,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": 780,
+      "battlesByKind": {
+       "player": 104,
+       "ai": 16
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wei",
+     "pts": {
+      "p": 17730,
+      "dong": 1360,
+      "yuan": 1234,
+      "shu": 552,
+      "wu": 363
+     },
+     "rank": [
+      "p",
+      "dong",
+      "yuan",
+      "shu",
+      "wu"
+     ],
+     "tiles": {
+      "dong": 32,
+      "p": 193,
+      "shu": 12,
+      "wu": 9,
+      "yuan": 28
+     },
+     "res": {
+      "food": 3720,
+      "wood": 9963,
+      "iron": 6228,
+      "scroll": 40
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 258,
+       "lv": 3,
+       "hero": "ganning"
+      },
+      {
+       "u": "shield",
+       "c": 210,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 45,
+       "lv": 1,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 40,
+       "lv": 1,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 286,
+      "wins": 286,
+      "losses": 8,
+      "battles": 369,
+      "ruins": 0,
+      "defends": 14,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 102,
+      "commanders": 7
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 90.5,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 53.2,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 147.6,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 128.5,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 278,
+      "aiStrats": 8,
+      "cmdrBattles": 14,
+      "firstLoss": 780,
+      "battlesByKind": {
+       "player": 294,
+       "ai": 75
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "wei",
+     "pts": {
+      "p": 34913,
+      "dong": 961,
+      "yuan": 268,
+      "shu": 175,
+      "wu": 0
+     },
+     "rank": [
+      "p",
+      "dong",
+      "yuan",
+      "shu",
+      "wu"
+     ],
+     "tiles": {
+      "dong": 30,
+      "p": 250,
+      "shu": 6,
+      "yuan": 7
+     },
+     "res": {
+      "food": 19230,
+      "wood": 11990,
+      "iron": 15897,
+      "scroll": 115
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 602,
+       "lv": 4,
+       "hero": "ganning"
+      },
+      {
+       "u": "shield",
+       "c": 485,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 441,
+      "wins": 441,
+      "losses": 11,
+      "battles": 658,
+      "ruins": 33,
+      "defends": 65,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 206,
+      "commanders": 7
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 23.7,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 38.8,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 52.7,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 44.6,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 0,
+      "need": 240
+     },
+     "trace": [
+      [
+       2204,
+       "성도",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2204,
+       "성도",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2212,
+       "성도",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2212,
+       "성도",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2233,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2233,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2248,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2248,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2264,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2264,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2271,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2271,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2276,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2276,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2286,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2286,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2304,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2304,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2317,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2317,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2318,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2318,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2331,
+       "낙양",
+       "loss",
+       "wu",
+       "dong"
+      ],
+      [
+       2331,
+       "낙양",
+       "loss",
+       "wu",
+       "dong"
+      ],
+      [
+       2338,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2338,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2345,
+       "성도",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2345,
+       "성도",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2366,
+       "성도",
+       "loss",
+       "dong",
+       "yuan"
+      ],
+      [
+       2366,
+       "성도",
+       "loss",
+       "dong",
+       "yuan"
+      ],
+      [
+       2372,
+       "성도",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2372,
+       "성도",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2418,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2418,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2433,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2433,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2637,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2637,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2642,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2642,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 88,
+      "aiRuinWins": 57,
+      "playerStrats": 442,
+      "aiStrats": 8,
+      "cmdrBattles": 24,
+      "firstLoss": 780,
+      "battlesByKind": {
+       "player": 453,
+       "ai": 205
+      },
+      "relicGain": 33,
+      "relicLoss": 28,
+      "aiRelicGain": 11,
+      "holdStarts": 1
+     }
+    },
+    {
+     "clock": 2791,
+     "faction": "wei",
+     "pts": {
+      "p": 37125,
+      "shu": 0,
+      "wu": 0,
+      "dong": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "shu",
+      "wu",
+      "dong",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 294
+     },
+     "res": {
+      "food": 21966,
+      "wood": 14563,
+      "iron": 18308,
+      "scroll": 93
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 602,
+       "lv": 6,
+       "hero": "ganning"
+      },
+      {
+       "u": "shield",
+       "c": 485,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 33,
+       "lv": 4,
+       "hero": "guanyu"
+      },
+      {
+       "u": "shield",
+       "c": 33,
+       "lv": 4,
+       "hero": "taishici"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 462,
+      "wins": 462,
+      "losses": 13,
+      "battles": 686,
+      "ruins": 33,
+      "defends": 68,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 216,
+      "commanders": 7
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 42.3,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 38.8,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 60.5,
+       "alive": false
+      },
+      {
+       "id": "yuan",
+       "power": 49.9,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "모든 적 본진을 함락했습니다!"
+     },
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 91,
+      "need": 240
+     },
+     "trace": [
+      [
+       2204,
+       "성도",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2204,
+       "성도",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2212,
+       "성도",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2212,
+       "성도",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2233,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2233,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2248,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2248,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2264,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2264,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2271,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2271,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2276,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2276,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2286,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2286,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2304,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2304,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2317,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2317,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2318,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2318,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2331,
+       "낙양",
+       "loss",
+       "wu",
+       "dong"
+      ],
+      [
+       2331,
+       "낙양",
+       "loss",
+       "wu",
+       "dong"
+      ],
+      [
+       2338,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2338,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2345,
+       "성도",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2345,
+       "성도",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2366,
+       "성도",
+       "loss",
+       "dong",
+       "yuan"
+      ],
+      [
+       2366,
+       "성도",
+       "loss",
+       "dong",
+       "yuan"
+      ],
+      [
+       2372,
+       "성도",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2372,
+       "성도",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2418,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2418,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2433,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2433,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2637,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2637,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2642,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2642,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 91,
+      "aiRuinWins": 59,
+      "playerStrats": 459,
+      "aiStrats": 8,
+      "cmdrBattles": 28,
+      "firstLoss": 780,
+      "battlesByKind": {
+       "player": 475,
+       "ai": 211
+      },
+      "relicGain": 33,
+      "relicLoss": 28,
+      "aiRelicGain": 11,
+      "holdStarts": 1
+     }
+    }
+   ],
+   "final": {
+    "clock": 2791,
+    "faction": "wei",
+    "pts": {
+     "p": 37125,
+     "shu": 0,
+     "wu": 0,
+     "dong": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "shu",
+     "wu",
+     "dong",
+     "yuan"
+    ],
+    "tiles": {
+     "p": 294
+    },
+    "res": {
+     "food": 21966,
+     "wood": 14563,
+     "iron": 18308,
+     "scroll": 93
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 602,
+      "lv": 6,
+      "hero": "ganning"
+     },
+     {
+      "u": "shield",
+      "c": 485,
+      "lv": 4,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 33,
+      "lv": 4,
+      "hero": "guanyu"
+     },
+     {
+      "u": "shield",
+      "c": 33,
+      "lv": 4,
+      "hero": "taishici"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 462,
+     "wins": 462,
+     "losses": 13,
+     "battles": 686,
+     "ruins": 33,
+     "defends": 68,
+     "events": 0,
+     "captures": 10,
+     "enemyCap": 216,
+     "commanders": 7
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 42.3,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 38.8,
+      "alive": false
+     },
+     {
+      "id": "dong",
+      "power": 60.5,
+      "alive": false
+     },
+     {
+      "id": "yuan",
+      "power": 49.9,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "모든 적 본진을 함락했습니다!"
+    },
+    "relics": [
+     {
+      "n": "낙양",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "허창",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "성도",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "건업",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "적벽",
+      "o": "p",
+      "rl": 10
+     }
+    ],
+    "hold": {
+     "team": "p",
+     "t": 91,
+     "need": 240
+    },
+    "trace": [
+     [
+      2204,
+      "성도",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2204,
+      "성도",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2212,
+      "성도",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2212,
+      "성도",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2233,
+      "낙양",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2233,
+      "낙양",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2248,
+      "낙양",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2248,
+      "낙양",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2264,
+      "허창",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2264,
+      "허창",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2271,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2271,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2276,
+      "허창",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2276,
+      "허창",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2286,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2286,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2304,
+      "허창",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2304,
+      "허창",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2317,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2317,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2318,
+      "허창",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2318,
+      "허창",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2331,
+      "낙양",
+      "loss",
+      "wu",
+      "dong"
+     ],
+     [
+      2331,
+      "낙양",
+      "loss",
+      "wu",
+      "dong"
+     ],
+     [
+      2338,
+      "낙양",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2338,
+      "낙양",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2345,
+      "성도",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2345,
+      "성도",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2366,
+      "성도",
+      "loss",
+      "dong",
+      "yuan"
+     ],
+     [
+      2366,
+      "성도",
+      "loss",
+      "dong",
+      "yuan"
+     ],
+     [
+      2372,
+      "성도",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2372,
+      "성도",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2418,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2418,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2433,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2433,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2637,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2637,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2642,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2642,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ]
+    ],
+    "ext": {
+     "aiRuinBattles": 91,
+     "aiRuinWins": 59,
+     "playerStrats": 459,
+     "aiStrats": 8,
+     "cmdrBattles": 28,
+     "firstLoss": 780,
+     "battlesByKind": {
+      "player": 475,
+      "ai": 211
+     },
+     "relicGain": 33,
+     "relicLoss": 28,
+     "aiRelicGain": 11,
+     "holdStarts": 1
+    }
+   }
+  },
+  {
+   "faction": "wei",
+   "seed": 303,
+   "timeline": [
+    {
+     "clock": 0,
+     "faction": "wei",
+     "pts": {
+      "shu": 92,
+      "wu": 82,
+      "dong": 82,
+      "yuan": 82,
+      "p": 65
+     },
+     "rank": [
+      "shu",
+      "wu",
+      "dong",
+      "yuan",
+      "p"
+     ],
+     "tiles": {
+      "dong": 5,
+      "p": 5,
+      "shu": 5,
+      "wu": 5,
+      "yuan": 5
+     },
+     "res": {
+      "food": 220,
+      "wood": 220,
+      "iron": 130,
+      "scroll": 18
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 12,
+       "lv": 1,
+       "hero": "hahoudun"
+      }
+     ],
+     "buildings": {
+      "c": 1,
+      "b": 1,
+      "s": 1
+     },
+     "stats": {
+      "cap": 0,
+      "wins": 0,
+      "losses": 0,
+      "battles": 0,
+      "ruins": 0,
+      "defends": 0,
+      "events": 0,
+      "captures": 0
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 8,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 0,
+      "aiStrats": 0,
+      "cmdrBattles": 0,
+      "firstLoss": null,
+      "battlesByKind": {},
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 900,
+     "faction": "wei",
+     "pts": {
+      "p": 9285,
+      "dong": 1085,
+      "yuan": 749,
+      "wu": 606,
+      "shu": 449
+     },
+     "rank": [
+      "p",
+      "dong",
+      "yuan",
+      "wu",
+      "shu"
+     ],
+     "tiles": {
+      "dong": 34,
+      "p": 115,
+      "shu": 16,
+      "wu": 21,
+      "yuan": 26
+     },
+     "res": {
+      "food": 1171,
+      "wood": 177,
+      "iron": 3073,
+      "scroll": 37
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 76,
+       "lv": 2,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 78,
+       "lv": 2,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 30,
+       "lv": 1,
+       "hero": "jangbi"
+      }
+     ],
+     "buildings": {
+      "c": 7,
+      "b": 6,
+      "s": 7
+     },
+     "stats": {
+      "cap": 137,
+      "wins": 137,
+      "losses": 4,
+      "battles": 159,
+      "ruins": 0,
+      "defends": 8,
+      "events": 0,
+      "captures": 7,
+      "enemyCap": 19,
+      "commanders": 3
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 32.3,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 44,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 48.9,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 29.7,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 150,
+      "aiStrats": 4,
+      "cmdrBattles": 5,
+      "firstLoss": 549,
+      "battlesByKind": {
+       "player": 141,
+       "ai": 18
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 1800,
+     "faction": "wei",
+     "pts": {
+      "p": 17610,
+      "dong": 885,
+      "yuan": 819,
+      "wu": 554,
+      "shu": 392
+     },
+     "rank": [
+      "p",
+      "dong",
+      "yuan",
+      "wu",
+      "shu"
+     ],
+     "tiles": {
+      "p": 172,
+      "dong": 15,
+      "shu": 11,
+      "wu": 14,
+      "yuan": 18
+     },
+     "res": {
+      "food": 6503,
+      "wood": 10214,
+      "iron": 10271,
+      "scroll": 17
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 203,
+       "lv": 3,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 179,
+       "lv": 3,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 3,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 290,
+      "wins": 290,
+      "losses": 13,
+      "battles": 400,
+      "ruins": 0,
+      "defends": 22,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 125,
+      "commanders": 3
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 55.5,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 78.4,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 156.3,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 109.8,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": null,
+       "rl": 2
+      },
+      {
+       "n": "허창",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "성도",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "건업",
+       "o": null,
+       "rl": 1
+      },
+      {
+       "n": "적벽",
+       "o": null,
+       "rl": 1
+      }
+     ],
+     "hold": {
+      "team": null,
+      "t": 0,
+      "need": 300
+     },
+     "trace": [],
+     "ext": {
+      "aiRuinBattles": 0,
+      "aiRuinWins": 0,
+      "playerStrats": 309,
+      "aiStrats": 4,
+      "cmdrBattles": 15,
+      "firstLoss": 549,
+      "battlesByKind": {
+       "player": 303,
+       "ai": 97
+      },
+      "relicGain": 0,
+      "relicLoss": 0,
+      "aiRelicGain": 0,
+      "holdStarts": 0
+     }
+    },
+    {
+     "clock": 2700,
+     "faction": "wei",
+     "pts": {
+      "p": 34470,
+      "wu": 355,
+      "dong": 341,
+      "yuan": 271,
+      "shu": 191
+     },
+     "rank": [
+      "p",
+      "wu",
+      "dong",
+      "yuan",
+      "shu"
+     ],
+     "tiles": {
+      "p": 219,
+      "dong": 10,
+      "shu": 7,
+      "wu": 12,
+      "yuan": 7
+     },
+     "res": {
+      "food": 20907,
+      "wood": 9397,
+      "iron": 13168,
+      "scroll": 43
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 686,
+       "lv": 5,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 458,
+       "lv": 4,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 55,
+       "lv": 2,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 446,
+      "wins": 446,
+      "losses": 24,
+      "battles": 701,
+      "ruins": 39,
+      "defends": 68,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 225,
+      "commanders": 3
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 27.6,
+       "alive": true
+      },
+      {
+       "id": "wu",
+       "power": 43.9,
+       "alive": true
+      },
+      {
+       "id": "dong",
+       "power": 45.2,
+       "alive": true
+      },
+      {
+       "id": "yuan",
+       "power": 45.2,
+       "alive": true
+      }
+     ],
+     "over": null,
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 0,
+      "need": 240
+     },
+     "trace": [
+      [
+       2384,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2397,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2397,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2397,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2414,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2414,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2414,
+       "낙양",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2427,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2427,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2427,
+       "낙양",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2445,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2445,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2445,
+       "허창",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2457,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2457,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2457,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2457,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2457,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2457,
+       "허창",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2465,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2465,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2465,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2569,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2569,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2569,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 87,
+      "aiRuinWins": 59,
+      "playerStrats": 476,
+      "aiStrats": 4,
+      "cmdrBattles": 30,
+      "firstLoss": 549,
+      "battlesByKind": {
+       "player": 471,
+       "ai": 230
+      },
+      "relicGain": 39,
+      "relicLoss": 34,
+      "aiRelicGain": 10,
+      "holdStarts": 1
+     }
+    },
+    {
+     "clock": 2932,
+     "faction": "wei",
+     "pts": {
+      "p": 37410,
+      "shu": 0,
+      "wu": 0,
+      "dong": 0,
+      "yuan": 0
+     },
+     "rank": [
+      "p",
+      "shu",
+      "wu",
+      "dong",
+      "yuan"
+     ],
+     "tiles": {
+      "p": 255
+     },
+     "res": {
+      "food": 28864,
+      "wood": 16493,
+      "iron": 17894,
+      "scroll": 29
+     },
+     "squads": [
+      {
+       "u": "shield",
+       "c": 746,
+       "lv": 5,
+       "hero": "taishici"
+      },
+      {
+       "u": "shield",
+       "c": 458,
+       "lv": 4,
+       "hero": "jangbi"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "hahoudun"
+      },
+      {
+       "u": "shield",
+       "c": 60,
+       "lv": 4,
+       "hero": "zhaoyun"
+      }
+     ],
+     "buildings": {
+      "c": 10,
+      "b": 10,
+      "s": 10
+     },
+     "stats": {
+      "cap": 504,
+      "wins": 504,
+      "losses": 26,
+      "battles": 788,
+      "ruins": 43,
+      "defends": 80,
+      "events": 0,
+      "captures": 10,
+      "enemyCap": 265,
+      "commanders": 3
+     },
+     "ai": [
+      {
+       "id": "shu",
+       "power": 42.4,
+       "alive": false
+      },
+      {
+       "id": "wu",
+       "power": 63.6,
+       "alive": false
+      },
+      {
+       "id": "dong",
+       "power": 81.5,
+       "alive": false
+      },
+      {
+       "id": "yuan",
+       "power": 82.5,
+       "alive": false
+      }
+     ],
+     "over": {
+      "win": true,
+      "why": "모든 적 본진을 함락했습니다!"
+     },
+     "relics": [
+      {
+       "n": "낙양",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "허창",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "성도",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "건업",
+       "o": "p",
+       "rl": 10
+      },
+      {
+       "n": "적벽",
+       "o": "p",
+       "rl": 10
+      }
+     ],
+     "hold": {
+      "team": "p",
+      "t": 232,
+      "need": 240
+     },
+     "trace": [
+      [
+       2569,
+       "낙양",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2577,
+       "낙양",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2659,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2671,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2672,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2684,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2755,
+       "허창",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2755,
+       "허창",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2755,
+       "허창",
+       "loss",
+       "shu",
+       "p"
+      ],
+      [
+       2766,
+       "허창",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2766,
+       "허창",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2766,
+       "허창",
+       "gain",
+       "",
+       "shu"
+      ],
+      [
+       2802,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2802,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2802,
+       "허창",
+       "loss",
+       "dong",
+       "p"
+      ],
+      [
+       2820,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2820,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2820,
+       "허창",
+       "gain",
+       "",
+       "dong"
+      ],
+      [
+       2826,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2826,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2826,
+       "낙양",
+       "loss",
+       "yuan",
+       "p"
+      ],
+      [
+       2839,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2839,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2839,
+       "낙양",
+       "gain",
+       "",
+       "yuan"
+      ],
+      [
+       2889,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2889,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2889,
+       "건업",
+       "loss",
+       "wu",
+       "p"
+      ],
+      [
+       2898,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2898,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ],
+      [
+       2898,
+       "건업",
+       "gain",
+       "",
+       "wu"
+      ]
+     ],
+     "ext": {
+      "aiRuinBattles": 102,
+      "aiRuinWins": 68,
+      "playerStrats": 527,
+      "aiStrats": 4,
+      "cmdrBattles": 36,
+      "firstLoss": 549,
+      "battlesByKind": {
+       "player": 530,
+       "ai": 258
+      },
+      "relicGain": 43,
+      "relicLoss": 38,
+      "aiRelicGain": 10,
+      "holdStarts": 1
+     }
+    }
+   ],
+   "final": {
+    "clock": 2932,
+    "faction": "wei",
+    "pts": {
+     "p": 37410,
+     "shu": 0,
+     "wu": 0,
+     "dong": 0,
+     "yuan": 0
+    },
+    "rank": [
+     "p",
+     "shu",
+     "wu",
+     "dong",
+     "yuan"
+    ],
+    "tiles": {
+     "p": 255
+    },
+    "res": {
+     "food": 28864,
+     "wood": 16493,
+     "iron": 17894,
+     "scroll": 29
+    },
+    "squads": [
+     {
+      "u": "shield",
+      "c": 746,
+      "lv": 5,
+      "hero": "taishici"
+     },
+     {
+      "u": "shield",
+      "c": 458,
+      "lv": 4,
+      "hero": "jangbi"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 4,
+      "hero": "hahoudun"
+     },
+     {
+      "u": "shield",
+      "c": 60,
+      "lv": 4,
+      "hero": "zhaoyun"
+     }
+    ],
+    "buildings": {
+     "c": 10,
+     "b": 10,
+     "s": 10
+    },
+    "stats": {
+     "cap": 504,
+     "wins": 504,
+     "losses": 26,
+     "battles": 788,
+     "ruins": 43,
+     "defends": 80,
+     "events": 0,
+     "captures": 10,
+     "enemyCap": 265,
+     "commanders": 3
+    },
+    "ai": [
+     {
+      "id": "shu",
+      "power": 42.4,
+      "alive": false
+     },
+     {
+      "id": "wu",
+      "power": 63.6,
+      "alive": false
+     },
+     {
+      "id": "dong",
+      "power": 81.5,
+      "alive": false
+     },
+     {
+      "id": "yuan",
+      "power": 82.5,
+      "alive": false
+     }
+    ],
+    "over": {
+     "win": true,
+     "why": "모든 적 본진을 함락했습니다!"
+    },
+    "relics": [
+     {
+      "n": "낙양",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "허창",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "성도",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "건업",
+      "o": "p",
+      "rl": 10
+     },
+     {
+      "n": "적벽",
+      "o": "p",
+      "rl": 10
+     }
+    ],
+    "hold": {
+     "team": "p",
+     "t": 232,
+     "need": 240
+    },
+    "trace": [
+     [
+      2569,
+      "낙양",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2577,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2577,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2577,
+      "낙양",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2659,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2659,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2659,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2671,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2671,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2671,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2672,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2672,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2672,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2684,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2684,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2684,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2755,
+      "허창",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2755,
+      "허창",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2755,
+      "허창",
+      "loss",
+      "shu",
+      "p"
+     ],
+     [
+      2766,
+      "허창",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2766,
+      "허창",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2766,
+      "허창",
+      "gain",
+      "",
+      "shu"
+     ],
+     [
+      2802,
+      "허창",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2802,
+      "허창",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2802,
+      "허창",
+      "loss",
+      "dong",
+      "p"
+     ],
+     [
+      2820,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2820,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2820,
+      "허창",
+      "gain",
+      "",
+      "dong"
+     ],
+     [
+      2826,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2826,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2826,
+      "낙양",
+      "loss",
+      "yuan",
+      "p"
+     ],
+     [
+      2839,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2839,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2839,
+      "낙양",
+      "gain",
+      "",
+      "yuan"
+     ],
+     [
+      2889,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2889,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2889,
+      "건업",
+      "loss",
+      "wu",
+      "p"
+     ],
+     [
+      2898,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2898,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ],
+     [
+      2898,
+      "건업",
+      "gain",
+      "",
+      "wu"
+     ]
+    ],
+    "ext": {
+     "aiRuinBattles": 102,
+     "aiRuinWins": 68,
+     "playerStrats": 527,
+     "aiStrats": 4,
+     "cmdrBattles": 36,
+     "firstLoss": 549,
+     "battlesByKind": {
+      "player": 530,
+      "ai": 258
+     },
+     "relicGain": 43,
+     "relicLoss": 38,
+     "aiRelicGain": 10,
+     "holdStarts": 1
+    }
+   }
+  }
+ ],
+ "errors": []
+}
