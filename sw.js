@@ -1,8 +1,8 @@
 /*! 삼국지 꼬마 영지전 — 서비스 워커 (오프라인 캐시) */
-const CACHE = 'yj-v3';
+const CACHE = 'yj-v4';
 const ASSETS = [
-  './', './index.html', './css/style.css?v=3',
-  './js/data.js?v=3', './js/engine.js?v=3', './js/ui.js?v=3', './js/main.js?v=3',
+  './', './index.html', './css/style.css?v=4',
+  './js/data.js?v=4', './js/engine.js?v=4', './js/ui.js?v=4', './js/main.js?v=4',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/portraits/liubei.webp', './assets/portraits/guanyu.webp', './assets/portraits/lvbu.webp',
