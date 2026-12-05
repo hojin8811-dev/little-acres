@@ -669,6 +669,22 @@
       return { unit, count, level, name: `${tt.name} 수비대`, garrison: true };
     }
 
+    squadPower(sq) {
+      if (!sq) return 0;
+      const U = YD.UNITS[sq.unit];
+      let p = sq.count * (U.hp * 0.30 + U.atk * 1.5) * (1 + (sq.level - 1) * 0.1);
+      if (sq.hp != null) p *= Math.max(0.2, sq.hp / (sq.count * this.hpPer(sq)));
+      const h = sq.hero ? YD.HEROES.find(x => x.id === sq.hero) : null;
+      if (h && h.passive) p *= 1.15;
+      return Math.round(p);
+    }
+    tilePower(x, y) {
+      const t = this.tile(x, y); if (!t) return 0;
+      const d = this.tileDefenseForce(t, x, y);
+      const U = YD.UNITS[d.unit];
+      return Math.round(d.count * (U.hp * 0.30 + U.atk * 1.5) * (1 + (d.level - 1) * 0.1));
+    }
+
     canAttack(sq, x, y) {
       if (!sq || sq.state !== 'idle' || sq.march) return { ok: false, why: '출진 가능한 부대가 없습니다' };
       const t = this.tile(x, y);
@@ -709,7 +725,7 @@
     resolveArrival(sq) {
       const m = sq.march;
       const x = m.to.x, y = m.to.y;
-      sq.x = x; sq.y = y; sq.march = null; sq.state = 'idle';
+      sq.x = x; sq.y = y; sq.march = null; sq.state = 'battle';
       const tile = this.tile(x, y);
       const def = this.tileDefenseForce(tile, x, y);
       const atkForce = {
@@ -769,6 +785,7 @@
         sq.x = home.x; sq.y = home.y; sq.state = 'idle';
         this.pushLog(`공격 실패 — 병사 ${Math.round(sq.count / 0.55)}명 중 ${sq.count}명 생환, 본진 후퇴`, 'lose');
       }
+      sq.state = 'idle';
       this.emit('change');
       this.checkEnd();
     }

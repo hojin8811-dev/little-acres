@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="삼국지-꼬마영지전">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -95,12 +95,12 @@
           <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcSub"></span></div>
           <div class="bc-side">
             <span class="bc-name" id="bcAName">아군</span>
-            <div class="bc-bar"><i id="bcABar"></i></div>
+            <div class="bc-bars"><div class="bc-bar"><i id="bcABar"></i></div><div class="bc-rage"><i id="bcARage"></i></div></div>
             <span class="bc-hp" id="bcAHp">0</span>
           </div>
           <div class="bc-side">
             <span class="bc-name" id="bcBName">적군</span>
-            <div class="bc-bar foe"><i id="bcBBar"></i></div>
+            <div class="bc-bars"><div class="bc-bar foe"><i id="bcBBar"></i></div><div class="bc-rage foe"><i id="bcBRage"></i></div></div>
             <span class="bc-hp" id="bcBHp">0</span>
           </div>
           <div class="bc-skill" id="bcSkill"></div>
@@ -121,6 +121,7 @@
             <span id="tileDef">수비 6</span>
             <span id="tileYield">생산 없음</span>
           </div>
+          <div class="tc-power" id="tilePower"></div>
           <div class="tc-actions">
             <button class="btn btn-primary btn-sm" id="btnSend">⚔ 출진</button>
             <button class="btn btn-ghost btn-sm" id="btnRuinUp" hidden>🏛 증축</button>
@@ -128,6 +129,7 @@
           </div>
         </div>
 
+        <div id="pauseTag" hidden>⏸ 일시정지</div>
         <div id="zoomCtl">
           <button id="zoomIn">＋</button>
           <button id="zoomOut">－</button>
@@ -159,9 +161,9 @@
   </div>
 </div>
 
-<script src="js/data.js?v=1"></script>
-<script src="js/engine.js?v=1"></script>
-<script src="js/ui.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>

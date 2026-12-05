@@ -209,8 +209,21 @@
 
     const sq = g.activeSquad();
     const can = sq ? g.canAttack(sq, x, y) : { ok: false, why: '부대 없음' };
-    const btn = $('#btnSend');
     const isMine = sum.owner === 'p';
+    // 전투력 비교
+    const pw = $('#tilePower');
+    if (pw) {
+      if (isMine) { pw.innerHTML = '<span class="good">내 영지</span>'; }
+      else {
+        const mine = g.squadPower(sq), theirs = g.tilePower(x, y);
+        const ratio = theirs ? mine / theirs : 9;
+        const cls = ratio >= 1.35 ? 'good' : ratio >= 0.85 ? 'even' : 'bad';
+        const word = ratio >= 1.35 ? '우세' : ratio >= 0.85 ? '박빙' : '열세';
+        pw.innerHTML = `전투력 <b>${num(mine)}</b> : <b>${num(theirs)}</b> <span class="${cls}">${word}</span>`;
+      }
+    }
+    const btn = $('#btnSend');
+
     btn.hidden = isMine;
     btn.disabled = !can.ok;
     btn.textContent = sq ? (can.ok ? `⚔ 출진 (${YD.UNITS[sq.unit].name})` : '⚔ 출진 불가') : '⚔ 부대 없음';
@@ -249,6 +262,8 @@
     $('#btnPause').classList.toggle('on', !!s.paused);
     $('#btnPause').textContent = s.paused ? '▶' : '⏸';
     $('#btnPause').title = s.paused ? '재개' : '일시정지';
+    const pt = $('#pauseTag');
+    if (pt) pt.hidden = !s.paused;
     if (UI.sel) UI.updateTileCard();
     UI.updateBattleCard();
     if (!UI._fbAt || now - UI._fbAt > 600) { UI._fbAt = now; UI.renderFactions(); }
@@ -281,7 +296,7 @@
     m.className = 'ml ' + (entry.cls || '');
     m.textContent = entry.text;
     mini.appendChild(m);
-    while (mini.children.length > 3) mini.removeChild(mini.firstChild);
+    while (mini.children.length > 2) mini.removeChild(mini.firstChild);
     setTimeout(() => { if (m.parentNode) m.remove(); }, 5200);
   };
 
@@ -650,6 +665,10 @@
       if (!card.hidden && UI.battleHideAt && performance.now() > UI.battleHideAt) card.hidden = true;
       return;
     }
+    if (b.done) {
+      if (!UI.battleHideAt) UI.battleHideAt = performance.now() + 1800;
+      else if (performance.now() > UI.battleHideAt) { card.hidden = true; return; }
+    }
     card.hidden = false;
     const tl = b.tl, t = Math.min(b.t || 0, tl.dur);
     const fr = tl.frames[Math.min(tl.frames.length - 1, Math.floor(t / 0.1))] || tl.frames[tl.frames.length - 1];
@@ -664,6 +683,8 @@
     $('#bcBName').textContent = tl.b.icon + ' ' + tl.b.name;
     $('#bcABar').style.width = Math.max(0, ar * 100).toFixed(1) + '%';
     $('#bcBBar').style.width = Math.max(0, br * 100).toFixed(1) + '%';
+    $('#bcARage').style.width = Math.min(100, fr.ar) + '%';
+    $('#bcBRage').style.width = Math.min(100, fr.br) + '%';
     $('#bcAHp').textContent = Math.max(0, Math.round(fr.ah));
     $('#bcBHp').textContent = Math.max(0, Math.round(fr.bh));
     $('#bcTitle').textContent = b.done ? (tl.winner === 'a' ? '승리!' : '패배…') : '교전 중';
@@ -671,8 +692,15 @@
     const lines = tl.log.filter(l => l.t <= t);
     const last = lines[lines.length - 1];
     $('#bcSkill').textContent = last ? last.text : '';
-    if (b.done && !UI.battleHideAt) {
-      UI.battleHideAt = performance.now() + 1600;
+    // 분노 스킬 이펙트
+    const evs = tl.events.filter(e => e.type === 'skill' && e.t <= t);
+    if (!b._fxN) b._fxN = 0;
+    while (b._fxN < evs.length) {
+      const e = evs[b._fxN++];
+      if (e.side === 'a') UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: '분노!', color: '#ffd166' });
+    }
+    if (b.done && !b._flashed) {
+      b._flashed = true;
       UI.flashTile(b.x, b.y, tl.winner === 'a');
     }
   };
@@ -834,6 +862,16 @@
         ctx.strokeStyle = hexA(f.good ? '#8ef0bb' : '#ff8a7a', 1 - k);
         ctx.lineWidth = Math.max(1, tp * 0.1);
         ctx.beginPath(); ctx.arc(px, py, tp * (0.3 + k * 0.7), 0, Math.PI * 2); ctx.stroke();
+      } else if (f.k === 'text') {
+        const px = o.x + (f.x + 0.5) * tp, py = o.y + (f.y + 0.2) * tp - k * tp * 1.1;
+        ctx.font = `700 ${Math.max(8, Math.round(tp * 0.5))}px 'Jua',sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 3;
+        ctx.strokeText(f.text, px, py);
+        ctx.fillStyle = f.color || '#ffd166';
+        ctx.fillText(f.text, px, py);
+        ctx.globalAlpha = 1;
       } else if (f.k === 'spark') {
         const px = o.x + (f.x + f.vx * k) * tp, py = o.y + (f.y + (f.vy * k + 0.35 * k * k)) * tp;
         ctx.fillStyle = hexA(f.good ? '#ffe6a2' : '#ff9a8a', 1 - k);
