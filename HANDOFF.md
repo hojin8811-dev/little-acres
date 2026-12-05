@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=6 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v6_check.py` **132/132 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로), `scripts/v6_live.py` 라이브 검증, 스크린샷 `preview/v6/` |
+| 검증 | `scripts/v6_check.py` **132/132 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v6_live.py` **27/27 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v6/` |
 | 밸런스 | `scripts/sim_v6_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v6/balance.json` · `BALANCE.md` (30분 편차 **29.7%**, 목표 30% 이내) |
 | 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 2.5초 자동 저장 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
