@@ -1,13 +1,17 @@
-/*! 삼국지 꼬마 영지전 v2 — 서비스 워커 (오프라인 캐시) */
-const CACHE = 'yj-v2';
+/*! 삼국지 꼬마 영지전 v3 — 서비스 워커 (오프라인 캐시) */
+const CACHE = 'yj-v3';
 const ASSETS = [
-  './', './index.html', './css/style.css?v=2',
-  './js/data.js?v=2', './js/meta.js?v=2', './js/engine.js?v=2',
-  './js/sfx.js?v=2', './js/battlefx.js?v=2', './js/ui.js?v=2', './js/main.js?v=2',
+  './', './index.html', './css/style.css?v=3',
+  './js/data.js?v=3', './js/meta.js?v=3', './js/engine.js?v=3',
+  './js/sfx.js?v=3', './js/battlefx.js?v=3', './js/ui.js?v=3', './js/main.js?v=3',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/portraits/liubei.webp', './assets/portraits/guanyu.webp', './assets/portraits/lvbu.webp',
-  './assets/sprites/liubei.webp', './assets/sprites/guanyu.webp', './assets/sprites/lvbu.webp'
+  './assets/sprites/liubei.webp', './assets/sprites/guanyu.webp', './assets/sprites/lvbu.webp',
+  './assets/units/shield.webp', './assets/units/shield_atk.webp',
+  './assets/units/spear.webp', './assets/units/spear_atk.webp',
+  './assets/units/bow.webp', './assets/units/bow_atk.webp',
+  './assets/units/cavalry.webp', './assets/units/cavalry_atk.webp'
 ];
 
 self.addEventListener('install', e => {

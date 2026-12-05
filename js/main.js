@@ -118,6 +118,7 @@
       };
       const nodes = document.querySelectorAll('#scrGame *, #scrTitle *, #modal *');
       nodes.forEach(el => {
+        if (el.closest && el.closest('#skillCutin')) return;   // 연출 오버레이는 화면 밖으로 뻗는 것이 정상
         if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
         if (inScroll(el)) return;
         const r = el.getBoundingClientRect();

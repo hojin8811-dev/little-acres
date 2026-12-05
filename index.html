@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#12161f">
+<meta name="theme-color" content="#1a120a">
 <meta name="description" content="삼국지-꼬마영지전 — 한 판 60분, 사계절 영지 쟁탈 픽셀 전략">
 <title>삼국지-꼬마영지전 — 사계절 영지 쟁탈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="삼국지-꼬마영지전">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -25,18 +25,21 @@
     <div class="title-bg"></div>
     <div class="title-inner">
       <div class="title-copy">
-        <p class="title-kicker">삼국지 · 사계절 영지 쟁탈</p>
-        <h1 class="title-logo"><span>삼국지-꼬마</span><span class="t2">영지전</span></h1>
-        <p class="title-sub">한 판 60분 · 봄여름가을겨울 · 유적을 차지하라</p>
+        <div class="title-head">
+          <p class="title-kicker">삼국지 · 사계절 영지 쟁탈</p>
+          <h1 class="title-logo"><span>삼국지-꼬마</span><span class="t2">영지전</span></h1>
+          <p class="title-sub">한 판 60분 · 봄여름가을겨울 · 유적을 차지하라</p>
+        </div>
         <div class="title-btns">
           <button class="btn btn-primary" id="btnNew">⚔ 새 게임</button>
           <button class="btn btn-ghost" id="btnContinue" hidden>📜 이어하기</button>
           <button class="btn btn-ghost" id="btnShop">🏆 공적 상점</button>
           <button class="btn btn-ghost" id="btnCodex">📖 도감</button>
-          <button class="btn btn-mini" id="btnHelp">❓ 게임 안내</button>
+          <button class="btn btn-mini" id="btnHelp">❓ 규칙</button>
         </div>
-        <p class="title-merit" id="titleMerit"></p>
+        <p class="title-pick">다섯 세력 · 낙양을 두고 겨루는 60분</p>
         <div class="title-lords" id="titleLords"></div>
+        <p class="title-merit" id="titleMerit"></p>
         <p class="title-foot" id="titleSaveInfo"></p>
       </div>
       <div class="title-art">
@@ -46,7 +49,7 @@
         <div class="art-flag">촉</div>
       </div>
     </div>
-    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전</p>
+    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전 · v3</p>
   </section>
 
   <!-- ===================== 게임 ===================== -->
@@ -111,6 +114,15 @@
           <div class="bc-skill" id="bcSkill"></div>
         </div>
 
+        <!-- 분노 스킬 컷인 (지도 위 연출) -->
+        <div id="skillCutin" hidden>
+          <div class="sc-rays"></div>
+          <div class="sc-banner"></div>
+          <img id="scPortrait" alt="">
+          <div class="sc-text"><b id="scName"></b><span id="scSkill"></span></div>
+          <div class="sc-slash"></div>
+        </div>
+
         <!-- 선택 타일 카드 -->
         <div id="tileCard" hidden>
           <div class="tc-top">
@@ -130,6 +142,7 @@
           <div class="tc-event" id="tileEvent" hidden></div>
           <div class="tc-actions">
             <button class="btn btn-primary btn-sm" id="btnSend">⚔ 출진</button>
+            <button class="btn btn-ghost btn-sm" id="btnJoint" hidden>🔗 합동 출진</button>
             <button class="btn btn-ghost btn-sm" id="btnDefend" hidden>🛡 주둔</button>
             <button class="btn btn-ghost btn-sm" id="btnRuinUp" hidden>🏛 증축</button>
             <button class="btn btn-ghost btn-sm" id="btnFort" hidden>🚩 요새</button>
@@ -137,6 +150,13 @@
         </div>
 
         <div id="pauseTag" hidden>⏸ 일시정지</div>
+
+        <!-- v3 · 4단계 튜토리얼 -->
+        <div id="tutBox" hidden>
+          <div class="tut-top"><span id="tutStep">1 / 4</span><b id="tutTitle"></b><button id="tutSkip" title="건너뛰기">건너뛰기 ✕</button></div>
+          <p id="tutText"></p>
+          <div class="tut-foot"><span id="tutHint"></span><button class="btn btn-primary btn-sm" id="tutNext">다음 →</button></div>
+        </div>
         <div id="alarmBanner" hidden>
           <span class="ab-icon">⚠</span>
           <span class="ab-text" id="alarmText"></span>
@@ -173,12 +193,12 @@
   </div>
 </div>
 
-<script src="js/data.js?v=2"></script>
-<script src="js/meta.js?v=2"></script>
-<script src="js/engine.js?v=2"></script>
-<script src="js/sfx.js?v=2"></script>
-<script src="js/battlefx.js?v=2"></script>
-<script src="js/ui.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/meta.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/sfx.js?v=3"></script>
+<script src="js/battlefx.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

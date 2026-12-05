@@ -33,6 +33,8 @@
     UI.ctx = UI.canvas.getContext('2d');
     UI.battleCanvas = $('#bcField');
     UI.alarm = null;
+    UI.preload();
+    UI.setSeasonSkin();
     UI.resize();
     global.addEventListener('resize', UI.resize);
     global.addEventListener('orientationchange', () => setTimeout(UI.resize, 120));
@@ -54,7 +56,11 @@
     game.on('defendWin', () => { YJSfx.play('capture'); UI.toast('🛡 적 행군을 격퇴했습니다!', false); });
     game.on('eventSpawn', () => { YJSfx.play('event'); UI.toast('🎲 돌발 이벤트가 나타났습니다', false); });
     game.on('eventDone', r => UI.onEventDone(r));
-    game.on('heroUnlock', h => { YJSfx.play('capture'); UI.toast(`🎖 ${h.name}이(가) 합류했습니다!`, false); });
+    game.on('heroUnlock', (h, put) => {
+      YJSfx.play('capture');
+      UI.toast(put ? `🎖 ${h.name} → ${put.text} 배치 완료!` : `🎖 ${h.name} 합류! (부대 없음 — [부대] 탭에서 영웅 배치)`, false);
+      if (UI.tab === 'army' || UI.tab === 'hero') UI.renderPanel();
+    });
     global.addEventListener('yj:data', () => { UI.renderPanel(); });
 
     UI.bindSound();
@@ -72,7 +78,7 @@
     UI.canvas.height = Math.max(1, Math.round(UI.h * UI.dpr));
     UI.canvas.style.width = UI.w + 'px';
     UI.canvas.style.height = UI.h + 'px';
-    UI.fit = Math.max(9, Math.min(UI.w / YJEngine.W, UI.h / YJEngine.H));
+    UI.fit = Math.max(9, Math.min(UI.w / (YJEngine.W + 1), UI.h / (YJEngine.H + 1)));
   };
 
   /* ================= 이벤트 바인딩 ================= */
@@ -80,9 +86,10 @@
     $('#btnNew').onclick = () => {
       if (UI.game.hasSave()) {
         UI.confirm('새로 시작할까요?', '저장된 영지가 지워집니다.', () => {
-          UI.game.wipeSave(); UI.game.newGame(); UI.startGame();
+          UI.game.wipeSave(); UI.game.newGame(); UI.startGame(); UI.tutStart();
         });
       } else { UI.game.newGame(); UI.startGame(); }
+      UI.tutStart();
     };
     $('#btnContinue').onclick = () => {
       if (UI.game.load()) UI.startGame();
@@ -116,6 +123,14 @@
       if (ok) $('#tileCard').hidden = true;
       UI.dirty = true;
     };
+    const bj = $('#btnJoint');
+    if (bj) bj.onclick = () => {
+      if (!UI.sel) return;
+      const r = UI.game.sendJoint(UI.sel.x, UI.sel.y);
+      if (r.ok) { UI.toast(`🔗 합동 출진 — ${r.count}명`, false); $('#tileCard').hidden = true; UI.dirty = true; }
+      else UI.toast(r.why || '합동 출진 불가', true);
+    };
+    UI.tutBind();
     $('#btnDefend').onclick = () => {
       if (!UI.sel) return;
       const sq = UI.game.activeSquad();
@@ -273,6 +288,16 @@
       db.title = df.why || '이 타일로 부대를 옮겨 주둔시킵니다';
       db.textContent = sum.station ? '🛡 주둔 중' : '🛡 주둔';
     }
+    const bjoint = $('#btnJoint');
+    if (bjoint) {
+      const list = (!isMine && g.squadsThatCanAttack) ? g.squadsThatCanAttack(x, y) : [];
+      bjoint.hidden = list.length < 2;
+      bjoint.disabled = list.length < 2;
+      if (list.length >= 2) {
+        bjoint.textContent = `🔗 합동 ${list.length}부대`;
+        bjoint.title = list.map(sq => YD.UNITS[sq.unit].name + ' ' + sq.count).join(' + ') + ' — 병력을 합쳐 한 번에 출진';
+      }
+    }
     $('#btnRuinUp').hidden = !(sum.tile.t === 'ruin');
     if (sum.tile.t === 'ruin') {
       const c = g.canUpgradeRuin(x, y);
@@ -301,6 +326,7 @@
     $('#resScroll').textContent = num(s.res.scroll);
     $('#hudPoints').textContent = num(g.points('p')) + '점';
     $('#hudFaction').textContent = g.factionName('p');
+    UI.setSeasonSkin(season.id);
     $$('.spd').forEach(b => b.classList.toggle('on', +b.dataset.speed === s.speed));
     $('#btnPause').classList.toggle('on', !!s.paused);
     $('#btnPause').textContent = s.paused ? '▶' : '⏸';
@@ -369,6 +395,29 @@
     const unlock = () => YJSfx.unlock();
     global.addEventListener('pointerdown', unlock, { once: true });
     global.addEventListener('keydown', unlock, { once: true });
+  };
+
+  /* ================= v3 · 계절 스킨 · 영웅 스킬 컷인 ================= */
+  UI.setSeasonSkin = function (id) {
+    const sid = id || (UI.game && UI.game.s ? UI.game.season().id : 'spring');
+    if (document.body.dataset.season !== sid) document.body.dataset.season = sid;
+  };
+  UI.cutin = function (heroId, skillName, color) {
+    const el = $('#skillCutin');
+    if (!el) return;
+    const H = heroId ? YD.HEROES.find(h => h.id === heroId) : null;
+    const p = $('#scPortrait'), nm = $('#scName'), sk = $('#scSkill');
+    if (p) { p.src = H ? H.portrait : 'assets/portraits/liubei.webp'; p.alt = H ? H.name : '영웅'; }
+    if (nm) nm.textContent = H ? H.name : '아군 영웅';
+    if (sk) sk.textContent = skillName || (H ? H.active.name : '필살');
+    el.style.setProperty('--cut', color || '#e8c86a');
+    el.hidden = false;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    YJSfx.play('skill');
+    clearTimeout(UI._cutT);
+    UI._cutT = setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 1600);
   };
 
   /* ================= v2 · 적 행군 경보 ================= */
@@ -490,6 +539,12 @@
       const marchLeft = sq.march ? Math.max(0, sq.march.dur - sq.march.t) : 0;
       const img = H ? `<img src="${H.portrait}" alt="${esc(H.name)}">` : `<div class="ph">${U.icon}</div>`;
       const gears = Object.values(sq.gear || {}).map(gr => `<span class="gear-chip">${esc(g.equipText(gr))}</span>`).join('') || '<span class="gear-chip">장비 없음</span>';
+      const heroChip = H
+        ? `<div class="sq-hero"><img src="${H.portrait}" alt="${esc(H.name)}"> ${esc(H.name)} 빙의 중 · ${esc(H.active.name)}<span class="deploy" data-act="unhero" data-i="${i}" title="영웅 빼기">해제</span></div>`
+        : `<div class="sq-hero empty">영웅 미배치<span class="deploy" data-act="pickhero" data-i="${i}" title="영웅 배치">영웅 배치</span></div>`;
+      const friends = s.squads.filter((o, j) => j !== i && o.unit === sq.unit && o.state === 'idle' && !o.march && sq.state === 'idle' && !sq.march);
+      const mergeBtn = friends.length
+        ? `<button class="btn btn-mini" data-act="merge" data-i="${i}" title="같은 병종 부대를 하나로 합칩니다">🔗 합류 ${friends[0].count}명</button>` : '';
       html += `<div class="sq-card ${UI.game.activeSquad() === sq ? 'sel' : ''}" id="sqcard-${i}">
         <div class="sq-top">
           <div class="sq-ava" id="sqsel-${i}" title="이 부대 선택">${img}</div>
@@ -500,11 +555,13 @@
           <button class="btn btn-mini" data-act="selsq" data-i="${i}">${UI.game.activeSquad() === sq ? '선택됨' : '선택'}</button>
         </div>
         <div class="bar"><i style="width:${Math.min(100, (sq.hp != null ? sq.hp / (sq.count * g.hpPer(sq)) : 1) * 100)}%"></i></div>
+        ${heroChip}
         <div class="gear-line">${gears}</div>
         <div class="sq-btns">
           <button class="btn btn-mini" data-act="addsq" data-i="${i}">+5명 모집</button>
           <button class="btn btn-mini" data-act="upsq" data-i="${i}">병사 Lv.${sq.level + 1}</button>
           <button class="btn btn-mini" data-act="gearsq" data-i="${i}">🔨 대장간</button>
+          ${mergeBtn}
         </div>
       </div>`;
     });
@@ -561,9 +618,14 @@
         html += `<div class="hero-tile empty" data-act="hero" data-id="${h.id}"><div><div style="font-size:15px">❔</div>${esc(h.name)}<br><span style="font-size:9px">미영입</span></div></div>`;
       } else {
         const U = YD.UNITS[h.unit];
+        const at = s.squads.findIndex(sq => sq.hero === h.id);
+        const badge = at >= 0
+          ? `<span class="assign">${esc(YD.UNITS[s.squads[at].unit].name)} 부대 ${at + 1}</span>`
+          : `<span class="assign no">미배치</span>`;
         html += `<div class="hero-tile owned ${UI.heroSel === h.id ? 'sel' : ''}" data-act="hero" data-id="${h.id}">
           <span class="rar rar-${h.rarity}">${h.rarity[0].toUpperCase()}</span>
           <img src="${h.portrait}" alt="${esc(h.name)}">
+          ${badge}
           <div class="hn">${U.icon} ${esc(h.name)}</div>
         </div>`;
       }
@@ -571,30 +633,63 @@
     html += `</div>`;
 
     if (UI.heroSel && s.heroesOwned.includes(UI.heroSel)) {
-      const sqs = s.squads.map((sq, i) => `<option value="${i}">${YD.UNITS[sq.unit].name} 부대 ${i + 1}</option>`).join('');
+      const sqs = s.squads.map((sq, i) => `<option value="${i}">${YD.UNITS[sq.unit].name} 부대 ${i + 1} (${sq.count}명)</option>`).join('');
+      const quick = s.squads.map((sq, i) => `<button class="btn btn-mini" data-act="heroTo" data-id="${UI.heroSel}" data-i="${i}">${YD.UNITS[sq.unit].icon} 부대 ${i + 1}에 배치</button>`).join('');
       html += `<div class="card" style="margin-top:6px">
-        <div class="card-head">빙의 대상</div>
-        <div class="row"><select id="heroAssign" class="grow" style="background:#141b28;color:#f2e9d8;border:1px solid #465780;border-radius:4px;padding:4px">${sqs}</select>
+        <div class="card-head">🎖 어느 부대에 배치할까요?</div>
+        <div class="hero-quick">${quick}</div>
+        <div class="row" style="margin-top:4px"><select id="heroAssign" class="grow" style="background:#1a1208;color:#f2e9d8;border:1px solid #6d5228;border-radius:4px;padding:4px">${sqs}</select>
         <button class="btn btn-primary btn-sm" id="btnAssignHero">빙의</button></div>
       </div>`;
     }
     return html;
   };
 
+  UI.treasureBuffs = function (g) {
+    const s = g.s;
+    const sum = {};
+    s.treasuresActive.forEach(id => {
+      const t = YD.TREASURES.find(x => x.id === id);
+      if (!t || !t.effect) return;
+      const k = t.effect.type + (t.effect.resource ? ':' + t.effect.resource : '');
+      sum[k] = (sum[k] || 0) + (t.effect.value || 0);
+    });
+    const LBL = {
+      prodMult: '생산 +', pointsMult: '점수 +', marchSpeed: '행군 속도 +', craftDiscount: '제련 비용 -',
+      rageSpeed: '분노 충전 +', winterFood: '겨울 식량 -', regen: '체력 재생 +', dmgReduce: '받는 피해 -',
+      atkMult: '공격력 +',
+    };
+    const RES = { food: '🌾', wood: '🪵', iron: '⛏', scroll: '📜' };
+    return Object.keys(sum).map(k => {
+      const [type, res] = k.split(':');
+      const pct = Math.round(sum[k] * 100);
+      const label = LBL[type] || type;
+      return `${RES[res] || ''}${label}${pct}%`;
+    });
+  };
   UI.tplTreasure = function () {
     const g = UI.game, s = g.s;
+    const slots = [];
+    for (let i = 0; i < YD.TREASURE_SLOTS; i++) {
+      const id = s.treasuresActive[i];
+      const t = id ? YD.TREASURES.find(x => x.id === id) : null;
+      slots.push(`<div class="tre-slot ${t ? 'on' : 'empty'}" data-act="slot" data-slot="${i}" title="${t ? esc(t.name + ' — ' + t.desc) : '빈 슬롯 — 보유 보물을 장착'}">
+        <span class="tsi">${t ? t.icon : '＋'}</span><span class="tsn">${t ? esc(t.name) : '빈 슬롯'}</span></div>`);
+    }
+    const buffs = UI.treasureBuffs(g);
     let html = `<div class="card">
       <div class="card-head">🏺 <b>세력 보물함</b><span class="lv">${s.treasuresActive.length} / ${YD.TREASURE_SLOTS}</span></div>
-      <div class="card-desc">보물을 장착하면 세력 전체에 효과가 적용됩니다. (칸 ${YD.TREASURE_SLOTS}개)</div>
-      <button class="btn btn-ghost btn-sm btn-block" id="btnExplore">🔍 유적 탐색 (📜 ${g.exploreCost().scroll})</button>
+      <div class="tre-slots">${slots.join('')}</div>
+      <div class="buff-sum">${buffs.length ? '적용 중 · <b>' + esc(buffs.join(' · ')) + '</b>' : '장착된 보물이 없습니다 — 아래 보유 보물을 탭하세요.'}</div>
+      <button class="btn btn-ghost btn-sm btn-block" id="btnExplore" style="margin-top:5px">🔍 유적 탐색 (📜 ${g.exploreCost().scroll})</button>
     </div>`;
     html += `<div class="tre-grid">`;
     YD.TREASURES.forEach(t => {
       const owned = s.treasuresOwned.includes(t.id);
       const on = s.treasuresActive.includes(t.id);
-      html += `<div class="tre ${on ? 'on' : ''}" data-act="tre" data-id="${t.id}" title="${esc(t.desc)}">
+      html += `<div class="tre ${on ? 'on' : ''} ${owned ? '' : 'off'}" data-act="tre" data-id="${t.id}" title="${esc(t.desc)}">
         <span class="ti">${t.icon}</span>
-        <div style="min-width:0"><div class="tn">${esc(t.name)}</div><div class="td">${owned ? esc(t.desc) : '미보유 · ' + (t.source === 'ruin' ? '유적 점령' : t.source === 'explore' ? '탐색' : '업적')}</div></div>
+        <div style="min-width:0"><div class="tn">${esc(t.name)} ${on ? '<span class="eq">장착</span>' : ''}</div><div class="td">${owned ? esc(t.desc) : '미보유 · ' + (t.source === 'ruin' ? '유적 점령' : t.source === 'explore' ? '탐색' : '업적')}</div></div>
       </div>`;
     });
     html += `</div>`;
@@ -646,6 +741,24 @@
         else if (act === 'gearsq') { UI.game.selectedSquad = +el.dataset.i; UI.tab = 'smithy'; $$('#tabs .tab').forEach(x => x.classList.toggle('active', x.dataset.tab === 'smithy')); UI.renderPanel(); }
         else if (act === 'hero') { UI.heroSel = el.dataset.id; UI.renderPanel(); }
         else if (act === 'tre') { UI.game.toggleTreasure(el.dataset.id); }
+        else if (act === 'slot') { UI.pickTreasureSlot(+el.dataset.slot); }
+        else if (act === 'merge') {
+          const i = +el.dataset.i, sq = UI.game.s.squads[i];
+          const j = UI.game.s.squads.findIndex((o, k) => k !== i && o.unit === sq.unit && o.state === 'idle' && !o.march);
+          if (j < 0) { UI.toast('합칠 수 있는 같은 병종 부대가 없습니다', true); return; }
+          const r = UI.game.mergeSquads(i, j);
+          if (r.ok) { YJSfx.play('upgrade'); UI.toast(`🔗 부대 합류 — ${r.count}명`, false); UI.renderPanel(); }
+          else UI.toast(r.why, true);
+        }
+        else if (act === 'pickhero') { UI.pickHero(+el.dataset.i); }
+        else if (act === 'unhero') { UI.game.assignHero(+el.dataset.i, null); UI.toast('영웅을 부대에서 뺐습니다', false); UI.renderPanel(); }
+        else if (act === 'heroTo') {
+          if (UI.game.assignHero(+el.dataset.i, el.dataset.id)) {
+            YJSfx.play('capture');
+            UI.toast(`🎖 ${YD.HEROES.find(h => h.id === el.dataset.id).name} → 부대 ${(+el.dataset.i) + 1} 배치!`, false);
+            UI.renderPanel();
+          }
+        }
         else if (act === 'craft') { UI.game.craftGear(UI.game.s.squads.indexOf(UI.game.activeSquad()), el.dataset.slot); }
         else if (act === 'reroll') { UI.game.rerollGear(UI.game.s.squads.indexOf(UI.game.activeSquad()), el.dataset.slot); }
       };
@@ -665,6 +778,62 @@
     ['capital', 'barracks', 'smithy'].forEach(k => {
       const b = body.querySelector('#btnUp-' + k);
       if (b) b.onclick = () => { UI.game.upgradeBuilding(k); UI.renderPanel(); };
+    });
+  };
+
+  /* ------- v3.1 · 영웅 배치 / 보물 슬롯 선택 ------- */
+  UI.pickHero = function (sqIdx) {
+    const s = UI.game.s, sq = s.squads[sqIdx];
+    if (!sq) return;
+    const owned = s.heroesOwned.map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
+    const rows = owned.map(h => {
+      const at = s.squads.findIndex(x => x.hero === h.id);
+      const where = at >= 0 ? `${YD.UNITS[s.squads[at].unit].name} 부대 ${at + 1}` : '미배치';
+      const rec = (h.unit === sq.unit) ? ' <span class="tag">추천 병종</span>' : '';
+      return `<div class="shop-row" data-hero-pick="${h.id}" style="cursor:pointer">
+        <img src="${h.portrait}" alt="${esc(h.name)}" style="width:34px;height:34px;border-radius:3px;border:1px solid #6d5228;object-fit:cover">
+        <div class="sn"><b>${esc(h.name)}${rec}</b><p>${esc(h.active.name)} · 현재 ${where}</p></div>
+        <span class="tag">배치</span></div>`;
+    }).join('') || '<p>보유한 영웅이 없습니다. [영웅] 탭에서 영입하세요.</p>';
+    UI.modal(`<h2>🎖 영웅 배치</h2>
+      <p>${YD.UNITS[sq.unit].icon} ${YD.UNITS[sq.unit].name} 부대 ${sqIdx + 1} (${sq.count}명)에 빙의시킬 영웅을 고르세요.</p>
+      ${rows}
+      <div class="modal-btns"><button class="btn btn-ghost" id="mxClose">닫기</button></div>`);
+    $('#mxClose').onclick = UI.closeModal;
+    document.querySelectorAll('[data-hero-pick]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.heroPick;
+        if (UI.game.assignHero(sqIdx, id)) {
+          YJSfx.play('capture');
+          UI.toast(`🎖 ${YD.HEROES.find(h => h.id === id).name} 배치 완료`, false);
+          UI.closeModal(); UI.renderPanel();
+        }
+      };
+    });
+  };
+  UI.pickTreasureSlot = function (slot) {
+    const s = UI.game.s;
+    const owned = s.treasuresOwned.map(id => YD.TREASURES.find(t => t.id === id)).filter(Boolean);
+    const rows = owned.map(t => {
+      const on = s.treasuresActive.includes(t.id);
+      return `<div class="shop-row" data-tre-pick="${t.id}" style="cursor:pointer;${on ? 'border-color:#e8c86a' : ''}">
+        <span class="si">${t.icon}</span>
+        <div class="sn"><b>${esc(t.name)} ${on ? '<span class="tag">장착 중</span>' : ''}</b><p>${esc(t.desc)}</p></div>
+        <span class="tag">${on ? '해제' : '장착'}</span></div>`;
+    }).join('') || '<p>보유한 보물이 없습니다. 유적을 점령하거나 탐색하세요.</p>';
+    UI.modal(`<h2>🏺 보물 ${slot + 1}번 칸</h2>
+      <p>장착할 보물을 고르세요. 같은 보물은 한 칸에만 들어갑니다.</p>
+      ${rows}
+      <div class="modal-btns"><button class="btn btn-ghost" id="mxClose">닫기</button></div>`);
+    $('#mxClose').onclick = UI.closeModal;
+    document.querySelectorAll('[data-tre-pick]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.trePick;
+        if (s.treasuresActive.includes(id)) UI.game.setTreasureSlot(slot, null);
+        else UI.game.setTreasureSlot(slot, id);
+        YJSfx.play('click');
+        UI.closeModal(); UI.renderPanel();
+      };
     });
   };
 
@@ -706,10 +875,15 @@
       </ul>
       <h3>성장</h3>
       <ul>
-        <li><b>병영</b>에서 병종·부대 수·병사 상한이 열립니다. (창병 Lv1 · 궁병 Lv2 · 기병 Lv3)</li>
+        <li><b>병영</b>에서 병종·부대 수·병사 상한이 열립니다. (방패·창병 Lv1 · 궁병 Lv2 · 기병 Lv3)</li>
         <li><b>대장간</b>에서 전용장비를 제련·리롤해 고정피해·피해감소·흡혈·분노가속 등을 뽑습니다.</li>
-        <li><b>영웅</b>을 영입해 부대에 빙의시키면 분노 100에서 액티브 스킬이 터집니다.</li>
-        <li><b>보물함</b>에 적토마·손자병법·전국옥새 등을 장착하면 세력 전체가 강해집니다.</li>
+        <li><b>영웅</b>은 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>됩니다. [영웅] 탭에서 다른 부대로 옮길 수 있고, 분노 100에서 액티브 스킬이 터집니다.</li>
+        <li><b>보물</b>은 얻으면 보물함 <b>4칸에 자동 장착</b>됩니다. [보물] 탭 위쪽 슬롯을 탭해 교체하세요.</li>
+      </ul>
+      <h3>합동 · 합류</h3>
+      <ul>
+        <li>[부대] 탭에서 같은 병종 부대의 <b>🔗 합류</b>를 누르면 병력이 하나로 합쳐집니다.</li>
+        <li>타일 카드의 <b>🔗 합동 2부대</b>를 누르면 여러 부대가 병력을 합쳐 한 번에 출진합니다. 전열 방패·창병 뒤로 궁병이 붙는 <b>합동전</b> 연출이 나옵니다.</li>
       </ul>
       <h3>승리 조건</h3>
       <ul>
@@ -733,6 +907,7 @@
       <h2>메뉴</h2>
       <p>${g.factionName('p')} · ${g.season().name} · ${g.fmtTime(g.s.clock)} / 60:00</p>
       <div class="modal-btns" style="justify-content:flex-start">
+        <button class="btn" id="mxTut">🎓 튜토리얼 다시 보기</button>
         <button class="btn" id="mxHelp">❓ 게임 안내</button>
         <button class="btn" id="mxShop">🏆 공적 상점</button>
         <button class="btn" id="mxCodex">📖 도감</button>
@@ -741,6 +916,7 @@
         <button class="btn" id="mxClose">닫기</button>
       </div>`);
     $('#mxClose').onclick = UI.closeModal;
+    $('#mxTut').onclick = () => { UI.closeModal(); UI.tutStart(true); };
     $('#mxHelp').onclick = () => { UI.closeModal(); UI.showHelp(); };
     $('#mxShop').onclick = () => UI.showShop();
     $('#mxCodex').onclick = () => UI.showCodex();
@@ -748,6 +924,79 @@
     $('#mxNew').onclick = () => {
       UI.confirm('새 게임을 시작할까요?', '현재 영지 저장이 지워집니다.', () => { g.wipeSave(); g.newGame(); UI.startGame(); });
     };
+  };
+
+  /* ================= v3.1 · 4단계 튜토리얼 ================= */
+  const TUT_KEY = 'yj_tut_v1';
+  const TUT_STEPS = [
+    {
+      title: '① 인접한 땅을 점령하세요',
+      text: '내 영지와 <b>맞닿은 타일</b>을 탭 → <b>[⚔ 출진]</b> → 행군 후 자동 교전. 점령한 땅에서 <b>🌾식량 · 🪵목재 · ⛏철 · 📜두루마리</b>가 계속 생산됩니다.',
+      hint: '지도에서 내 영지 옆 땅을 눌러 보세요',
+      sel: null,
+    },
+    {
+      title: '② 병영 · 대장간 · 부대 합류',
+      text: '<b>[내정]</b>에서 병영·대장간을 증축하고, <b>[부대]</b> 탭에서 부대를 모집합니다. 같은 병종 부대는 <b>🔗 합류</b>로 병력을 합치고, 타일 카드의 <b>🔗 합동 출진</b>으로 2부대를 한 번에 보낼 수 있습니다.',
+      hint: '부대 탭에서 합류 · 합동 출진을 확인하세요',
+      sel: '#tabs [data-tab="army"]',
+    },
+    {
+      title: '③ 영웅 · 보물 장착',
+      text: '영웅을 얻으면 <b>같은 병종 부대에 자동 배치</b>되고, [영웅] 탭에서 배치를 바꿀 수 있습니다. 보물은 <b>4칸 보물함에 자동 장착</b>되며 [보물] 탭 위쪽 슬롯을 탭해 교체합니다.',
+      hint: '영웅은 부대에, 보물은 4칸 슬롯에',
+      sel: '#tabs [data-tab="hero"]',
+    },
+    {
+      title: '④ 가을 유적 · 승리 조건',
+      text: '<b>가을</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다.',
+      hint: '유적은 가을에만 공격할 수 있습니다',
+      sel: '#tabs [data-tab="treasure"]',
+    },
+  ];
+  UI.tut = { step: 0, open: false };
+  UI.tutStart = function (force) {
+    if (!force && localStorage.getItem(TUT_KEY) === 'done') return;
+    UI.tut.open = true;
+    UI.tut.step = 0;
+    UI.tutShow();
+    YJSfx.play('event');
+  };
+  UI.tutShow = function () {
+    const box = $('#tutBox');
+    if (!box) return;
+    const st = TUT_STEPS[UI.tut.step];
+    $('#tutStep').textContent = `${UI.tut.step + 1} / ${TUT_STEPS.length}`;
+    $('#tutTitle').textContent = st.title;
+    $('#tutText').innerHTML = st.text;
+    $('#tutHint').textContent = st.hint || '';
+    $('#tutNext').textContent = UI.tut.step >= TUT_STEPS.length - 1 ? '시작!' : '다음 →';
+    $$('.tut-hl').forEach(el => el.classList.remove('tut-hl'));
+    if (st.sel) { const t = $(st.sel); if (t) t.classList.add('tut-hl'); }
+    box.hidden = false;
+    const wrap = $('#mapWrap');
+    if (wrap) wrap.classList.add('tut-on');
+  };
+  UI.tutNext = function () {
+    if (UI.tut.step >= TUT_STEPS.length - 1) return UI.tutDone(false);
+    UI.tut.step++;
+    UI.tutShow();
+    YJSfx.play('click');
+  };
+  UI.tutDone = function (skipped) {
+    try { localStorage.setItem(TUT_KEY, 'done'); } catch (e) { }
+    UI.tut.open = false;
+    const box = $('#tutBox');
+    if (box) box.hidden = true;
+    $$('.tut-hl').forEach(el => el.classList.remove('tut-hl'));
+    const wrap = $('#mapWrap');
+    if (wrap) wrap.classList.remove('tut-on');
+    if (!skipped) UI.toast('행운을 빕니다, 군주님!', false);
+  };
+  UI.tutBind = function () {
+    const n = $('#tutNext'), sk = $('#tutSkip');
+    if (n) n.onclick = () => UI.tutNext();
+    if (sk) sk.onclick = () => UI.tutDone(true);
   };
 
   UI.confirm = function (title, msg, yes) {
@@ -830,7 +1079,7 @@
     $('#bcAHp').textContent = Math.max(0, Math.round(mine.hp));
     $('#bcBHp').textContent = Math.max(0, Math.round(foe.hp));
     const winForMe = tl.winner === pSide;
-    const kindWord = b.kind === 'ai' ? '방어전' : (b.kind === 'event' ? '토벌전' : '교전 중');
+    const kindWord = b.kind === 'ai' ? '방어전' : (b.kind === 'event' ? '토벌전' : (b.mix && b.mix.length > 1 ? '합동전' : '교전 중'));
     $('#bcTitle').textContent = b.done ? (winForMe ? '승리!' : '패배…') : kindWord;
     $('#bcSub').textContent = b.kind === 'event' && b.event
       ? `${(YD.EVENTS.find(e => e.id === b.event.type) || {}).name || '이벤트'} (${b.x},${b.y})`
@@ -845,7 +1094,10 @@
       const e = evs[b._fxN++];
       if (e.side === pSide) {
         UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: '분노!', color: '#ffd166' });
-        YJSfx.play('skill');
+        const hero = mine.hero ? YD.HEROES.find(h => h.id === mine.hero) : null;
+        UI.cutin(mine.hero, hero ? hero.active.name : '필살의 일격', hero ? '#ffe6a2' : '#ffd166');
+      } else {
+        YJSfx.play('clash');
       }
     }
     if (b.done && !b._flashed) {
@@ -861,219 +1113,541 @@
   /* ================= 캔버스 렌더 ================= */
   UI.flashTile = function (x, y, good) {
     UI.fx.push({ k: 'ring', x, y, t: 0, life: 0.7, good });
-    for (let i = 0; i < 6; i++) {
-      UI.fx.push({ k: 'spark', x: x + 0.5, y: y + 0.5, t: 0, life: 0.5 + Math.random() * 0.3, vx: (Math.random() - 0.5) * 1.4, vy: -0.8 - Math.random(), good });
+    for (let i = 0; i < 8; i++) {
+      UI.fx.push({ k: 'spark', x: x + 0.5, y: y + 0.5, t: 0, life: 0.5 + Math.random() * 0.35, vx: (Math.random() - 0.5) * 1.6, vy: -0.7 - Math.random(), good });
     }
   };
 
   function hash(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
+  /* ============================================================
+   * v3 아트 — 병종 스프라이트 로더 (samgukji-jojo1 의 job_* 도트)
+   * ============================================================ */
+  const IMG = {};
+  function img(src) {
+    if (!src) return null;
+    let i = IMG[src];
+    if (!i) { i = new Image(); i.src = src; IMG[src] = i; }
+    return i;
+  }
+  const UNIT_ART = {
+    shield: { idle: 'assets/units/shield.webp', atk: 'assets/units/shield_atk.webp' },
+    spear: { idle: 'assets/units/spear.webp', atk: 'assets/units/spear_atk.webp' },
+    bow: { idle: 'assets/units/bow.webp', atk: 'assets/units/bow_atk.webp' },
+    cavalry: { idle: 'assets/units/cavalry.webp', atk: 'assets/units/cavalry_atk.webp' },
+  };
+  UI.unitArt = id => UNIT_ART[id] || UNIT_ART.spear;
+  UI.img = img;
+  UI.preload = function () {
+    Object.keys(UNIT_ART).forEach(k => { img(UNIT_ART[k].idle); img(UNIT_ART[k].atk); });
+    YD.HEROES.forEach(h => { if (h.sprite) img(h.sprite); });
+  };
+  /* 검증용 */
+  UI.terrainCount = () => Object.keys(TC).length;
+  UI.unitArtReady = () => Object.keys(UNIT_ART).map(k => {
+    const a = img(UNIT_ART[k].idle), b = img(UNIT_ART[k].atk);
+    return [k, !!(a && a.complete && a.naturalWidth && b && b.complete && b.naturalWidth), a ? a.naturalWidth : 0];
+  });
+
+  const _tint = {};
+  function tinted(src, color, alpha) {
+    const key = src + '|' + color + '|' + alpha;
+    if (_tint[key]) return _tint[key];
+    const im = img(src);
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    const cv = document.createElement('canvas');
+    cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(im, 0, 0);
+    c.globalCompositeOperation = 'source-atop';
+    c.globalAlpha = alpha; c.fillStyle = color;
+    c.fillRect(0, 0, cv.width, cv.height);
+    _tint[key] = cv;
+    return cv;
+  }
+  const _white = {};
+  function whiteSprite(src) {
+    if (_white[src]) return _white[src];
+    const im = img(src);
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    const cv = document.createElement('canvas');
+    cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    const c = cv.getContext('2d');
+    c.drawImage(im, 0, 0);
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, cv.width, cv.height);
+    _white[src] = cv;
+    return cv;
+  }
+  global.YJArt = { img, tinted, whiteSprite, units: UNIT_ART, soldier: drawSoldier, banner: drawBanner, dust: dustPuff };
+
+  /* 도트 병사 한 명 (스프라이트가 아직 안 왔으면 색 블록으로 대체) */
+  function drawSoldier(ctx, unitId, cx, cy, size, phase, opts) {
+    opts = opts || {};
+    const A = UI.unitArt(unitId);
+    const bob = opts.atk ? -size * 0.03 : Math.sin(phase) * size * 0.035;
+    // 그림자
+    ctx.fillStyle = 'rgba(0,0,0,.34)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + size * 0.45, size * 0.28, size * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+    const src = opts.atk ? A.atk : A.idle;
+    let im = opts.color ? tinted(src, opts.color, opts.tint == null ? 0.22 : opts.tint) : img(src);
+    if (!im || !im.complete || !im.naturalWidth) im = img(src);
+    ctx.save();
+    ctx.translate(cx, cy + bob);
+    if (opts.lean) ctx.rotate(opts.lean);
+    if (im && im.complete && im.naturalWidth) {
+      ctx.drawImage(im, -size / 2, -size * 0.5, size, size);
+      if (opts.flash > 0) {
+        const w = whiteSprite(src);
+        if (w) { ctx.globalAlpha = Math.min(0.9, opts.flash * 0.9); ctx.drawImage(w, -size / 2, -size * 0.5, size, size); ctx.globalAlpha = 1; }
+      }
+    } else {
+      const c = opts.fallback || '#9fb0c6';
+      ctx.fillStyle = c;
+      ctx.fillRect(-size * 0.16, -size * 0.2, size * 0.32, size * 0.4);
+      ctx.fillStyle = '#e8dcc0';
+      ctx.fillRect(-size * 0.12, -size * 0.38, size * 0.24, size * 0.2);
+    }
+    ctx.restore();
+  }
+
+  /* 깃발 — 페넌트가 물결친다 */
+  function drawBanner(ctx, x, baseY, h, color, now, opt) {
+    opt = opt || {};
+    const lw = Math.max(1, h * 0.055);
+    ctx.strokeStyle = opt.pole || '#d9c9a0'; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, baseY - h); ctx.stroke();
+    ctx.fillStyle = opt.tip || '#e8c86a';
+    ctx.fillRect(x - Math.max(1, h * 0.05), baseY - h - Math.max(1, h * 0.05), Math.max(2, h * 0.1), Math.max(2, h * 0.1));
+    const segs = 3, wave = Math.sin(now * 5.5 + x * 0.06);
+    for (let i = 0; i < segs; i++) {
+      const yy = baseY - h + i * (h * 0.19);
+      const w = h * 0.62 - i * h * 0.05;
+      const wv = wave * h * 0.10 * (i + 1) / segs;
+      ctx.fillStyle = i === 0 ? color : hexA(color, 0.82);
+      ctx.beginPath();
+      ctx.moveTo(x, yy);
+      ctx.lineTo(x + w, yy + wv);
+      ctx.lineTo(x, yy + h * 0.19);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function dustPuff(ctx, x, y, tp, k, a) {
+    const s = Math.max(1, tp * 0.085 * (1 + k * 1.2));
+    ctx.fillStyle = `rgba(208,192,156,${Math.max(0, a).toFixed(3)})`;
+    ctx.fillRect(x - s / 2 + Math.sin(k * 6) * tp * 0.03, y - k * tp * 0.16, s, s);
+  }
+
+  /* ============================================================
+   * v3 지형 — 24×24 픽셀 아트 타일 캐시
+   * ============================================================ */
+  const GRID = 24;
+  const TC = {};
+  const GRASS = {
+    spring: { a: '#537d43', b: '#4a703a', c: '#5e8a4b', d: '#79a457' },
+    summer: { a: '#456f38', b: '#3b622f', c: '#528143', d: '#649647' },
+    autumn: { a: '#867741', b: '#776a37', c: '#9a874a', d: '#b0913d' },
+    winter: { a: '#7d8b90', b: '#6d7b80', c: '#8f9da1', d: '#a9b7ba' },
+  };
+  const PAL = {
+    plain: s => GRASS[s] || GRASS.spring,
+    farm: s => s === 'winter' ? { a: '#8d8570', b: '#7d7662', c: '#9b9380', d: '#c9d3d6' } : { a: '#8a7a3c', b: '#7c6c34', c: '#96853f', d: '#c8a94e' },
+    forest: s => s === 'winter' ? { a: '#4d5f5c', b: '#455654', c: '#576b66', d: '#7e928c' } : { a: '#2f5c3c', b: '#285034', c: '#356644', d: '#4b7d52' },
+    mine: s => s === 'winter' ? { a: '#7b7f80', b: '#6d7172', c: '#878b8b', d: '#a9b0b0' } : { a: '#6f6a60', b: '#615c53', c: '#7b766b', d: '#8f8a7e' },
+    ruin: s => s === 'winter' ? { a: '#6a5c7c', b: '#5e5170', c: '#75688a', d: '#a9a2bb' } : { a: '#5a4272', b: '#4e3963', c: '#654b7e', d: '#8b6fa8' },
+    base: s => s === 'winter' ? { a: '#8b8168', b: '#7c7359', c: '#9a9077', d: '#b8b099' } : { a: '#7a6a48', b: '#6b5c3e', c: '#87764f', d: '#a89a6c' },
+  };
+
+  function P(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x | 0, y | 0, Math.max(1, w | 0), Math.max(1, h | 0)); }
+
+  function terrainTile(type, variant, seasonId) {
+    const key = type + '|' + variant + '|' + seasonId;
+    let cv = TC[key];
+    if (cv) return cv;
+    cv = document.createElement('canvas'); cv.width = GRID; cv.height = GRID;
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    paintTerrain(c, type, variant, seasonId);
+    TC[key] = cv;
+    return cv;
+  }
+
+  function paintTerrain(c, type, v, sid) {
+    const pal = (PAL[type] || PAL.plain)(sid);
+    // 바탕 — 타일 경계가 보이지 않게 단색 + 은은한 반점만
+    P(c, 0, 0, GRID, GRID, pal.a);
+    for (let i = 0; i < 8; i++) {
+      const bx = (hash(v * 17 + i * 3, i * 11 + 2) * 20) | 0;
+      const by = (hash(i * 7 + 5, v * 13 + i) * 20) | 0;
+      const bw = 2 + ((hash(i, v + i) * 4) | 0), bh = 1 + ((hash(v + i, i) * 3) | 0);
+      P(c, bx, by, bw, bh, i % 2 ? 'rgba(0,0,0,.055)' : 'rgba(255,255,255,.035)');
+    }
+    for (let i = 0; i < 8; i++) {
+      const bx = (hash(v * 5 + i * 13, i * 17 + 3) * 23) | 0;
+      const by = (hash(i * 19 + 7, v * 3 + i) * 23) | 0;
+      P(c, bx, by, 1, 1, i % 3 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.04)');
+    }
+    if (type === 'plain') {
+      for (let i = 0; i < 6; i++) {
+        const hx = (hash(v * 13 + i * 5, i * 7 + 1) * 20 + 2) | 0;
+        const hy = (hash(i * 5 + 3, v * 11 + i * 3) * 16 + 6) | 0;
+        P(c, hx, hy + 2, 1, 1, 'rgba(0,0,0,.14)');
+        P(c, hx, hy, 1, 2, pal.d);
+        P(c, hx + 1, hy - 1, 1, 1, pal.d);
+      }
+      if (v % 4 === 0) {
+        const col = sid === 'winter' ? '#f4fbff' : (v % 8 === 0 ? '#ffd166' : '#f0a4c6');
+        const fx = 4 + (v * 7) % 15, fy = 5 + (v * 5) % 13;
+        P(c, fx, fy, 1, 2, '#4f7a3e'); P(c, fx, fy, 1, 1, col);
+        P(c, fx + 3, fy + 1, 1, 2, '#4f7a3e'); P(c, fx + 3, fy + 1, 1, 1, col);
+      }
+      if (v % 5 === 0) { P(c, 16, 16, 4, 2, '#8f9188'); P(c, 16, 16, 3, 1, '#b8bab0'); P(c, 15, 18, 5, 1, 'rgba(0,0,0,.16)'); }
+      if (v % 7 === 0) { P(c, 6, 18, 3, 1, 'rgba(0,0,0,.14)'); P(c, 7, 17, 2, 1, pal.d); }
+    } else if (type === 'farm') {
+      if (sid === 'winter') {
+        for (let r = 0; r < 3; r++) { P(c, 2, 6 + r * 6, 20, 3, 'rgba(120,118,104,.45)'); P(c, 2, 6 + r * 6, 20, 1, 'rgba(240,248,250,.30)'); }
+      } else {
+        // 이랑(흙) + 벼 줄기
+        for (let r = 0; r < 4; r++) {
+          const y = 3 + r * 5;
+          P(c, 1, y + 3, 22, 2, 'rgba(70,52,22,.42)');
+          P(c, 1, y + 2, 22, 1, 'rgba(150,128,60,.35)');
+          for (let x = 3; x < 21; x += 3) {
+            P(c, x, y, 1, 3, '#8f7a33');
+            P(c, x - 1, y - 1, 2, 1, '#c2a44b');
+            P(c, x, y - 1, 1, 1, '#dcc06a');
+          }
+        }
+        // 물결 하이라이트
+        P(c, 4, 12, 7, 1, 'rgba(120,170,190,.18)');
+        P(c, 13, 22, 6, 1, 'rgba(120,170,190,.14)');
+      }
+      P(c, 0, 0, 2, GRID, 'rgba(46,60,28,.26)');
+      P(c, 22, 0, 2, GRID, 'rgba(46,60,28,.18)');
+    } else if (type === 'forest') {
+      const spots = [[5, 7], [13, 4], [18, 11], [7, 15], [15, 17], [21, 19]];
+      spots.forEach(([px, py], i) => {
+        if ((v + i * 3) % 6 === 0) return;
+        pine(c, px, py, 6 + ((v + i) % 2), sid === 'winter');
+      });
+      P(c, 0, 22, GRID, 2, 'rgba(0,0,0,.16)');
+    } else if (type === 'mine') {
+      boulder(c, 3, 9, 8, 7);
+      boulder(c, 13, 14, 9, 8);
+      P(c, 2, 17, 6, 2, 'rgba(0,0,0,.22)');
+      P(c, 0, 19, GRID, 1, 'rgba(0,0,0,.18)');
+      for (let i = 0; i < 4; i++) {
+        const gx = 4 + ((hash(v * 7 + i, i) * 16) | 0), gy = 6 + ((hash(i, v * 5 + i) * 12) | 0);
+        P(c, gx, gy, 1, 1, '#ffd166');
+      }
+    } else if (type === 'ruin') {
+      // 바닥 cracks
+      for (let i = 0; i < 5; i++) {
+        const gx = (hash(v + i, i * 3) * 18 + 2) | 0, gy = (hash(i * 3, v + i) * 12 + 2) | 0;
+        P(c, gx, gy, 3, 1, 'rgba(30,18,44,.45)'); P(c, gx + 3, gy + 1, 2, 1, 'rgba(30,18,44,.35)');
+      }
+      // 석조 단
+      P(c, 2, 14, 20, 3, '#8b83a0'); P(c, 2, 14, 20, 1, '#b3acc4'); P(c, 2, 16, 20, 1, '#5d5674');
+      P(c, 4, 17, 16, 3, '#7a7291'); P(c, 4, 17, 16, 1, '#9d95b0'); P(c, 4, 19, 16, 1, '#4f4866');
+      P(c, 6, 20, 12, 2, '#6b6382'); P(c, 6, 20, 12, 1, '#8b83a0');
+      // 부러진 기둥
+      column(c, 4, 5, 3); column(c, 17, 7, 3);
+      // 중앙 룬
+      P(c, 10, 13, 4, 1, 'rgba(200,170,255,.35)');
+      P(c, 11, 12, 2, 3, 'rgba(220,200,255,.45)');
+    } else if (type === 'base') {
+      // 성벽 그림자 · 진입로
+      P(c, 1, 18, 22, 3, 'rgba(0,0,0,.26)');
+      P(c, 10, 17, 4, 7, '#a08a58'); P(c, 10, 17, 4, 1, '#bda772');
+      P(c, 11, 19, 2, 1, 'rgba(90,70,40,.45)');
+      // 성벽 몸체 + 직사각 벽돌
+      P(c, 3, 12, 18, 6, '#8b8371'); P(c, 3, 12, 18, 1, '#b3ab95'); P(c, 3, 17, 18, 1, '#615948');
+      for (let y = 13; y < 17; y += 2) for (let x = 3 + (y % 4 === 1 ? 1 : 0); x < 21; x += 3) P(c, x, y, 1, 1, 'rgba(56,48,36,.32)');
+      // 여장
+      for (let x = 2; x < 21; x += 3) { P(c, x, 10, 2, 2, '#958c78'); P(c, x, 10, 2, 1, '#bcb49d'); }
+      // 성루(중앙 누각) — 팔작지붕
+      P(c, 6, 6, 12, 1, '#7a2c20'); P(c, 7, 5, 10, 1, '#8d3728'); P(c, 8, 4, 8, 1, '#9c4230');
+      P(c, 5, 7, 14, 1, '#5f2218'); P(c, 6, 8, 12, 1, '#6d2a1e');
+      P(c, 9, 8, 1, 1, '#e8c86a'); P(c, 12, 8, 1, 1, '#e8c86a'); P(c, 14, 8, 1, 1, '#e8c86a');
+      P(c, 7, 8, 10, 4, '#9a9180'); P(c, 7, 8, 10, 1, '#c0b8a4');
+      P(c, 8, 9, 2, 2, '#2a241c'); P(c, 11, 9, 2, 2, '#2a241c'); P(c, 14, 9, 2, 2, '#2a241c');
+      // 좌우 망루
+      P(c, 1, 7, 5, 11, '#968d79'); P(c, 1, 7, 5, 1, '#bcb49d'); P(c, 1, 17, 5, 1, '#6b6353');
+      P(c, 18, 7, 5, 11, '#968d79'); P(c, 18, 7, 5, 1, '#bcb49d'); P(c, 18, 17, 5, 1, '#6b6353');
+      P(c, 0, 5, 7, 2, '#7a2c20'); P(c, 1, 4, 5, 1, '#8d3728');
+      P(c, 17, 5, 7, 2, '#7a2c20'); P(c, 18, 4, 5, 1, '#8d3728');
+      P(c, 3, 10, 1, 3, '#2a241c'); P(c, 20, 10, 1, 3, '#2a241c');
+      P(c, 2, 9, 3, 1, '#6b6353'); P(c, 19, 9, 3, 1, '#6b6353');
+      // 성문
+      P(c, 9, 13, 6, 5, '#3a2f22'); P(c, 10, 13, 4, 5, '#241b12');
+      P(c, 10, 12, 4, 1, '#40352a'); P(c, 9, 14, 1, 1, '#241b12'); P(c, 14, 14, 1, 1, '#241b12');
+      P(c, 10, 15, 1, 1, '#c9a544'); P(c, 13, 15, 1, 1, '#c9a544'); P(c, 11, 16, 2, 1, '#3a2f22');
+    }
+    if (sid === 'winter') {
+      for (let i = 0; i < 12; i++) {
+        const hx = (hash(i * 3 + v, v * 5 + i) * 23) | 0, hy = (hash(v * 9 + i, i * 7) * 23) | 0;
+        P(c, hx, hy, 2, 1, 'rgba(238,247,252,.55)');
+      }
+      P(c, 0, 0, GRID, GRID, 'rgba(226,240,246,.10)');
+    }
+  }
+
+  function pine(c, x, y, h, snow) {
+    P(c, x - 2, y + 1, 5, 2, 'rgba(0,0,0,.28)');
+    P(c, x, y, 1, 3, '#4a3320');
+    for (let i = 0; i < 3; i++) {
+      const w = (3 - i) * 2 + 1, yy = y - 2 - i * 2;
+      P(c, x - (w >> 1), yy, w, 2, i === 0 ? '#1d4b30' : i === 1 ? '#24593a' : '#2c6642');
+      P(c, x - (w >> 1), yy, 1, 2, 'rgba(160,225,170,.24)');
+    }
+    if (snow) P(c, x - 1, y - 7, 3, 1, 'rgba(240,250,255,.85)');
+    P(c, x, y - 6, 1, 1, 'rgba(210,240,220,.35)');
+  }
+
+  function boulder(c, x, y, w, h) {
+    P(c, x + 1, y + h - 1, w - 1, 1, 'rgba(0,0,0,.28)');
+    P(c, x, y + 1, w, h - 2, '#726d63');
+    P(c, x + 1, y, w - 3, 2, '#8a857a');
+    P(c, x, y + 1, 2, 1, '#8a857a');
+    P(c, x + 1, y + 1, w - 4, 1, '#a09b8f');
+    P(c, x + w - 3, y + 2, 2, 2, '#5d584f');
+    P(c, x + 2, y + h - 3, 3, 1, '#857f74');
+  }
+
+  function column(c, x, y, w) {
+    P(c, x + w, y + w - 1, 2, 1, 'rgba(0,0,0,.25)');
+    P(c, x, y, w, 11, '#9b93ad'); P(c, x, y, 1, 11, '#c0b9d2'); P(c, x + w - 1, y, 1, 11, '#6e6684');
+    P(c, x, y - 1, w, 1, '#b3acc4');
+    P(c, x, y + 2, w, 1, 'rgba(90,80,110,.35)');
+    P(c, x - 1, y + 11, w + 2, 2, '#8b83a0'); P(c, x - 1, y + 11, w + 2, 1, '#b3acc4');
+  }
+
+  /* ============================================================
+   * 지도 그리기
+   * ============================================================ */
   UI.draw = function () {
     const g = UI.game, ctx = UI.ctx;
     if (!g || !g.s) return;
     const dpr = UI.dpr;
-    ctx.setTransform(UIImageSmoothing(), 0, 0, UIImageSmoothing(), 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, UI.w, UI.h);
 
     const o = UI.origin(), tp = o.tp;
     const W = YJEngine.W, H = YJEngine.H;
-
-    // 지도 프레임 + 바깥 배경
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    ctx.fillRect(o.x - tp * 0.5, o.y - tp * 0.5, W * tp + tp, H * tp + tp);
-    ctx.strokeStyle = '#2b3b58'; ctx.lineWidth = Math.max(1, tp * 0.06);
-    ctx.strokeRect(o.x - tp * 0.5, o.y - tp * 0.5, W * tp + tp, H * tp + tp);
-    ctx.fillStyle = '#c9a544';
-    const ck = Math.max(3, tp * 0.35);
-    [[o.x - tp * 0.5, o.y - tp * 0.5, 1, 1], [o.x + W * tp + tp * 0.5, o.y - tp * 0.5, -1, 1],
-     [o.x - tp * 0.5, o.y + H * tp + tp * 0.5, 1, -1], [o.x + W * tp + tp * 0.5, o.y + H * tp + tp * 0.5, -1, -1]]
-      .forEach(([cx, cy, sx, sy]) => { ctx.fillRect(cx, cy, ck * sx, Math.max(1, tp * 0.09) * sy); ctx.fillRect(cx, cy, Math.max(1, tp * 0.09) * sx, ck * sy); });
-
-    // 배경 격자
-    ctx.fillStyle = '#0a0e15';
-    ctx.fillRect(o.x, o.y, W * tp, H * tp);
-
     const now = performance.now() / 1000;
+    const season = g.season();
+
+    drawMapFrame(ctx, o, tp, W, H, now);
+
+    // ---- 지형 타일 (캐시 blit) ----
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const t = g.s.tiles[y * W + x];
+        if (!t) continue;
+        const px = o.x + x * tp, py = o.y + y * tp;
+        const tile = terrainTile(t.t, (x * 7 + y * 13) % 8, season.id);
+        ctx.drawImage(tile, px, py, tp + 0.5, tp + 0.5);
+      }
+    }
+
+    // ---- 영토: 은은한 세력색 + 외곽 국경선 ----
+    drawTerritory(ctx, g, o, tp, W, H);
+
+    // ---- 선택 / 출진 가능 ----
     const sq = g.activeSquad();
-    const selInfo = UI.sel ? g.tileSummary(UI.sel.x, UI.sel.y) : null;
-
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const t = g.s.tiles[y * W + x];
-        const px = o.x + x * tp, py = o.y + y * tp;
-        drawTileGround(ctx, t, px, py, tp, x, y, now);
-      }
+    if (UI.sel) {
+      const px = o.x + UI.sel.x * tp, py = o.y + UI.sel.y * tp;
+      const pulse = 0.6 + 0.4 * Math.sin(now * 5);
+      ctx.fillStyle = hexA('#ffe6a2', 0.10 + 0.06 * pulse);
+      ctx.fillRect(px, py, tp, tp);
+      ctx.strokeStyle = hexA('#ffe6a2', 0.55 + 0.4 * pulse);
+      ctx.lineWidth = Math.max(1.5, tp * 0.07);
+      const c = tp * 0.3;
+      [[0, 0, 1, 1], [1, 0, -1, 1], [0, 1, 1, -1], [1, 1, -1, -1]].forEach(([ax, ay, sx, sy]) => {
+        const cx = px + ax * tp, cy = py + ay * tp;
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * c, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * c);
+        ctx.stroke();
+      });
     }
-    // 영토 테두리 + 점령 표시
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const t = g.s.tiles[y * W + x];
-        if (!t.owner) continue;
-        const c = g.ownerColor(t.owner);
-        const px = o.x + x * tp, py = o.y + y * tp;
-        ctx.fillStyle = hexA(c, 0.13);
-        ctx.fillRect(px, py, tp, tp);
-        ctx.fillStyle = hexA(c, 0.85);
-        const th = Math.max(1, Math.round(tp * 0.09));
-        const nb = (dx, dy) => {
-          const nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= W || ny >= H) return true;
-          return g.s.tiles[ny * W + nx].owner !== t.owner;
-        };
-        if (nb(0, -1)) ctx.fillRect(px, py, tp, th);
-        if (nb(0, 1)) ctx.fillRect(px, py + tp - th, tp, th);
-        if (nb(-1, 0)) ctx.fillRect(px, py, th, tp);
-        if (nb(1, 0)) ctx.fillRect(px + tp - th, py, th, tp);
-      }
-    }
-    // 선택/출진 가능 표시
-    if (selInfo) {
-      const px = o.x + selInfo.x * tp, py = o.y + selInfo.y * tp;
-      ctx.strokeStyle = '#ffe6a2'; ctx.lineWidth = Math.max(2, tp * 0.12);
-      ctx.setLineDash([tp * 0.3, tp * 0.22]);
-      ctx.strokeRect(px + 1, py + 1, tp - 2, tp - 2);
-      ctx.setLineDash([]);
-    }
+    let atkSet = null;
     if (sq && sq.state === 'idle') {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        if (g.s.tiles[y * W + x].owner === 'p') continue;
-        if (!g.canAttack(sq, x, y).ok) continue;
-        const px = o.x + x * tp, py = o.y + y * tp;
-        ctx.strokeStyle = hexA('#ffb457', 0.55 + 0.25 * Math.sin(now * 4 + (x + y)));
-        ctx.lineWidth = Math.max(1, tp * 0.06);
-        ctx.strokeRect(px + tp * 0.22, py + tp * 0.22, tp * 0.56, tp * 0.56);
-      }
-    }
-
-    // 유적/본진 라벨 + 타일 디테일
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const t = g.s.tiles[y * W + x];
-      const px = o.x + x * tp, py = o.y + y * tp;
-      if (t.t === 'base' || t.t === 'ruin') drawStructure(ctx, t, px, py, tp, x, y, g, now);
-      drawLevelPips(ctx, t, px, py, tp);
-      if ((t.t === 'ruin' || t.t === 'base') && tp >= 14) {
-        const nm = t.t === 'ruin' ? g.ruinName(x, y) : (g.factionOf(t.owner) || {}).place || '';
-        if (nm) {
-          ctx.font = `${Math.max(7, Math.round(tp * 0.30))}px 'Gowun Dodum',sans-serif`;
-          ctx.fillStyle = 'rgba(0,0,0,.6)';
-          ctx.fillRect(px, py + tp - Math.max(8, tp * 0.34), tp, Math.max(8, tp * 0.34));
-          ctx.fillStyle = t.t === 'ruin' ? '#ffe3a8' : '#dfe8ff';
-          ctx.fillText(nm, px + tp / 2, py + tp - Math.max(4.5, tp * 0.17));
+      const tn = performance.now();
+      if (!UI._atk || tn - UI._atkAt > 400 || UI._atkKey !== sq.x + ':' + sq.y + ':' + sq.count) {
+        const set = new Set();
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          if (g.s.tiles[y * W + x].owner === 'p') continue;
+          if (g.canAttack(sq, x, y).ok) set.add(y * W + x);
         }
+        UI._atk = set; UI._atkAt = tn; UI._atkKey = sq.x + ':' + sq.y + ':' + sq.count;
       }
+      atkSet = UI._atk;
+    }
+    if (atkSet) {
+      atkSet.forEach(idx => {
+        const x = idx % W, y = Math.floor(idx / W);
+        const px = o.x + x * tp, py = o.y + y * tp;
+        const a = 0.34 + 0.24 * Math.sin(now * 3.6 + (x + y) * 0.7);
+        const s = tp * 0.11;
+        ctx.fillStyle = hexA('#ffcf7a', a);
+        [[0.16, 0.16], [0.84, 0.16], [0.16, 0.84], [0.84, 0.84]].forEach(([fx, fy]) => {
+          ctx.fillRect(px + fx * tp - s / 2, py + fy * tp - s / 2, s, s);
+        });
+      });
     }
 
-    // 요새 깃발
-    g.s.forts.forEach(f => {
-      const px = o.x + f.x * tp, py = o.y + f.y * tp;
-      const cx = px + tp * 0.5, cy = py + tp * 0.5;
-      ctx.strokeStyle = '#e8dcb8'; ctx.lineWidth = Math.max(1, tp * 0.05);
-      ctx.beginPath(); ctx.moveTo(cx, cy + tp * 0.28); ctx.lineTo(cx, cy - tp * 0.36); ctx.stroke();
-      const wave = Math.sin(now * 4 + f.x) * tp * 0.03;
-      ctx.fillStyle = '#ff7a4d';
-      ctx.beginPath(); ctx.moveTo(cx, cy - tp * 0.36); ctx.lineTo(cx + tp * 0.3 + wave, cy - tp * 0.27); ctx.lineTo(cx, cy - tp * 0.18); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,.35)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + tp * 0.3, tp * 0.24, tp * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    // ---- 구조물 위 장식 (깃발 · 오라 · 봉화 · 벼 물결) ----
+    drawTileOverlays(ctx, g, o, tp, W, H, now, season);
+
+    // ---- 유적/본진 이름표 ----
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (tp >= 13) {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const t = g.s.tiles[y * W + x];
+        if (t.t !== 'ruin' && t.t !== 'base') continue;
+        const px = o.x + x * tp, py = o.y + y * tp;
+        const nm = t.t === 'ruin' ? g.ruinName(x, y) : (g.factionOf(t.owner) || {}).place || '';
+        if (!nm) continue;
+        const fh = Math.max(9, tp * 0.3);
+        const tw = Math.min(tp * 1.5, ctx.measureText(nm).width + 8);
+        ctx.font = `700 ${Math.max(7, Math.round(tp * 0.24))}px 'Gowun Dodum',sans-serif`;
+        ctx.fillStyle = 'rgba(12,8,6,.72)';
+        ctx.fillRect(px + tp / 2 - tw / 2, py + tp - fh, tw, fh);
+        ctx.fillStyle = 'rgba(232,200,106,.35)';
+        ctx.fillRect(px + tp / 2 - tw / 2, py + tp - fh, tw, 1);
+        ctx.fillStyle = t.t === 'ruin' ? '#ffe3a8' : '#dfe8ff';
+        ctx.fillText(nm, px + tp / 2, py + tp - fh / 2 + 0.5);
+      }
+    }
+    drawLevelPips(ctx, g, o, tp, W, H);
+
+    // ---- 돌발 이벤트 ----
+    (g.s.events || []).forEach(ev => {
+      const E = YD.EVENTS.find(e => e.id === ev.type) || {};
+      const cx = o.x + (ev.x + 0.5) * tp, cy = o.y + (ev.y + 0.5) * tp;
+      const col = E.color || '#c9a7ff';
+      const pulse = 0.55 + 0.35 * Math.sin(now * 4 + ev.id);
+      const bob = Math.sin(now * 2.4 + ev.id) * tp * 0.05;
+      const R = tp * 0.44;
+      ctx.fillStyle = 'rgba(10,6,16,.55)';
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = hexA(col, pulse);
+      ctx.lineWidth = Math.max(1.5, tp * 0.085);
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([tp * 0.13, tp * 0.13]);
+      ctx.strokeStyle = hexA(col, pulse * 0.6);
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, now * 1.2, now * 1.2 + Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = `${Math.max(11, Math.round(tp * 0.5))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(E.icon || '🎲', cx, cy + bob);
+      if (tp >= 15) {
+        const label = E.name || '돌발';
+        ctx.font = `700 ${Math.max(7, Math.round(tp * 0.24))}px 'Gowun Dodum',sans-serif`;
+        const w = Math.min(tp * 1.7, ctx.measureText(label).width + 8);
+        const lx = Math.min(Math.max(cx, w / 2 + 2), UI.w - w / 2 - 2);
+        const ly = cy + tp * 0.62;
+        ctx.fillStyle = 'rgba(10,8,16,.80)';
+        ctx.fillRect(lx - w / 2, ly - tp * 0.15, w, tp * 0.3);
+        ctx.fillStyle = col;
+        ctx.fillText(label, lx, ly);
+      }
     });
 
-    // AI 행군 화살표 (진행률 · 도착 카운트다운)
+    // ---- 적 행군 (경로 + 행군 대열) ----
     (g.s.aiMarches || []).forEach(m => {
       const ax = o.x + (m.from.x + 0.5) * tp, ay = o.y + (m.from.y + 0.5) * tp;
       const bx = o.x + (m.to.x + 0.5) * tp, by = o.y + (m.to.y + 0.5) * tp;
       const p = Math.max(0, Math.min(1, m.t / m.dur));
       const color = m.color || '#e8524a';
       const tgt = g.tile(m.to.x, m.to.y);
-      const hostile = tgt && tgt.owner === 'p';
-      ctx.strokeStyle = hexA(color, hostile ? 0.95 : 0.6);
-      ctx.lineWidth = Math.max(1.5, tp * (hostile ? 0.11 : 0.08));
-      ctx.setLineDash([tp * 0.22, tp * 0.16]);
+      const hostile = tgt && (tgt.owner === 'p' || tgt.t === 'ruin');
+      // 경로
+      ctx.strokeStyle = hexA(color, 0.55);
+      ctx.lineWidth = Math.max(2, tp * 0.10);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.strokeStyle = hexA(color, 0.95);
+      ctx.lineWidth = Math.max(1.2, tp * 0.055);
+      ctx.setLineDash([tp * 0.2, tp * 0.16]);
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.lineWidth = Math.max(1, tp * 0.04);
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + (bx - ax) * p, ay + (by - ay) * p); ctx.stroke();
+      // 목표 지점 표식
       const ang = Math.atan2(by - ay, bx - ax);
-      const hx = bx - Math.cos(ang) * tp * 0.34, hy = by - Math.sin(ang) * tp * 0.34;
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.moveTo(bx, by);
-      ctx.lineTo(hx + Math.cos(ang + 2.5) * tp * 0.28, hy + Math.sin(ang + 2.5) * tp * 0.28);
-      ctx.lineTo(hx + Math.cos(ang - 2.5) * tp * 0.28, hy + Math.sin(ang - 2.5) * tp * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(bx + Math.cos(ang) * tp * 0.18, by + Math.sin(ang) * tp * 0.18);
+      ctx.lineTo(bx + Math.cos(ang + 2.5) * tp * 0.3, by + Math.sin(ang + 2.5) * tp * 0.3);
+      ctx.lineTo(bx + Math.cos(ang - 2.5) * tp * 0.3, by + Math.sin(ang - 2.5) * tp * 0.3);
       ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = hexA(color, hostile ? 0.9 : 0.5);
+      ctx.lineWidth = Math.max(1, tp * 0.06);
+      ctx.beginPath(); ctx.arc(bx, by, tp * (0.34 + 0.1 * Math.sin(now * 6)), 0, Math.PI * 2); ctx.stroke();
+      // 행군 대열
       const mx = ax + (bx - ax) * p, my = ay + (by - ay) * p;
-      ctx.fillStyle = 'rgba(10,14,20,.9)';
-      ctx.beginPath(); ctx.arc(mx, my, tp * 0.28, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, tp * 0.08); ctx.stroke();
-      ctx.font = `${Math.max(8, Math.round(tp * 0.4))}px sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff';
-      ctx.fillText('⚔', mx, my + 0.5);
+      const ai = g.s.ai.find(a => a.id === m.ai) || {};
+      drawColumn(ctx, mx, my, ang, tp, ai.unit || 'cavalry', ai.color || color, now, { tint: 0.26 });
       if (tp >= 14) {
         const left = Math.max(0, m.dur - m.t).toFixed(1);
-        ctx.font = `700 ${Math.max(7, Math.round(tp * 0.26))}px 'Gowun Dodum',sans-serif`;
-        ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 2;
-        ctx.strokeText(left + '초', bx, by - tp * 0.38);
-        ctx.fillStyle = hostile ? '#ffd9c0' : 'rgba(255,255,255,.7)';
-        ctx.fillText(left + '초', bx, by - tp * 0.38);
+        ctx.font = `700 ${Math.max(8, Math.round(tp * 0.26))}px 'Gowun Dodum',sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineWidth = 3;
+        ctx.strokeText(left + '초', mx, my - tp * 0.72);
+        ctx.fillStyle = hostile ? '#ffd9c0' : 'rgba(255,255,255,.78)';
+        ctx.fillText(left + '초', mx, my - tp * 0.72);
       }
     });
 
-    // 돌발 이벤트 타일
-    (g.s.events || []).forEach(ev => {
-      const E = YD.EVENTS.find(e => e.id === ev.type) || {};
-      const cx = o.x + (ev.x + 0.5) * tp, cy = o.y + (ev.y + 0.5) * tp;
-      const pulse = 0.55 + 0.35 * Math.sin(now * 4 + ev.id);
-      ctx.strokeStyle = hexA(E.color || '#ffd166', pulse);
-      ctx.lineWidth = Math.max(1.5, tp * 0.09);
-      ctx.beginPath(); ctx.arc(cx, cy, tp * 0.43, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([tp * 0.12, tp * 0.12]);
-      ctx.beginPath(); ctx.arc(cx, cy, tp * 0.56, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(20,14,28,.75)';
-      ctx.fillRect(cx - tp * 0.29, cy - tp * 0.29, tp * 0.58, tp * 0.58);
-      ctx.font = `${Math.max(10, Math.round(tp * 0.55))}px sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(E.icon || '🎲', cx, cy + tp * 0.02);
-      if (tp >= 16) {
-        const label = E.name || '돌발';
-        ctx.font = `700 ${Math.max(7, Math.round(tp * 0.26))}px 'Gowun Dodum',sans-serif`;
-        const w = Math.min(tp * 1.6, ctx.measureText(label).width + 6);
-        const lx = Math.min(Math.max(cx, w / 2 + 2), UI.w - w / 2 - 2);
-        const ly = cy + tp * 0.52;
-        ctx.fillStyle = 'rgba(10,8,16,.78)';
-        ctx.fillRect(lx - w / 2, ly - tp * 0.17, w, tp * 0.34);
-        ctx.fillStyle = E.color || '#ffd166';
-        ctx.fillText(label, lx, ly);
-      }
-    });
-
-    // 부대 / 행군
-    g.s.squads.forEach(s => {
-      if (s.march) {
-        const f = s.march.from, to = s.march.to, p = Math.min(1, s.march.t / s.march.dur);
+    // ---- 아군 부대 ----
+    g.s.squads.forEach(s2 => {
+      if (s2.march) {
+        const f = s2.march.from, to = s2.march.to, p = Math.min(1, s2.march.t / s2.march.dur);
         const ax = o.x + (f.x + 0.5) * tp, ay = o.y + (f.y + 0.5) * tp;
         const bx = o.x + (to.x + 0.5) * tp, by = o.y + (to.y + 0.5) * tp;
-        ctx.strokeStyle = 'rgba(255,230,170,.5)'; ctx.lineWidth = Math.max(1, tp * 0.05);
-        ctx.setLineDash([tp * 0.18, tp * 0.18]);
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255,230,170,.30)';
+        ctx.lineWidth = Math.max(1.5, tp * 0.09);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,200,.66)';
+        ctx.lineWidth = Math.max(1, tp * 0.045);
+        ctx.setLineDash([tp * 0.16, tp * 0.2]);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.setLineDash([]);
         const cx = ax + (bx - ax) * p, cy = ay + (by - ay) * p;
-        drawSquadMark(ctx, s, cx, cy, tp, g, now);
-      } else if (s.state === 'idle') {
-        const cx = o.x + (s.x + 0.5) * tp, cy = o.y + (s.y + 0.5) * tp;
-        drawSquadMark(ctx, s, cx, cy, tp, g, now);
+        const ang = Math.atan2(by - ay, bx - ax);
+        drawColumn(ctx, cx, cy, ang, tp, s2.unit, s2.march.defend ? '#7fd0ff' : '#3fc46a', now, {});
+      } else if (s2.state === 'idle') {
+        const cx = o.x + (s2.x + 0.5) * tp, cy = o.y + (s2.y + 0.5) * tp;
+        drawSquadToken(ctx, s2, cx, cy, tp, now);
       }
     });
 
-    // 전투 이펙트
+    // ---- 교전 중 타일 표시 ----
     if (g.s.activeBattle && !g.s.activeBattle.done) {
       const b = g.s.activeBattle;
       const px = o.x + (b.x + 0.5) * tp, py = o.y + (b.y + 0.5) * tp;
       const pulse = 0.4 + 0.35 * Math.sin(now * 14);
       ctx.strokeStyle = `rgba(255,180,90,${pulse})`; ctx.lineWidth = Math.max(1.5, tp * 0.1);
       ctx.beginPath(); ctx.arc(px, py, tp * (0.55 + 0.12 * Math.sin(now * 9)), 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(255,120,60,${0.10 + 0.06 * Math.sin(now * 9)})`;
+      ctx.beginPath(); ctx.arc(px, py, tp * 0.7, 0, Math.PI * 2); ctx.fill();
     }
 
-    // fx
+    // ---- 겨울 눈 ----
+    if (season.id === 'winter') {
+      for (let i = 0; i < 26; i++) {
+        const sx = (hash(i, 3) * UI.w + Math.sin(now * 0.7 + i) * 12) % UI.w;
+        const sy = (hash(5, i) * UI.h + now * (6 + (i % 5) * 2)) % UI.h;
+        ctx.fillStyle = 'rgba(240,250,255,.45)';
+        ctx.fillRect(sx, sy, 1.5, 1.5);
+      }
+      ctx.fillStyle = 'rgba(190,225,245,.05)';
+      ctx.fillRect(o.x, o.y, W * tp, H * tp);
+    }
+
+    // ---- fx ----
     for (let i = UI.fx.length - 1; i >= 0; i--) {
       const f = UI.fx[i];
       f.t += 1 / 60;
@@ -1082,11 +1656,11 @@
       if (f.k === 'ring') {
         const px = o.x + (f.x + 0.5) * tp, py = o.y + (f.y + 0.5) * tp;
         ctx.strokeStyle = hexA(f.good ? '#8ef0bb' : '#ff8a7a', 1 - k);
-        ctx.lineWidth = Math.max(1, tp * 0.1);
-        ctx.beginPath(); ctx.arc(px, py, tp * (0.3 + k * 0.7), 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = Math.max(1, tp * 0.11);
+        ctx.beginPath(); ctx.arc(px, py, tp * (0.3 + k * 0.8), 0, Math.PI * 2); ctx.stroke();
       } else if (f.k === 'text') {
         const px = o.x + (f.x + 0.5) * tp, py = o.y + (f.y + 0.2) * tp - k * tp * 1.1;
-        ctx.font = `700 ${Math.max(8, Math.round(tp * 0.5))}px 'Jua',sans-serif`;
+        ctx.font = `700 ${Math.max(9, Math.round(tp * 0.5))}px 'Jua',sans-serif`;
         ctx.textAlign = 'center';
         ctx.globalAlpha = 1 - k;
         ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 3;
@@ -1102,18 +1676,195 @@
       }
     }
 
-    // 좌표 라벨 (확대 시)
-    if (tp >= 26) {
-      ctx.font = `${Math.round(tp * 0.22)}px monospace`;
-      ctx.fillStyle = 'rgba(255,255,255,.25)';
+    // ---- 좌표 (확대 시) ----
+    if (tp >= 30) {
+      ctx.font = `${Math.round(tp * 0.2)}px monospace`;
+      ctx.fillStyle = 'rgba(255,236,190,.25)';
+      ctx.textAlign = 'center';
       for (let i = 0; i < W; i++) {
         ctx.fillText(String(i), o.x + (i + 0.5) * tp, o.y - tp * 0.28);
-        ctx.fillText(String(i), o.x - tp * 0.3, o.y + (i + 0.5) * tp);
+        ctx.fillText(String(i), o.x - tp * 0.32, o.y + (i + 0.5) * tp);
       }
     }
   };
 
-  function UIImageSmoothing() { return UI.dpr; }
+  /* 지도 바깥 틀 — 흑목 + 청동 + 금테 */
+  function drawMapFrame(ctx, o, tp, W, H, now) {
+    ctx.fillStyle = '#0b0806';
+    ctx.fillRect(0, 0, UI.w, UI.h);
+    const vg = ctx.createRadialGradient(UI.w / 2, UI.h / 2, Math.min(UI.w, UI.h) * 0.16, UI.w / 2, UI.h / 2, Math.max(UI.w, UI.h) * 0.78);
+    vg.addColorStop(0, 'rgba(74,48,24,.22)');
+    vg.addColorStop(1, 'rgba(0,0,0,.70)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, UI.w, UI.h);
+
+    const x0 = o.x - tp * 0.5, y0 = o.y - tp * 0.5, w = W * tp + tp, h = H * tp + tp;
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(x0 + tp * 0.07, y0 + tp * 0.09, w, h);
+    ctx.fillStyle = '#0a0d0a';
+    ctx.fillRect(x0, y0, w, h);
+    // 청동 3중 테
+    ctx.strokeStyle = '#4d3818'; ctx.lineWidth = Math.max(4, tp * 0.36);
+    ctx.strokeRect(x0, y0, w, h);
+    ctx.strokeStyle = '#a9834a'; ctx.lineWidth = Math.max(1.5, tp * 0.11);
+    ctx.strokeRect(x0, y0, w, h);
+    ctx.strokeStyle = 'rgba(255,226,160,.45)'; ctx.lineWidth = Math.max(1, tp * 0.035);
+    ctx.strokeRect(x0 + tp * 0.13, y0 + tp * 0.13, w - tp * 0.26, h - tp * 0.26);
+    // 모서리 금장식
+    const cs = Math.max(5, tp * 0.55);
+    [[x0, y0, 1, 1], [x0 + w, y0, -1, 1], [x0, y0 + h, 1, -1], [x0 + w, y0 + h, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      ctx.fillStyle = '#b08a4a';
+      ctx.fillRect(sx > 0 ? cx - cs * 0.2 : cx - cs * 0.8, sy > 0 ? cy - cs * 0.2 : cy - cs * 0.8, cs, cs * 0.22);
+      ctx.fillRect(sx > 0 ? cx - cs * 0.2 : cx - cs * 0.8, sy > 0 ? cy - cs * 0.2 : cy - cs * 0.8, cs * 0.22, cs);
+      ctx.fillStyle = '#e8c86a';
+      ctx.fillRect(sx > 0 ? cx + cs * 0.1 : cx - cs * 0.35, sy > 0 ? cy + cs * 0.1 : cy - cs * 0.35, cs * 0.25, cs * 0.25);
+      ctx.fillStyle = 'rgba(255,240,200,.35)';
+      ctx.fillRect(sx > 0 ? cx + cs * 0.1 : cx - cs * 0.35, sy > 0 ? cy + cs * 0.1 : cy - cs * 0.35, cs * 0.25, cs * 0.08);
+    });
+  }
+
+  /* 영토 — 같은 세력 타일끼리 이어지는 국경선 */
+  function drawTerritory(ctx, g, o, tp, W, H) {
+    const segs = {};
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const t = g.s.tiles[y * W + x];
+        if (!t.owner) continue;
+        const col = g.ownerColor(t.owner);
+        if (!col) continue;
+        const px = o.x + x * tp, py = o.y + y * tp;
+        ctx.fillStyle = hexA(col, 0.075);
+        ctx.fillRect(px, py, tp, tp);
+        const same = (dx, dy) => {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) return false;
+          return g.s.tiles[ny * W + nx].owner === t.owner;
+        };
+        const s = segs[col] || (segs[col] = []);
+        if (!same(0, -1)) s.push([px, py, px + tp, py]);
+        if (!same(0, 1)) s.push([px, py + tp, px + tp, py + tp]);
+        if (!same(-1, 0)) s.push([px, py, px, py + tp]);
+        if (!same(1, 0)) s.push([px + tp, py, px + tp, py + tp]);
+      }
+    }
+    Object.keys(segs).forEach(col => {
+      const arr = segs[col];
+      if (!arr.length) return;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      arr.forEach(([x1, y1, x2, y2]) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); });
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
+      ctx.lineWidth = Math.max(5, tp * 0.30);
+      ctx.stroke();
+      ctx.strokeStyle = hexA(col, 0.20);
+      ctx.lineWidth = Math.max(3, tp * 0.18);
+      ctx.stroke();
+      ctx.strokeStyle = hexA(col, 0.82);
+      ctx.lineWidth = Math.max(1.2, tp * 0.06);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    });
+  }
+
+  /* 구조물 위 애니메이션 */
+  function drawTileOverlays(ctx, g, o, tp, W, H, now, season) {
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const t = g.s.tiles[y * W + x];
+        const px = o.x + x * tp, py = o.y + y * tp;
+        if (t.t === 'base') {
+          const col = g.ownerColor(t.owner) || '#9aa6bd';
+          drawBanner(ctx, px + tp * 0.26, py + tp * 0.52, tp * 0.72, col, now + x * 0.3);
+          // 성문 앞 횃불
+          const fl = 0.6 + 0.4 * Math.sin(now * 9 + x);
+          ctx.fillStyle = `rgba(255,170,70,${0.5 + fl * 0.4})`;
+          ctx.fillRect(px + tp * 0.42, py + tp * 0.62, Math.max(1, tp * 0.05), Math.max(1, tp * 0.05));
+          ctx.fillRect(px + tp * 0.58, py + tp * 0.62, Math.max(1, tp * 0.05), Math.max(1, tp * 0.05));
+        } else if (t.t === 'ruin') {
+          const locked = !g.ruinsOpen();
+          const cx = px + tp * 0.5, cy = py + tp * 0.58;
+          const pulse = 0.5 + 0.5 * Math.sin(now * 2.2 + x * 0.7 + y);
+          const rad = ctx.createRadialGradient(cx, cy, tp * 0.05, cx, cy, tp * 0.62);
+          const base = locked ? '120,110,150' : '200,170,255';
+          rad.addColorStop(0, `rgba(${base},${0.34 + 0.18 * pulse})`);
+          rad.addColorStop(1, `rgba(${base},0)`);
+          ctx.fillStyle = rad;
+          ctx.beginPath(); ctx.arc(cx, cy, tp * 0.62, 0, Math.PI * 2); ctx.fill();
+          // 떠오르는 룬 입자
+          for (let i = 0; i < 3; i++) {
+            const k = ((now * 0.34 + i * 0.33 + (x + y) * 0.11) % 1);
+            ctx.fillStyle = `rgba(${base},${(1 - k) * 0.7})`;
+            const s = Math.max(1, tp * 0.05);
+            ctx.fillRect(cx + Math.sin((i + 1) * 2 + now) * tp * 0.22, cy - k * tp * 0.62, s, s);
+          }
+          if (locked) {
+            ctx.font = `${Math.max(8, Math.round(tp * 0.26))}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(255,255,255,.55)';
+            ctx.fillText('🔒', px + tp * 0.5, py + tp * 0.2);
+          }
+        } else if (t.t === 'farm') {
+          if (tp < 10) continue;
+          const sheen = Math.sin(now * 1.4 + x * 0.9 + y * 0.4);
+          if (sheen > 0.25) {
+            ctx.fillStyle = `rgba(255,236,160,${(sheen - 0.25) * 0.30})`;
+            ctx.fillRect(px + tp * 0.06, py + tp * 0.18, tp * 0.88, tp * 0.12);
+            ctx.fillRect(px + tp * 0.06, py + tp * 0.5, tp * 0.88, tp * 0.1);
+          }
+        } else if (t.t === 'mine') {
+          if (tp < 10) continue;
+          const gk = (now * 1.8 + x * 1.3 + y * 2.1) % 3;
+          if (gk < 0.9) {
+            ctx.fillStyle = `rgba(255,240,190,${0.8 * (1 - gk / 0.9)})`;
+            const s = Math.max(1, tp * 0.05);
+            ctx.fillRect(px + tp * 0.32, py + tp * 0.36, s, s);
+            ctx.fillRect(px + tp * 0.62, py + tp * 0.64, s, s);
+          }
+        }
+      }
+    }
+    // 요새 봉화 연기
+    g.s.forts.forEach((f, fi) => {
+      const px = o.x + (f.x + 0.5) * tp, py = o.y + (f.y + 0.5) * tp;
+      // 망루
+      ctx.fillStyle = '#5d4a2c';
+      ctx.fillRect(px - tp * 0.11, py - tp * 0.02, tp * 0.22, tp * 0.34);
+      ctx.fillStyle = '#8a6b3a';
+      ctx.fillRect(px - tp * 0.16, py - tp * 0.10, tp * 0.32, tp * 0.10);
+      ctx.fillStyle = '#e8c86a';
+      ctx.fillRect(px - tp * 0.02, py - tp * 0.26, tp * 0.04, tp * 0.18);
+      ctx.fillStyle = '#ff7a4d';
+      ctx.beginPath();
+      const wave = Math.sin(now * 4 + f.x) * tp * 0.03;
+      ctx.moveTo(px + tp * 0.02, py - tp * 0.26);
+      ctx.lineTo(px + tp * 0.30 + wave, py - tp * 0.20);
+      ctx.lineTo(px + tp * 0.02, py - tp * 0.12);
+      ctx.closePath(); ctx.fill();
+      // 봉화 연기
+      for (let i = 0; i < 4; i++) {
+        const k = ((now * 0.42 + i * 0.25 + fi * 0.4) % 1);
+        const a = (1 - k) * 0.34;
+        const s = Math.max(1, tp * (0.06 + k * 0.14));
+        ctx.fillStyle = `rgba(210,205,195,${a})`;
+        ctx.fillRect(px - s / 2 + Math.sin(k * 5 + i) * tp * 0.08, py - tp * 0.34 - k * tp * 0.7, s, s);
+      }
+    });
+  }
+
+  /* 레벨 핍 */
+  function drawLevelPips(ctx, g, o, tp, W, H) {
+    if (tp < 10) return;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = g.s.tiles[y * W + x];
+      if (!t || t.lv <= 1) continue;
+      const px = o.x + x * tp, py = o.y + y * tp;
+      const n = Math.min(6, t.lv), s = Math.max(1, Math.round(tp * 0.07));
+      for (let i = 0; i < n; i++) {
+        ctx.fillStyle = t.lv >= 5 ? '#ffd166' : 'rgba(255,236,200,.62)';
+        ctx.fillRect(px + tp * 0.16 + i * s * 2, py + tp * 0.82, s, s);
+      }
+    }
+  }
+
   function hexA(hex, a) {
     if (!hex) return `rgba(255,255,255,${a})`;
     const h = hex.replace('#', '');
@@ -1122,114 +1873,52 @@
     return `rgba(${r},${gg},${b},${a})`;
   }
 
-  function drawTileGround(ctx, t, px, py, tp, x, y, now) {
-    const tt = YD.TILE_TYPES[t.t] || YD.TILE_TYPES.plain;
-    const v = hash(x, y);
-    ctx.fillStyle = v > 0.5 ? tt.ground : tt.ground2;
-    ctx.fillRect(px, py, tp, tp);
-    // 체커 디더
-    ctx.fillStyle = 'rgba(0,0,0,.07)';
-    const d = Math.max(1, Math.round(tp / 4));
-    if (v > 0.72) { ctx.fillRect(px, py, d, d); ctx.fillRect(px + tp - d, py + tp - d, d, d); }
-    if (t.t === 'plain') {
-      ctx.fillStyle = 'rgba(180,220,140,.22)';
-      const s = Math.max(1, tp * 0.08);
-      ctx.fillRect(px + tp * 0.3, py + tp * 0.62, s, s * 2);
-      ctx.fillRect(px + tp * 0.66, py + tp * 0.3, s, s * 2);
-    } else if (t.t === 'farm') {
-      ctx.fillStyle = 'rgba(255,240,170,.30)';
-      for (let i = 1; i <= 3; i++) ctx.fillRect(px + tp * 0.12, py + tp * (0.18 + i * 0.2), tp * 0.76, Math.max(1, tp * 0.05));
-      ctx.fillStyle = 'rgba(120,150,40,.5)';
-      ctx.fillRect(px + tp * 0.08, py + tp * 0.1, Math.max(1, tp * 0.05), tp * 0.8);
-    } else if (t.t === 'forest') {
-      for (let i = 0; i < 3; i++) {
-        const bx = px + tp * (0.22 + i * 0.26), by = py + tp * (0.55 + (i % 2) * 0.18);
-        ctx.fillStyle = '#1d4b30';
-        ctx.beginPath();
-        ctx.moveTo(bx, by - tp * 0.34); ctx.lineTo(bx - tp * 0.16, by); ctx.lineTo(bx + tp * 0.16, by); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(120,220,150,.35)';
-        ctx.fillRect(bx - tp * 0.02, by - tp * 0.1, Math.max(1, tp * 0.04), tp * 0.1);
-      }
-    } else if (t.t === 'mine') {
-      ctx.fillStyle = '#4a463f';
-      ctx.beginPath(); ctx.moveTo(px + tp * 0.2, py + tp * 0.7); ctx.lineTo(px + tp * 0.36, py + tp * 0.4); ctx.lineTo(px + tp * 0.52, py + tp * 0.7); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#5d584e';
-      ctx.beginPath(); ctx.moveTo(px + tp * 0.5, py + tp * 0.74); ctx.lineTo(px + tp * 0.64, py + tp * 0.52); ctx.lineTo(px + tp * 0.78, py + tp * 0.74); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(220,235,255,.55)';
-      ctx.fillRect(px + tp * 0.3, py + tp * 0.62, Math.max(1, tp * 0.05), Math.max(1, tp * 0.05));
-    } else if (t.t === 'ruin') {
-      ctx.fillStyle = 'rgba(30,18,44,.35)';
-      ctx.fillRect(px, py, tp, tp);
+  /* 행군 대열 — 깃발 + 병사 3인 + 흙먼지 */
+  function drawColumn(ctx, x, y, ang, tp, unit, color, now, opts) {
+    opts = opts || {};
+    const size = tp * 0.70;
+    for (let i = 0; i < 5; i++) {
+      const k = ((now * 2.4 + i * 0.2) % 1);
+      const back = (i * 0.15 + k * 0.32) * tp;
+      const dx = x - Math.cos(ang) * back, dy = y - Math.sin(ang) * back + tp * 0.26;
+      dustPuff(ctx, dx, dy, tp, k, 0.55 * (1 - k));
     }
+    for (let i = 2; i >= 0; i--) {
+      const back = i * 0.25 * tp;
+      const sway = (i % 2 ? 1 : -1) * tp * 0.055;
+      const bob = Math.sin(now * 9 - i * 1.3) * tp * 0.03;
+      const sx = x - Math.cos(ang) * back + Math.sin(ang) * sway;
+      const sy = y - Math.sin(ang) * back + bob;
+      drawSoldier(ctx, unit, sx, sy, size * (i === 0 ? 1.05 : 0.92), now * 8 - i * 1.2, {
+        color: opts.color === false ? null : (opts.tint ? color : null),
+        tint: opts.tint, lean: Math.sin(now * 9 - i * 1.3) * 0.05,
+      });
+    }
+    // 선두 깃발
+    drawBanner(ctx, x + Math.cos(ang) * tp * 0.06, y + tp * 0.16, tp * 0.86, color, now);
   }
 
-  function drawStructure(ctx, t, px, py, tp, x, y, g, now) {
-    if (t.t === 'base') {
-      const c = g.ownerColor(t.owner) || '#9aa6bd';
-      ctx.fillStyle = '#2c2a26';
-      ctx.fillRect(px + tp * 0.18, py + tp * 0.34, tp * 0.64, tp * 0.42);
-      ctx.fillStyle = '#5c5140';
-      ctx.fillRect(px + tp * 0.14, py + tp * 0.26, tp * 0.72, tp * 0.12);
-      ctx.fillStyle = c;
-      for (let i = 0; i < 4; i++) ctx.fillRect(px + tp * (0.16 + i * 0.19), py + tp * 0.18, tp * 0.1, tp * 0.1);
-      ctx.fillStyle = '#1b1a18';
-      ctx.fillRect(px + tp * 0.45, py + tp * 0.52, tp * 0.12, tp * 0.24);
-      // 깃발
-      ctx.strokeStyle = '#d8cba6'; ctx.lineWidth = Math.max(1, tp * 0.04);
-      ctx.beginPath(); ctx.moveTo(px + tp * 0.82, py + tp * 0.14); ctx.lineTo(px + tp * 0.82, py + tp * 0.46); ctx.stroke();
-      const wave = Math.sin(now * 3 + x) * tp * 0.03;
-      ctx.fillStyle = c;
-      ctx.beginPath(); ctx.moveTo(px + tp * 0.82, py + tp * 0.14); ctx.lineTo(px + tp * 0.99 + wave, py + tp * 0.22); ctx.lineTo(px + tp * 0.82, py + tp * 0.3); ctx.closePath(); ctx.fill();
-    } else if (t.t === 'ruin') {
-      const locked = !g.ruinsOpen();
-      ctx.fillStyle = locked ? 'rgba(60,50,70,.65)' : 'rgba(120,90,180,.55)';
-      ctx.fillRect(px + tp * 0.3, py + tp * 0.26, tp * 0.4, tp * 0.5);
-      ctx.fillStyle = locked ? '#4a4258' : '#c9b2ff';
-      for (let i = 0; i < 3; i++) ctx.fillRect(px + tp * (0.28 + i * 0.16), py + tp * 0.18, tp * 0.1, tp * 0.1);
-      ctx.fillStyle = locked ? 'rgba(255,255,255,.16)' : 'rgba(255,235,180,.8)';
-      ctx.fillRect(px + tp * 0.45, py + tp * 0.4, Math.max(1, tp * 0.1), tp * 0.22);
-      if (locked) {
-        ctx.font = `${Math.round(tp * 0.3)}px sans-serif`;
-        ctx.fillStyle = 'rgba(255,255,255,.5)';
-        ctx.fillText('🔒', px + tp / 2, py + tp * 0.2);
-      }
-    }
-  }
-
-  function drawLevelPips(ctx, t, px, py, tp) {
-    if (t.lv <= 1 || tp < 10) return;
-    const n = Math.min(5, t.lv);
-    const s = Math.max(1, Math.round(tp * 0.07));
-    for (let i = 0; i < n; i++) {
-      ctx.fillStyle = t.lv >= 5 ? '#ffd166' : 'rgba(255,255,255,.55)';
-      ctx.fillRect(px + tp * 0.14 + i * s * 2, py + tp * 0.88, s, s);
-    }
-  }
-
-  function drawSquadMark(ctx, s, cx, cy, tp, g, now) {
-    const U = YD.UNITS[s.unit] || {};
-    const r = tp * 0.34;
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.9, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1b2230';
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#3fc46a'; ctx.lineWidth = Math.max(1, tp * 0.06);
-    ctx.stroke();
-    // 병종 아이콘
-    ctx.font = `${Math.round(r * 1.4)}px sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(U.icon || '⚔', cx, cy + r * 0.05);
-    // 인원수
-    if (tp >= 18) {
-      ctx.font = `700 ${Math.max(6, Math.round(tp * 0.26))}px 'Gowun Dodum',sans-serif`;
+  /* 대기 부대 — 깃발 + 두 병사 + 인원수 */
+  function drawSquadToken(ctx, sq, cx, cyIn, tp, now) {
+    const color = '#3fc46a';
+    const cy = cyIn - tp * 0.20;
+    ctx.fillStyle = hexA(color, 0.12);
+    ctx.beginPath(); ctx.ellipse(cx, cy + tp * 0.24, tp * 0.44, tp * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    drawBanner(ctx, cx + tp * 0.30, cy + tp * 0.16, tp * 0.74, color, now);
+    drawSoldier(ctx, sq.unit, cx - tp * 0.16, cy + tp * 0.04, tp * 0.58, now * 2.6, { lean: Math.sin(now * 2) * 0.02 });
+    drawSoldier(ctx, sq.unit, cx + tp * 0.06, cy + tp * 0.10, tp * 0.52, now * 2.6 + 2.2, {});
+    if (tp >= 15) {
+      const txt = String(sq.count);
+      ctx.font = `700 ${Math.max(7, Math.round(tp * 0.25))}px 'Gowun Dodum',sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = Math.max(tp * 0.36, ctx.measureText(txt).width + 5);
+      ctx.fillStyle = 'rgba(8,12,8,.78)';
+      ctx.fillRect(cx - w / 2, cy - tp * 0.74, w, Math.max(7, tp * 0.24));
+      ctx.fillStyle = 'rgba(63,196,106,.55)';
+      ctx.fillRect(cx - w / 2, cy - tp * 0.74, w, 1);
       ctx.fillStyle = '#ffe9b0';
-      ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 2;
-      const txt = String(s.count);
-      ctx.strokeText(txt, cx, cy - r * 1.25);
-      ctx.fillText(txt, cx, cy - r * 1.25);
+      ctx.fillText(txt, cx, cy - tp * 0.62);
     }
-    ctx.restore();
   }
 
   /* ================= 루프 ================= */
@@ -1270,9 +1959,9 @@
     if (!el || el.dataset.done) return;
     el.innerHTML = YD.FACTIONS.map(f => {
       const lord = YD.LORDS[f.lord];
-      return `<div class="tl ${f.player ? 'me' : ''}">
+      return `<div class="tl ${f.player ? 'me' : ''}" title="${esc(f.faction + ' · ' + lord.name + ' · ' + f.place)}">
         <img src="${lord.portrait}" alt="${esc(lord.name)}">
-        <div class="tl-n"><b>${f.faction}</b>${esc(lord.name)} · ${f.place}</div></div>`;
+        <div class="tl-n"><b>${esc(f.faction)}</b><span>${esc(lord.name)}</span><i>${esc(f.place)}</i></div></div>`;
     }).join('');
     el.dataset.done = '1';
   };

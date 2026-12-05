@@ -1,17 +1,30 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v2, 2026-12-05)
+## 1. 현재 상태 (v3, 2026-12-05)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v2** (대형 업데이트 — 미니 전장·효과음·AI 행군·돌발 이벤트·공적/도감) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=2 |
+| 버전 | **v3** (비주얼·모션·UI 대수술 — 도트 지형·영토 국경선·행군 모션·스프라이트 전투·스킬 컷인·삼국지 UI) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=3 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v2_check.py` **60/60 PASS** (로컬), `scripts/v2_live.py` (라이브), 스크린샷 `preview/v2/` |
-| 세이브 | localStorage 키 `yj_save_v1` (v1 세이브 그대로 호환 · 2.5초 자동 저장) |
+| 검증 | `scripts/v3_check.py` **86/86 PASS** (로컬), `scripts/v3_live.py` (라이브), 스크린샷 `preview/v3/` |
+| 세이브 | localStorage 키 `yj_save_v1` (v1·v2 세이브 그대로 호환 · 2.5초 자동 저장) |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전) |
-| 캐시 | `sw.js` `CACHE = 'yj-v2'` + `?v=2` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v3'` + `?v=3` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v3에 들어간 것
+- **도트 지형** (`js/ui.js` `terrainTile`): 24×24 픽셀 아트를 오프스크린 캔버스에 그려 캐시하고 타일 크기로 확대 blit. 평지·둔전·산림·철광·유적·본진 6종 × 변주 8 × 계절 4를 절차 생성. 본진은 성벽·여장·팔작지붕 성루·망루까지 그린다.
+- **영토 국경선** (`drawTerritory`): 타일마다 세력색 7.5% 틴트 + **이웃과 세력이 다른 변에만** 선을 그어 하나의 연결된 국경선으로 만든다(어두운 외곽선 → 세력색 글로우 → 얇은 코어 3중).
+- **행군 모션** (`drawColumn`): 점선 경로 위를 병사 3인 대열이 보행 바운스·좌우 흔들림으로 이동하고, 뒤로 흙먼지 파티클이 퍼진다. 선두에 세력 깃발. AI 행군도 동일(도착 카운트다운·목표 링 유지).
+- **스프라이트 전투** (`js/battlefx.js`): `assets/units/{shield,spear,bow,cavalry}.webp`(+`_atk`)를 병종별로 사용. 공격 틱마다 공격 포즈·검기 슬래시 호·셰이크, 궁병 화살 궤적, 기병 잔상, 피격 백색 플래시·넉백, 데미지 숫자(0.22초 단위 집계).
+- **영웅 스킬 컷인**: 지도 위 HTML 오버레이(`#skillCutin`) — 금빛 배너 스윕 + 대형 초상화 슬라이드 + 스킬명. 미니 전장 캔버스 안에서도 금빛 배너 컷인이 동시에 재생된다.
+- **삼국지 UI** (`css/style.css`): 흑목 결 + 청동/금테 프레임, 3중 테두리 지도 액자, 입체 버튼(2px 눌림 모션), 계절별 HUD 색조(`body[data-season]`), 모달 금장 프레임.
+- **세로(390×844) 타이틀**: `.title-inner`가 세로에서 `display:contents` + order로 재배치 — 로고/부제 → 캐릭터 쇼케이스 → 5세력 그리드 → 새 게임 → 상점·도감·규칙. 캐릭터 아트는 `flex:1` 영역에 가두고 버튼/세력 카드와 겹치지 않는다.
+- **영웅·보물 UX**: `unlockRandomHero`/`recruitHero` → `autoAssignHero()`(같은 병종 빈 부대 우선) → 토스트·배지. 보물은 `addTreasure`가 빈 슬롯 자동 장착, `setTreasureSlot(i,id)`로 교체. 보물 탭 상단 4칸 슬롯 + `treasureBuffs()` 요약.
+- **합동 출진·합류**: `squadsThatCanAttack(x,y)` → `sendJoint(x,y)`가 2부대 이상을 **전방 병종 부대로 병력 합산**(`mix` 스냅샷) 후 출진. 전투 카드 제목 `합동전`, 미니 전장에 후열 혼성 병종 연출. 같은 병종 대기 부대는 `mergeSquads(i,j)`로 하나로 합친다.
+- **4단계 튜토리얼**: `UI.tutStart/tutNext/tutDone` + `#tutBox`(스킵·진행·localStorage `yj_tut_v1`), 단계별 탭 하이라이트.
+- **버전**: `?v=3`, `CACHE='yj-v3'`, 검증 `scripts/v3_check.py`(86항목)·`v3_live.py`.
 
 ### v2에 들어간 것
 - **도트 미니 전장** (`js/battlefx.js`): 전투 카드 안 캔버스에 병사 대열·궁병 화살·기병 돌진·데미지 플로팅 숫자·분노 스킬 컷인. `simulateBattle`의 프레임을 그대로 그려 HP바와 어긋나지 않는다. 카드의 ✕로 잠시 치울 수 있다.
@@ -24,6 +37,8 @@
 ### 알려진 한계
 - AI는 부대를 여러 개 운용하지 않고, 세력당 행군 1개만 동시에 보낸다.
 - 미니 전장은 전투 카드가 지도 왼쪽 위를 가리므로 카드가 떠 있는 동안 그 아래 타일은 탭할 수 없다(✕로 치우기 가능).
+- 지형 픽셀 아트는 24×24 격자라 타일이 작은 배율(≈15px)에서는 세부가 뭉친다. 확대(＋/핀치)하면 디테일이 살아난다.
+- 병종 스프라이트는 정지 2포즈(대기/공격)라 걷기 프레임 애니메이션 대신 코드로 바운스·기울기를 준다.
 - 돌발 이벤트는 AI도 공략하지 않는다(플레이어 전용 PvE).
 - 사운드는 합성음이라 기기별 음색 차이가 있다.
 
@@ -142,7 +157,7 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 - AI 세력 수가 늘면 `aiTick`이 그대로 처리합니다(승리 조건 "적 본진 전멸"도 자동).
 
 ### 2-8. 추가 후 체크리스트
-1. `python3 scripts/v2_check.py` → 60/60 유지 확인
+1. `python3 scripts/v3_check.py` → 86/86 유지 확인
 2. `sw.js`의 `CACHE`와 `index.html`·`sw.js`의 `?v=` 쿼리 갱신
 3. 세이브 호환: 기존 세이브에 새 id가 없어도 로드됩니다. **id를 바꾸면** 옛 세이브의 해당 항목이 사라집니다.
 4. 커밋 메시지 예: `feat(v2.1): 산적 소굴 이벤트 추가`
@@ -159,18 +174,27 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 |---|---|
 | `js/data.js` | 데이터 레지스트리 + 이벤트/특전 + 스킬 훅 + `register*` API |
 | `js/meta.js` | `YJMeta` — 공적 지급·저장, 특전 구매, 도감 수집 |
-| `js/engine.js` | `newGame` · `tick` · `production` · `sendSquad`/`defendSquad` · `simulateBattle` · `aiTick`/`startAiMarch`/`resolveAiMarch` · `eventTick` · `save/load` |
+| `js/engine.js` | `newGame` · `tick` · `production` · `sendSquad`/`sendJoint`/`mergeSquads`/`defendSquad` · `autoAssignHero` · `setTreasureSlot` · `simulateBattle` · `aiTick`/`startAiMarch`/`resolveAiMarch` · `eventTick` · `save/load` |
 | `js/sfx.js` | `YJSfx` — Web Audio 효과음 9종 · 음소거 |
-| `js/battlefx.js` | `YJBattle.draw` — 미니 전장 도트 렌더 |
-| `js/ui.js` | `UI.draw`(캔버스) · `UI.renderPanel`(탭 5종) · 경보 배너 · 공적 상점/도감 |
+| `js/battlefx.js` | `YJBattle.draw` — 미니 전장 스프라이트 전투·슬래시·화살·잔상·셰이크·컷인 |
+| `js/ui.js` | `UI.draw`(지형 캐시·국경선·행군·구조물 오버레이) · `UI.renderPanel`(탭 5종) · 경보 배너 · 스킬 컷인 · 공적 상점/도감 |
+| `assets/units/*.webp` | 병종 도트 스프라이트(대기/공격) — `samgukji-jojo1` `assets/units/job_*` |
 | `js/main.js` | `YJ` 디버그 API(`YJ.state`, `YJ.skip`, `YJ.give`, `YJ.forceAiMarch`, `YJ.spawnEvent`, `YJ.meta`, `YJ.buyPerk`, `YJ.overflow`), 뒤로가기 가드 |
-| `scripts/v2_check.py` | 로컬 검증 60항목 |
-| `scripts/v2_live.py` | 라이브 URL 실동작 검증 |
+| `scripts/v3_check.py` | 로컬 검증 86항목 (v1·v2 회귀 + v3 비주얼 + v3.1 세로/UX) |
+| `scripts/v3_live.py` | 라이브 URL 실동작 검증 |
 | `scripts/play_sim.py` | 점령→성장→유적→겨울 자동 플레이 시뮬레이션 |
 
-## 4. 다음 후보 (v3)
+## 4. 다음 후보 (v4)
 
 - AI 부대 여러 개 동시 운용 + 플레이어 요격(행군 중 교전)
 - 이벤트 연쇄(황건적 토벌 후 낙양 유적 개방 등)와 전용 이벤트 영웅
 - 공적 특전 확장(척후대·시작 병영 Lv2·전용 명검 계승)
 - 시즌 랭킹 기록 저장 및 공유 이미지
+- 병종 걷기 프레임(스프라이트 시트) 확보 시 다중 프레임 애니메이션
+
+## 5. v3 비주얼 작업 메모
+
+- **지형 캐시 키**: `type|variant|season` — 지형 종류를 추가하면 `PAL`과 `paintTerrain`에 분기를 하나 더하면 캐시·확대·계절이 자동 적용된다.
+- **병종 스프라이트 추가**: `ui.js`의 `UNIT_ART` 맵에 `{idle, atk}` 경로를 넣으면 지도 행군·대기 부대·미니 전장이 모두 그 스프라이트를 쓴다. 없으면 색 블록으로 폴백.
+- **전투 연출 수치**: 공격 틱(검기·셰이크)은 `sfx`가 아니라 `atkInterval`에서 파생한다. 밸런스를 바꿔 공격 속도가 달라지면 연출도 자동으로 따라간다.
+- **컷인**: 지도 위 오버레이는 `UI.cutin(heroId, skillName, color)`, 미니 전장 컷인은 `battlefx.skillCutin`이 각각 담당한다.

@@ -519,7 +519,8 @@
       const h = YD.HEROES.find(x => x.id === id);
       this.s.heroesOwned.push(id);
       if (global.YJMeta) global.YJMeta.collect('heroes', id);
-      this.pushLog(`영웅 ${h.icon} ${h.name} 영입!`, 'hero');
+      const put = this.autoAssignHero(id);
+      this.pushLog(`영웅 ${h.icon} ${h.name} 영입!${put ? ' → ' + put.text + ' 배치' : ''}`, 'hero');
       this.emit('change');
       return h;
     }
@@ -533,6 +534,18 @@
       sq.hero = heroId || null;
       this.emit('change');
       return true;
+    }
+    /* 영웅을 빈 부대로 자동 배치 (같은 병종 우선) */
+    autoAssignHero(heroId) {
+      const h = YD.HEROES.find(x => x.id === heroId);
+      if (!h) return null;
+      if (this.s.squads.some(sq => sq.hero === heroId)) return null;
+      const free = this.s.squads.filter(sq => !sq.hero && sq.count > 0);
+      if (!free.length) return null;
+      const pick = free.find(sq => sq.unit === h.unit) || free[0];
+      pick.hero = heroId;
+      this.emit('change');
+      return { index: this.s.squads.indexOf(pick), squad: pick, text: `${YD.UNITS[pick.unit].name} 부대 ${this.s.squads.indexOf(pick) + 1}` };
     }
 
     /* --- 대장간 --- */
@@ -626,6 +639,16 @@
         if (this.s.treasuresActive.length >= YD.TREASURE_SLOTS) { this.emit('deny', '보물함 칸이 가득 찼습니다'); return false; }
         this.s.treasuresActive.push(id);
       }
+      this.emit('change');
+      return true;
+    }
+    setTreasureSlot(i, id) {
+      if (i < 0 || i >= YD.TREASURE_SLOTS) return false;
+      if (id && !this.s.treasuresOwned.includes(id)) return false;
+      const arr = (this.s.treasuresActive || []).filter(x => x !== id);
+      while (arr.length <= i) arr.push(null);
+      arr[i] = id || null;
+      this.s.treasuresActive = arr.filter(Boolean).slice(0, YD.TREASURE_SLOTS);
       this.emit('change');
       return true;
     }
@@ -747,8 +770,9 @@
       this.s.heroPool = (this.s.heroPool || []).filter(id => id !== h.id);
       this.s.heroesOwned.push(h.id);
       if (global.YJMeta) global.YJMeta.collect('heroes', h.id);
-      this.pushLog(`영웅 ${h.icon} ${h.name}이(가) 합류했습니다!`, 'hero');
-      this.emit('heroUnlock', h);
+      const put = this.autoAssignHero(h.id);
+      this.pushLog(`영웅 ${h.icon} ${h.name}이(가) 합류했습니다!${put ? ' → ' + put.text + ' 배치' : ''}`, 'hero');
+      this.emit('heroUnlock', h, put);
       this.emit('change');
       return h;
     }
@@ -913,6 +937,56 @@
       return true;
     }
 
+    /* --- 합동 출진 · 부대 합류 --- */
+    squadsThatCanAttack(x, y) {
+      return this.s.squads.filter(sq => sq.state === 'idle' && !sq.march && sq.count > 0 && this.canAttack(sq, x, y).ok);
+    }
+    sendJoint(x, y) {
+      const list = this.squadsThatCanAttack(x, y);
+      if (list.length < 2) return { ok: false, why: '합동 출진할 수 있는 부대가 2개 이상 필요합니다' };
+      const prio = u => u === 'shield' ? 0 : u === 'spear' ? 1 : u === 'cavalry' ? 2 : 3;
+      list.sort((a, b) => prio(a.unit) - prio(b.unit) || b.count - a.count);
+      const main = list[0];
+      const mix = list.map(sq => ({ unit: sq.unit, count: sq.count, hero: sq.hero || null }));
+      let added = 0;
+      list.slice(1).forEach(sq => {
+        main.count += sq.count; added += sq.count;
+        if (!main.hero && sq.hero) main.hero = sq.hero;
+        main.gear = Object.assign({}, sq.gear || {}, main.gear || {});
+        const i = this.s.squads.indexOf(sq);
+        if (i >= 0) this.s.squads.splice(i, 1);
+        this.pushLog(`🔗 ${YD.UNITS[sq.unit].name} 부대가 ${YD.UNITS[main.unit].name} 부대에 합류 (+${sq.count}명)`, 'army');
+      });
+      main.level = Math.max.apply(null, list.map(sq => sq.level || 1));
+      main.hp = null;
+      main.joint = mix;
+      this.s.selectedSquad = this.s.squads.indexOf(main);
+      const dur = this.marchTime(main, x, y);
+      main.march = { from: { x: main.x, y: main.y }, to: { x, y }, t: 0, dur };
+      main.state = 'march';
+      this.pushLog(`⚔ 합동 출진 — ${mix.map(m => YD.UNITS[m.unit].name).join(' + ')} ${main.count}명 → (${x},${y}) · ${dur.toFixed(1)}초`, 'army');
+      this.emit('change');
+      return { ok: true, index: this.s.squads.indexOf(main), count: main.count, mix, added };
+    }
+    mergeSquads(i, j) {
+      const a = this.s.squads[i], b = this.s.squads[j];
+      if (!a || !b || a === b) return { ok: false, why: '합칠 부대를 찾을 수 없습니다' };
+      if (a.unit !== b.unit) return { ok: false, why: '같은 병종 부대만 합칠 수 있습니다' };
+      if (a.march || b.march || a.state !== 'idle' || b.state !== 'idle') return { ok: false, why: '대기 중인 부대만 합칠 수 있습니다' };
+      const keep = i < j ? a : b, drop = i < j ? b : a;
+      keep.count += drop.count;
+      keep.level = Math.max(keep.level || 1, drop.level || 1);
+      if (!keep.hero && drop.hero) keep.hero = drop.hero;
+      keep.gear = Object.assign({}, drop.gear || {}, keep.gear || {});
+      keep.hp = null;
+      const di = this.s.squads.indexOf(drop);
+      if (di >= 0) this.s.squads.splice(di, 1);
+      this.s.selectedSquad = this.s.squads.indexOf(keep);
+      this.pushLog(`🔗 ${YD.UNITS[keep.unit].name} 부대 합류 — ${keep.count}명`, 'army');
+      this.emit('change');
+      return { ok: true, index: this.s.squads.indexOf(keep), count: keep.count };
+    }
+
     resolveArrival(sq) {
       const m = sq.march;
       const x = m.to.x, y = m.to.y;
@@ -941,7 +1015,9 @@
         colorA: '#3fc46a',
         colorB: ev ? (E.color || '#c9a7ff') : (this.ownerColor(tile.owner) || '#e8524a'),
         pSide: 'a', done: false, visible: true,
+        mix: sq.joint || null,
       };
+      if (sq.joint) sq.joint = null;
       this.s.activeBattle = battle;
       this.s.stats.battles++;
       this.emit('battle', battle);
