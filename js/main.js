@@ -1,0 +1,150 @@
+/*! 삼국지 꼬마 영지전 v1 — 부트스트랩 · 뒤로가기 가드 · PWA · 디버그 API */
+(function (global) {
+  'use strict';
+  const YD = global.YD, UI = global.YJUI;
+  const errs = [];
+  global.__YJ_ERRS = errs;
+
+  global.addEventListener('error', e => errs.push(String(e.message || e.error)));
+  global.addEventListener('unhandledrejection', e => errs.push('promise: ' + String(e.reason)));
+  const origErr = console.error.bind(console);
+  console.error = function (...a) { errs.push(a.map(String).join(' ')); origErr(...a); };
+
+  const game = new YJEngine();
+  global.__YJ_GAME = game;
+
+  /* ================= 뒤로가기 가드 ================= */
+  const Back = {
+    active: false, armed: false, hits: 0, timer: null,
+    reset() {
+      if (!this.active) {
+        try { history.pushState({ yj: 'guard' }, '', location.href); this.active = true; } catch (e) { }
+      }
+      this.armed = false;
+      global.__YJ_GUARD = this;
+    },
+    push() { try { history.pushState({ yj: 'guard' }, '', location.href); } catch (e) { } },
+    onPop() {
+      if (!this.active) return;
+      this.hits++;
+      // 1) 열린 모달 닫기
+      const mw = document.getElementById('modalWrap');
+      if (mw && !mw.hidden) { UI.closeModal(); this.push(); return; }
+      // 2) 열린 타일 카드/선택 닫기
+      const tc = document.getElementById('tileCard');
+      if (tc && !tc.hidden) { tc.hidden = true; UI.sel = null; this.push(); return; }
+      // 3) 기본 화면: 한 번 더 눌러야 종료
+      if (this.armed) {
+        this.armed = false; this.active = false;
+        history.back();
+        return;
+      }
+      this.armed = true;
+      this.push();
+      UI.toast('한 번 더 누르면 나갑니다', false);
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => { this.armed = false; }, 2200);
+    },
+  };
+  global.YJBack = Back;
+  global.addEventListener('popstate', () => Back.onPop());
+
+  /* ================= 디버그/검증 API ================= */
+  const YJ = {
+    get game() { return game; },
+    get state() { return game.s; },
+    get ui() { return UI; },
+    errors: () => errs.slice(),
+    newGame(seed) { game.newGame(seed); UI.updateTitle(); },
+    start() { UI.startGame(); },
+    continueGame() { return game.load() && (UI.startGame(), true); },
+    tileScreen(x, y) { return UI.tileScreen(x, y); },
+    select(x, y) { UI.selectTile(x, y); return UI.sel; },
+    tileInfo(x, y) { return game.tileSummary(x, y); },
+    send(i, x, y) { return game.sendSquad(i, x, y); },
+    upgrade(key) { return game.upgradeBuilding(key); },
+    craft(slot) { return game.craftGear(game.s.squads.indexOf(game.activeSquad()), slot); },
+    reroll(slot) { return game.rerollGear(game.s.squads.indexOf(game.activeSquad()), slot); },
+    recruitHero() { return game.recruitHero(); },
+    assign(i, heroId) { return game.assignHero(i, heroId); },
+    explore() { return game.explore(); },
+    treasure(id) { return game.toggleTreasure(id); },
+    speed(n) { game.s.speed = n; game.emit('change'); UI.refreshHUD(true); },
+    pause(b) { game.s.paused = b === undefined ? !game.s.paused : !!b; game.emit('change'); UI.refreshHUD(true); },
+    save() { game.save(); },
+    skip(seconds) {
+      const step = 0.25;
+      let left = seconds;
+      while (left > 0) { game.tick(Math.min(step, left)); left -= step; }
+      UI.refreshHUD(true); UI.renderPanel(); return game.s.clock;
+    },
+    give(res) { Object.keys(res).forEach(k => game.s.res[k] = (game.s.res[k] || 0) + res[k]); game.emit('change'); },
+    tileOwner(x, y) { const t = game.tile(x, y); return t ? t.owner : null; },
+    counts() {
+      const c = { p: 0, neutral: 0 };
+      game.s.tiles.forEach(t => { if (t.owner === 'p') c.p++; else if (!t.owner) c.neutral++; else c[t.owner] = (c[t.owner] || 0) + 1; });
+      return c;
+    },
+    win(kind) {
+      if (kind === 'ruin10') { const t = game.s.tiles.find(t => t.t === 'ruin'); t.owner = 'p'; t.rl = 10; }
+      else if (kind === 'ruins3') { game.s.tiles.filter(t => t.t === 'ruin').slice(0, 3).forEach(t => { t.owner = 'p'; }); }
+      game.checkEnd(); return game.s.over;
+    },
+    overflow() {
+      const vw = innerWidth, vh = innerHeight, bad = [];
+      const inScroll = el => {
+        let p = el.parentElement;
+        while (p) {
+          const cs = getComputedStyle(p);
+          if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX)) return true;
+          p = p.parentElement;
+        }
+        return false;
+      };
+      const nodes = document.querySelectorAll('#scrGame *, #scrTitle *, #modal *');
+      nodes.forEach(el => {
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+        if (inScroll(el)) return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return;
+        if (r.right > vw + 1 || r.bottom > vh + 1 || r.left < -1 || r.top < -1) {
+          bad.push({ why: 'outside', tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40), r: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] });
+        }
+        const cs = getComputedStyle(el);
+        if (el.children.length === 0 && el.textContent.trim() && (cs.overflow === 'hidden' || cs.overflowX === 'hidden') && el.scrollWidth > el.clientWidth + 2 && cs.textOverflow !== 'ellipsis') {
+          bad.push({ why: 'clipped', tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40), sw: el.scrollWidth, cw: el.clientWidth, text: el.textContent.trim().slice(0, 30) });
+        }
+      });
+      return bad;
+    },
+    dataCheck() {
+      return {
+        units: YD.unitList().length,
+        heroes: YD.HEROES.length,
+        treasures: YD.TREASURES.length,
+        affixes: YD.EQUIP_AFFIXES.length,
+        affixCount: YJ.game ? YD.EQUIP_AFFIXES.length : 0,
+      };
+    },
+  };
+  global.YJ = YJ;
+
+  global.addEventListener('beforeunload', () => { try { game.save(true); } catch (e) { } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { try { game.save(true); } catch (e) { } } });
+
+  /* ================= PWA ================= */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    global.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => { });
+    });
+  }
+
+  /* ================= 시작 ================= */
+  UI.init(game);
+  UI.updateTitle();
+
+  // ?new=1 로 바로 시작 (검증/공유용)
+  const q = new URLSearchParams(location.search);
+  if (q.get('new') === '1') { game.newGame(+q.get('seed') || 12345); UI.startGame(); }
+  else if (q.get('load') === '1' && game.hasSave()) { game.load(); UI.startGame(); }
+})(window);

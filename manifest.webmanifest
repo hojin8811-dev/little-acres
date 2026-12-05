@@ -1,0 +1,20 @@
+{
+  "name": "삼국지-꼬마영지전",
+  "short_name": "삼국지-꼬마영지전",
+  "description": "삼국지-꼬마영지전 — 한 판 60분, 봄여름가을겨울 사계절 영지 쟁탈 픽셀 전략 게임",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12161f",
+  "theme_color": "#12161f",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

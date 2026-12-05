@@ -1,0 +1,344 @@
+/*!
+ * 삼국지 꼬마 영지전 v1 — 데이터 레지스트리 (data.js)
+ * ---------------------------------------------------------------
+ * 세력 · 군주 · 병종 · 영웅 · 보물 · 전용장비 · 타일 · 건물 · 계절을
+ * 모두 "선언적 테이블"로 정의합니다. 엔진/UI/세이브는 여기 id와 속성만 읽습니다.
+ *
+ * 새 병종 추가   : YD.registerUnit({ id:'archer2', name:'…', hp:…, bonus:{…} })
+ * 새 영웅 추가   : YD.registerHero({ id, name, unit, portrait, passive:{type}, active:{type} })
+ * 새 보물 추가   : YD.registerTreasure({ id, name, effect:{type}, source:'ruin' })
+ * 새 장비 옵션   : YD.EQUIP_AFFIXES 에 항목 추가 (+ 필요하면 YD.AFFIX_APPLY['id'])
+ * 새 스킬 효과   : YD.PASSIVE_HOOKS['타입'] / YD.ACTIVE_SKILLS['타입'] 에 함수 추가
+ * ---------------------------------------------------------------
+ */
+(function (global) {
+  'use strict';
+
+  const YD = {};
+  const UNITS = {}, UORDER = [], HEROES = [], TREASURES = [], EQUIP_AFFIXES = [];
+  const TILE_TYPES = {}, BUILDINGS = {};
+
+  /* ============================================================
+   * 1. 계절 — 1판 60분 (계절당 15분)
+   * ============================================================ */
+  YD.SEASON_SEC = 900;
+  YD.SEASON_COUNT = 4;
+  YD.SEASONS = [
+    { id: 'spring', name: '봄', hanja: '춘', icon: '🌱', color: '#8ee06a',
+      desc: '자원 생산 +10%', prodMult: { food: 1.1, wood: 1.1, iron: 1.1 }, ruinOpen: false },
+    { id: 'summer', name: '여름', hanja: '하', icon: '☀️', color: '#ffd75e',
+      desc: '병사 모집 비용 -10%', recruitMult: 0.9, ruinOpen: false },
+    { id: 'autumn', name: '가을', hanja: '추', icon: '🍂', color: '#ffa057',
+      desc: '유적 개방 · 천하 쟁탈 시작', ruinOpen: true },
+    { id: 'winter', name: '겨울', hanja: '동', icon: '❄️', color: '#9fdcff',
+      desc: '식량 생산 -30% · 최후 결산', prodMult: { food: 0.7 }, ruinOpen: true },
+  ];
+
+  /* ============================================================
+   * 2. 세력 · 군주 — 맵 배치까지 데이터
+   *    (스프라이트·초상화는 samgukji-jojo1 저장소 아트)
+   * ============================================================ */
+  YD.LORDS = {
+    liubei:   { id: 'liubei',   name: '유비', title: '인덕의 군주', portrait: 'assets/portraits/liubei.webp',   sprite: 'assets/sprites/liubei.webp' },
+    caocao:   { id: 'caocao',   name: '조조', title: '난세의 간웅', portrait: 'assets/portraits/caocao.webp',   sprite: 'assets/sprites/caocao.webp' },
+    sunquan:  { id: 'sunquan',  name: '손권', title: '호걸의 후계', portrait: 'assets/portraits/sunquan.webp',  sprite: 'assets/sprites/sunquan.webp' },
+    dongzhuo: { id: 'dongzhuo', name: '동탁', title: '폭군의 횡포', portrait: 'assets/portraits/dongzhuo.webp', sprite: 'assets/sprites/dongzhuo.webp' },
+    yuanshao: { id: 'yuanshao', name: '원소', title: '명가의 대장군', portrait: 'assets/portraits/yuanshao.webp', sprite: 'assets/sprites/yuanshao.webp' },
+  };
+
+  YD.FACTIONS = [
+    { id: 'p',  faction: '촉', lord: 'liubei',   color: '#3fc46a', emblem: '🐉', place: '신야', x: 3,  y: 10, player: true },
+    { id: 'wei', faction: '위', lord: 'caocao',   color: '#4b8bf5', emblem: '🐯', place: '허도', x: 17, y: 4,  aggression: 0.42 },
+    { id: 'wu',  faction: '오', lord: 'sunquan',  color: '#e8524a', emblem: '🐢', place: '시상', x: 17, y: 16, aggression: 0.52 },
+    { id: 'dong', faction: '동탁군', lord: 'dongzhuo', color: '#a569d6', emblem: '🐺', place: '장안', x: 8, y: 2, aggression: 0.62 },
+    { id: 'yuan', faction: '원소군', lord: 'yuanshao', color: '#e3b53f', emblem: '🦅', place: '업', x: 8, y: 18, aggression: 0.46 },
+  ];
+
+  /* 유적/거점 이름 (좌표는 맵 배치) */
+  YD.RUIN_SITES = [
+    { name: '낙양', x: 10, y: 10, rl: 2 },
+    { name: '허창', x: 7, y: 10, rl: 1 },
+    { name: '성도', x: 13, y: 10, rl: 1 },
+    { name: '건업', x: 10, y: 7, rl: 1 },
+    { name: '적벽', x: 10, y: 13, rl: 1 },
+  ];
+
+  /* ============================================================
+   * 3. 병종 — 상성은 bonus/weak 배율표만 읽는다
+   * ============================================================ */
+  function unit(u) { UNITS[u.id] = u; UORDER.push(u.id); return u; }
+
+  unit({ id: 'shield', name: '방패병', icon: '🛡', role: '전열 탱킹', color: '#7fb4e8',
+    hp: 80, atk: 8, def: 0.28, range: 1, atkInterval: 1.05, move: 1, frontline: true,
+    bonus: {}, weak: {}, resist: { bow: 0.30 },
+    unlock: { barracks: 1 }, cost: { food: 8 },
+    desc: '방패로 전열을 버틴다. 원거리 피해 30% 감소.' });
+
+  unit({ id: 'spear', name: '창병', icon: '🔱', role: '기병 카운터', color: '#f2c14e',
+    hp: 64, atk: 11, def: 0.14, range: 1, atkInterval: 1.0, move: 1,
+    bonus: { cavalry: 0.40 }, weak: {}, resist: {},
+    unlock: { barracks: 1 }, cost: { food: 7 },
+    desc: '긴 창으로 기병에 +40% 특효 피해.' });
+
+  unit({ id: 'bow', name: '궁병', icon: '🏹', role: '원거리 딜러', color: '#8ee06a',
+    hp: 46, atk: 10, def: 0.06, range: 2, atkInterval: 0.95, move: 1, firstStrike: 2.4,
+    bonus: { shield: 0.15 }, weak: {}, resist: {},
+    unlock: { barracks: 2 }, cost: { food: 8 },
+    desc: '사거리 2칸. 교전 초반 2.4초 선제 사격.' });
+
+  unit({ id: 'cavalry', name: '기병', icon: '🐎', role: '기동 습격', color: '#e8798a',
+    hp: 58, atk: 13, def: 0.10, range: 1, atkInterval: 1.1, move: 2,
+    bonus: { bow: 0.45 }, weak: { spear: 0.30 }, resist: {},
+    unlock: { barracks: 3 }, cost: { food: 11, iron: 1 },
+    desc: '행군 속도 2배. 궁병에 +45%, 창병에 취약.' });
+
+  /* ============================================================
+   * 4. 영웅 — 삼국지 무장 · 모사 12인
+   *    passive(타입 훅) + active(분노 100)
+   * ============================================================ */
+  YD.HEROES = HEROES;
+  HEROES.push(
+    { id: 'guanyu', name: '관우', title: '청룡의 무신', icon: '🐉', unit: 'spear', rarity: 'legend',
+      portrait: 'assets/portraits/guanyu.webp', sprite: 'assets/sprites/guanyu.webp',
+      passive: { type: 'vsBonus', value: 0.20, desc: '상성 특효 +20% 추가' },
+      active: { type: 'burst', name: '청룡언월도', power: 2.8, desc: '즉시 공격력 280% 일격' },
+      lore: '의로움 하나로 군사를 모은다. 기병을 베는 창끝이 무섭다.' },
+
+    { id: 'jangbi', name: '장비', title: '분노의 호걸', icon: '🐗', unit: 'shield', rarity: 'epic',
+      portrait: 'assets/portraits/jangbi.webp', sprite: 'assets/sprites/jangbi.webp',
+      passive: { type: 'regen', value: 3.5, desc: '초당 체력 3.5 회복' },
+      active: { type: 'warcry', name: '분노의 함성', power: 45, desc: '체력 15% 회복 · 분노 즉시 충전' },
+      lore: '목소리만으로 적의 진형이 무너진다. 장팔사모의 주인.' },
+
+    { id: 'zhaoyun', name: '조운', title: '칠진칠출', icon: '🐴', unit: 'cavalry', rarity: 'epic',
+      portrait: 'assets/portraits/zhaoyun.webp', sprite: 'assets/sprites/zhaoyun.webp',
+      passive: { type: 'atk', value: 0.18, desc: '공격력 +18%' },
+      active: { type: 'aoe', name: '칠진칠출', power: 1.7, desc: '적 전체에 170% 피해' },
+      lore: '적진을 일곱 번 드나들어도 흠집 하나 없다.' },
+
+    { id: 'zhugeliang', name: '제갈량', title: '와룡의 모사', icon: '🪶', unit: 'bow', rarity: 'legend',
+      portrait: 'assets/portraits/zhugeliang.webp', sprite: 'assets/sprites/zhugeliang.webp',
+      passive: { type: 'rageSpeed', value: 0.50, desc: '분노 충전 +50%' },
+      active: { type: 'aoe', name: '팔진도', power: 1.9, desc: '적 전체에 190% 피해' },
+      lore: '깃털 부채 하나로 천리를 내다본다.' },
+
+    { id: 'huangzhong', name: '황충', title: '백발의 명궁', icon: '🦅', unit: 'bow', rarity: 'epic',
+      portrait: 'assets/portraits/huangzhong.webp', sprite: 'assets/sprites/huangzhong.webp',
+      passive: { type: 'range', value: 1, desc: '사거리 +1' },
+      active: { type: 'volley', name: '백발 연사', power: 2.4, desc: '즉시 공격력 240% 피해' },
+      lore: '백발이 되어도 화살은 더 정확해졌다.' },
+
+    { id: 'machao', name: '마초', title: '서량의 철기', icon: '🐎', unit: 'cavalry', rarity: 'epic',
+      portrait: 'assets/portraits/machao.webp', sprite: 'assets/sprites/machao.webp',
+      passive: { type: 'atk', value: 0.22, desc: '공격력 +22%' },
+      active: { type: 'burst', name: '서량 철기', power: 2.5, desc: '즉시 공격력 250% 돌격' },
+      lore: '서량의 철기가 지나간 자리엔 풀 한 포기 남지 않는다.' },
+
+    { id: 'caocao', name: '조조', title: '난세의 간웅', icon: '🐯', unit: 'shield', rarity: 'legend',
+      portrait: 'assets/portraits/caocao.webp', sprite: 'assets/sprites/caocao.webp',
+      passive: { type: 'dmgReduce', value: 0.12, desc: '받는 피해 12% 감소' },
+      active: { type: 'warcry', name: '위무의 함성', power: 40, desc: '체력 15% 회복 · 분노 즉시 충전' },
+      lore: '나는 차라리 천하의 사람을 저지르겠다.' },
+
+    { id: 'hahoudun', name: '하후돈', title: '독안의 장수', icon: '🛡', unit: 'shield', rarity: 'rare',
+      portrait: 'assets/portraits/hahoudun.webp', sprite: 'assets/sprites/hahoudun.webp',
+      passive: { type: 'hp', value: 0.18, desc: '최대 체력 +18%' },
+      active: { type: 'guard', name: '철벽 방어진', power: 0.5, duration: 4, desc: '4초간 받는 피해 50% 감소' },
+      lore: '눈 하나를 잃고도 적을 이끌고 싸웠다.' },
+
+    { id: 'sunce', name: '손책', title: '소패왕', icon: '🔥', unit: 'cavalry', rarity: 'epic',
+      portrait: 'assets/portraits/sunce.webp', sprite: 'assets/sprites/sunce.webp',
+      passive: { type: 'atk', value: 0.20, desc: '공격력 +20%' },
+      active: { type: 'aoe', name: '소패왕의 돌격', power: 1.8, desc: '적 전체에 180% 피해' },
+      lore: '강동의 작은 패왕, 천하를 반쯤 손에 쥐었다.' },
+
+    { id: 'zhouyu', name: '주유', title: '적벽의 화공', icon: '🔥', unit: 'bow', rarity: 'legend',
+      portrait: 'assets/portraits/zhouyu.webp', sprite: 'assets/sprites/zhouyu.webp',
+      passive: { type: 'rageSpeed', value: 0.35, desc: '분노 충전 +35%' },
+      active: { type: 'volley', name: '적벽 화공', power: 2.9, desc: '즉시 공격력 290% 화공' },
+      lore: '동남풍이 부는 날, 강물이 불타올랐다.' },
+
+    { id: 'lvbu', name: '여포', title: '무쌍의 장수', icon: '⚔', unit: 'cavalry', rarity: 'legend',
+      portrait: 'assets/portraits/lvbu.webp', sprite: 'assets/sprites/lvbu.webp',
+      passive: { type: 'atk', value: 0.24, desc: '공격력 +24%' },
+      active: { type: 'aoe', name: '무쌍난무', power: 2.0, desc: '적 전체에 200% 피해' },
+      lore: '천하의 무장. 기병대를 이끌면 적진이 갈라진다.' },
+
+    { id: 'choseon', name: '초선', title: '미혹의 춤', icon: '🦋', unit: 'bow', rarity: 'rare',
+      portrait: 'assets/portraits/choseon.webp', sprite: 'assets/sprites/choseon.webp',
+      passive: { type: 'rageSpeed', value: 0.50, desc: '분노 충전 +50%' },
+      active: { type: 'weaken', name: '유혹의 춤', power: 0.30, duration: 5, desc: '5초간 적 공격력 -30%' },
+      lore: '칼보다 춤이 빠르다.' }
+  );
+
+  /* ============================================================
+   * 5. 보물 — 세력 보물함 4칸, 장착 시 세력 전체 효과
+   * ============================================================ */
+  YD.TREASURE_SLOTS = 4;
+  YD.TREASURES = TREASURES;
+  TREASURES.push(
+    { id: 'chitu', name: '적토마', icon: '🐎', rarity: 'legend', source: 'ruin',
+      effect: { type: 'marchSpeed', value: 0.30 }, desc: '행군 시간 -30%' },
+    { id: 'jade_seal', name: '전국옥새', icon: '🟨', rarity: 'legend', source: 'achievement',
+      effect: { type: 'pointsMult', value: 0.5 }, desc: '세력 포인트 +50%' },
+    { id: 'sunzi', name: '손자병법', icon: '📜', rarity: 'rare', source: 'ruin',
+      effect: { type: 'rageSpeed', value: 0.30 }, desc: '모든 부대 분노 충전 +30%' },
+    { id: 'taepyeong', name: '태평요술서', icon: '📖', rarity: 'rare', source: 'explore',
+      effect: { type: 'regen', value: 2.5 }, desc: '모든 부대 초당 체력 +2.5 회복' },
+    { id: 'paljin', name: '팔진도', icon: '🀄', rarity: 'epic', source: 'ruin',
+      effect: { type: 'dmgReduce', value: 0.08 }, desc: '모든 부대 받는 피해 -8%' },
+    { id: 'uicheon', name: '의천검', icon: '🗡', rarity: 'epic', source: 'explore',
+      effect: { type: 'atkMult', value: 0.10 }, desc: '모든 부대 공격력 +10%' },
+    { id: 'golden_plow', name: '황금 쟁기', icon: '🌾', rarity: 'common', source: 'ruin',
+      effect: { type: 'prodMult', resource: 'food', value: 0.25 }, desc: '식량 생산 +25%' },
+    { id: 'frost_lantern', name: '서리 등불', icon: '🏮', rarity: 'common', source: 'explore',
+      effect: { type: 'winterFood', value: 0.7 }, desc: '겨울 식량 감소 무효' }
+  );
+
+  /* ============================================================
+   * 6. 전용장비 — 슬롯 · 옵션 · 명검 이름
+   * ============================================================ */
+  YD.EQUIP_SLOTS = [
+    { id: 'weapon', name: '무기', affixes: ['flat', 'lifesteal', 'range'] },
+    { id: 'armor', name: '방어구', affixes: ['guard', 'regen'] },
+    { id: 'trinket', name: '장신구', affixes: ['rage', 'flat', 'guard'] },
+  ];
+  YD.GEAR_NAMES = {
+    weapon: ['청룡언월도', '방천화극', '의천검', '장팔사모', '쌍고검', '대부', '철퇴', '궁'],
+    armor: ['명광개', '수은갑', '호사투구', '칠중갑', '금린갑', '백은갑'],
+    trinket: ['호부', '병서', '깃털 부채', '옥패', '군령기', '인수'],
+  };
+  YD.EQUIP_AFFIXES = EQUIP_AFFIXES;
+  EQUIP_AFFIXES.push(
+    { id: 'flat', name: '고정피해', icon: '⚔', suffix: '', tiers: [3, 5, 8, 12], desc: '매 공격에 고정 피해를 더한다' },
+    { id: 'guard', name: '피해감소', icon: '🛡', suffix: '%', pct: true, tiers: [0.06, 0.10, 0.15, 0.20], desc: '받는 피해를 줄인다' },
+    { id: 'regen', name: '체력재생', icon: '💚', suffix: '/s', tiers: [2, 4, 6, 9], desc: '초당 체력을 회복한다' },
+    { id: 'lifesteal', name: '흡혈', icon: '🩸', suffix: '%', pct: true, tiers: [0.06, 0.10, 0.15, 0.20], desc: '가한 피해의 일부를 회복한다' },
+    { id: 'rage', name: '분노가속', icon: '⚡', suffix: '%', pct: true, tiers: [0.15, 0.25, 0.40, 0.55], desc: '분노 충전 속도를 높인다' },
+    { id: 'range', name: '사거리+1', icon: '🎯', suffix: '', tiers: [1], desc: '공격 사거리를 1칸 늘린다' }
+  );
+  YD.CRAFT_COST = { iron: 40 };
+  YD.REROLL_COST = { iron: 22 };
+
+  /* ============================================================
+   * 7. 타일 — 삼국지 지형
+   * ============================================================ */
+  function tile(t) { TILE_TYPES[t.id] = t; return t; }
+  tile({ id: 'plain', name: '평지', icon: '🌿', ground: '#5c8a4a', ground2: '#527e42',
+    resource: null, yield: 0, desc: '아무 자원도 없는 땅. 길을 뚫는 데 쓴다.' });
+  tile({ id: 'farm', name: '둔전', icon: '🌾', ground: '#a8b34a', ground2: '#98a340',
+    resource: 'food', yield: 0.26, desc: '군량을 생산한다. 병사 모집의 핵심.' });
+  tile({ id: 'forest', name: '산림', icon: '🌲', ground: '#2f6b46', ground2: '#285c3c',
+    resource: 'wood', yield: 0.22, extra: { scroll: 0.012 }, desc: '목재와 두루마리를 생산한다.' });
+  tile({ id: 'mine', name: '철광', icon: '⛏', ground: '#7a7469', ground2: '#6b665c',
+    resource: 'iron', yield: 0.19, desc: '철을 생산한다. 요새·장비의 핵심.' });
+  tile({ id: 'ruin', name: '유적', icon: '🏛', ground: '#6b4f8a', ground2: '#5c4278',
+    resource: 'scroll', yield: 0.05, ruin: true, desc: '가을에 개방. Lv.10 또는 3개 동시 점령이 승리 조건.' });
+  tile({ id: 'base', name: '본진', icon: '🏯', ground: '#8a7a52', ground2: '#7a6c48',
+    resource: 'food', yield: 0.30, base: true, desc: '세력의 본진. 함락되면 세력이 무너진다.' });
+
+  /* ============================================================
+   * 8. 건물 — 비용/시간 함수도 데이터
+   * ============================================================ */
+  BUILDINGS.capital = { id: 'capital', name: '본진', icon: '🏯', max: 10,
+    desc: '모든 건물의 최대 레벨. 본진 Lv.이 다른 건물 상한.',
+    cost: lv => ({ wood: Math.round(55 + lv * 42), food: Math.round(45 + lv * 32) }),
+    time: lv => 4 + lv * 1.2 };
+  BUILDINGS.barracks = { id: 'barracks', name: '병영', icon: '⚔', max: 10,
+    desc: '병종 해금 · 부대 수 증가 · 병사 상한.',
+    cost: lv => ({ wood: Math.round(50 + lv * 38), food: Math.round(40 + lv * 26) }),
+    time: lv => 4 + lv * 1.0 };
+  BUILDINGS.smithy = { id: 'smithy', name: '대장간', icon: '🔨', max: 10,
+    desc: '전용장비 제련/리롤 · 장비 칸 증가.',
+    cost: lv => ({ wood: Math.round(40 + lv * 30), iron: Math.round(15 + lv * 18) }),
+    time: lv => 4 + lv * 1.0 };
+  BUILDINGS.fortress = { id: 'fortress', name: '요새', icon: '🚩', max: 3,
+    desc: '맵당 최대 3개. 원거리 출진 거점(행군 -50%).',
+    cost: () => ({ wood: 90, iron: 55 }), time: () => 5 };
+  YD.BUILDING_ORDER = ['capital', 'barracks', 'smithy'];
+
+  /* ============================================================
+   * 9. 성장 수치 (데이터)
+   * ============================================================ */
+  YD.SQUAD_SLOTS = [{ barracks: 1, slots: 1 }, { barracks: 3, slots: 2 }, { barracks: 5, slots: 3 }, { barracks: 7, slots: 4 }];
+  YD.SQUAD_MAX_COUNT = [{ barracks: 1, max: 12 }, { barracks: 3, max: 20 }, { barracks: 5, max: 30 }, { barracks: 7, max: 45 }, { barracks: 9, max: 60 }];
+  YD.SOLDIER_LEVEL_STEP = { scroll: 35, food: 30 };
+  YD.RUIN_MAX = 10;
+  YD.RUIN_UP_COST = lv => ({ wood: 30 + lv * 18, iron: 12 + lv * 10, scroll: 4 + lv * 2 });
+  YD.RUIN_UP_TIME = lv => 5 + lv * 0.8;
+  YD.HERO_RECRUIT = { scroll: 28, food: 60, growth: 1.45 };
+
+  /* ============================================================
+   * 10. 업적 — 보물 획득 경로
+   * ============================================================ */
+  YD.ACHIEVEMENTS = [
+    { id: 'land10', name: '영지 개간', icon: '🏞', cond: { type: 'tiles', value: 10 }, reward: { treasure: 'jade_seal' } },
+    { id: 'ruin1', name: '낙양 입성', icon: '🏯', cond: { type: 'ruins', value: 1 }, reward: { treasure: 'uicheon' } },
+  ];
+
+  /* ============================================================
+   * 11. 스킬 훅 레지스트리
+   * ============================================================ */
+  YD.PASSIVE_HOOKS = {
+    atk: (d, p) => { d.atkPer *= 1 + p.value; },
+    dmgReduce: (d, p) => { d.dmgReduce = Math.min(0.7, d.dmgReduce + p.value); },
+    range: (d, p) => { d.range += p.value; },
+    vsBonus: (d, p) => { d.bonusFlat = (d.bonusFlat || 0) + p.value; },
+    rageSpeed: (d, p) => { d.rageSpeed *= 1 + p.value; },
+    regen: (d, p) => { d.regen += p.value; },
+    lifesteal: (d, p) => { d.lifesteal += p.value; },
+    hp: (d, p) => { d.hpPer *= 1 + p.value; },
+  };
+
+  YD.ACTIVE_SKILLS = {
+    guard: (c) => { c.self.shield = { value: c.skill.power, until: c.t + c.skill.duration }; c.line(`${c.self.name}의 ${c.skill.name}! 받는 피해 50% 감소`); },
+    volley: (c) => { const dmg = c.self.dps * c.skill.power * 1.2; c.hit(c.foe, dmg); c.line(`${c.self.name}의 ${c.skill.name}! ${Math.round(dmg)} 피해`); },
+    aoe: (c) => { const dmg = c.self.dps * c.skill.power; c.hit(c.foe, dmg); c.line(`${c.self.name}의 ${c.skill.name}! 적 전체 ${Math.round(dmg)} 피해`); },
+    burst: (c) => { const dmg = c.self.dps * c.skill.power; c.hit(c.foe, dmg); c.line(`${c.self.name}의 ${c.skill.name}! ${Math.round(dmg)} 강타`); },
+    weaken: (c) => { c.foe.weaken = { value: c.skill.power, until: c.t + c.skill.duration }; c.line(`${c.self.name}의 ${c.skill.name}! 적 공격력 -30%`); },
+    warcry: (c) => { c.self.hp = Math.min(c.self.maxHp, c.self.hp + c.self.maxHp * 0.15); c.self.rage = 45; c.line(`${c.self.name}의 ${c.skill.name}! 체력 회복`); },
+    heal: (c) => { c.self.hp = Math.min(c.self.maxHp, c.self.hp + c.self.maxHp * c.skill.power); c.line(`${c.self.name}의 ${c.skill.name}! 회복`); },
+  };
+
+  YD.AFFIX_APPLY = {
+    flat: (d, v) => { d.flatDmg += v; },
+    guard: (d, v) => { d.dmgReduce = Math.min(0.75, d.dmgReduce + v); },
+    regen: (d, v) => { d.regen += v; },
+    lifesteal: (d, v) => { d.lifesteal += v; },
+    rage: (d, v) => { d.rageSpeed *= 1 + v; },
+    range: (d, v) => { d.range += v; },
+  };
+
+  /* ============================================================
+   * 12. 확장 API
+   * ============================================================ */
+  YD.UNITS = UNITS;
+  YD.UNIT_ORDER = UORDER;
+  YD.TILE_TYPES = TILE_TYPES;
+  YD.BUILDINGS = BUILDINGS;
+
+  YD.registerUnit = function (u) {
+    if (!u || !u.id) throw new Error('unit.id required');
+    if (!UNITS[u.id]) UORDER.push(u.id);
+    UNITS[u.id] = Object.assign({ hp: 50, atk: 10, def: 0.1, range: 1, atkInterval: 1, move: 1, bonus: {}, weak: {}, resist: {}, unlock: {}, cost: { food: 8 } }, u);
+    global.dispatchEvent(new CustomEvent('yj:data', { detail: { kind: 'unit', id: u.id } }));
+    return UNITS[u.id];
+  };
+  YD.registerHero = function (h) {
+    if (!h || !h.id) throw new Error('hero.id required');
+    if (!HEROES.some(x => x.id === h.id)) HEROES.push(h);
+    global.dispatchEvent(new CustomEvent('yj:data', { detail: { kind: 'hero', id: h.id } }));
+    return h;
+  };
+  YD.registerTreasure = function (t) {
+    if (!t || !t.id) throw new Error('treasure.id required');
+    if (!TREASURES.some(x => x.id === t.id)) TREASURES.push(t);
+    global.dispatchEvent(new CustomEvent('yj:data', { detail: { kind: 'treasure', id: t.id } }));
+    return t;
+  };
+  YD.unitList = () => UORDER.map(id => UNITS[id]);
+  YD.affixById = id => EQUIP_AFFIXES.find(a => a.id === id);
+  YD.unitUnlocked = (u, barracksLv) => !u.unlock || !u.unlock.barracks || barracksLv >= u.unlock.barracks;
+
+  global.YD = YD;
+})(window);

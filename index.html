@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12161f">
+<meta name="description" content="삼국지-꼬마영지전 — 한 판 60분, 사계절 영지 쟁탈 픽셀 전략">
+<title>삼국지-꼬마영지전 — 사계절 영지 쟁탈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/portraits/guanyu.webp">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="삼국지-꼬마영지전">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== 타이틀 ===================== -->
+  <section class="screen active" id="scrTitle">
+    <div class="title-bg"></div>
+    <div class="title-inner">
+      <div class="title-copy">
+        <p class="title-kicker">삼국지 · 사계절 영지 쟁탈</p>
+        <h1 class="title-logo"><span>삼국지-꼬마</span><span class="t2">영지전</span></h1>
+        <p class="title-sub">한 판 60분 · 봄여름가을겨울 · 유적을 차지하라</p>
+        <div class="title-btns">
+          <button class="btn btn-primary" id="btnNew">⚔ 새 게임</button>
+          <button class="btn btn-ghost" id="btnContinue" hidden>📜 이어하기</button>
+          <button class="btn btn-mini" id="btnHelp">❓ 게임 안내</button>
+        </div>
+        <div class="title-lords" id="titleLords"></div>
+        <p class="title-foot" id="titleSaveInfo"></p>
+      </div>
+      <div class="title-art">
+        <img class="art-main" src="assets/sprites/liubei.webp" alt="유비">
+        <img class="art-side a1" src="assets/sprites/guanyu.webp" alt="관우">
+        <img class="art-side a2" src="assets/sprites/lvbu.webp" alt="여포">
+        <div class="art-flag">촉</div>
+      </div>
+    </div>
+    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전</p>
+  </section>
+
+  <!-- ===================== 게임 ===================== -->
+  <section class="screen" id="scrGame">
+    <header id="hud">
+      <div class="hud-left">
+        <img id="lordFace" src="assets/portraits/liubei.webp" alt="유비">
+        <div class="hud-fac">
+          <b id="hudFaction">촉 · 신야</b>
+          <span id="hudPoints">0점</span>
+        </div>
+      </div>
+
+      <div class="hud-season">
+        <span id="seasonIcon" class="season-icon">🌱</span>
+        <div class="season-body">
+          <div class="season-line">
+            <b id="seasonName">봄</b>
+            <span id="seasonLeft">15:00</span>
+            <span class="season-clock" id="hudClock">00:00</span>
+          </div>
+          <div class="season-bar"><i id="seasonFill"></i></div>
+        </div>
+      </div>
+
+      <div class="hud-speed">
+        <button class="spd" data-speed="1">×1</button>
+        <button class="spd" data-speed="2">×2</button>
+        <button class="spd" data-speed="3">×3</button>
+        <button id="btnPause" class="pause" title="일시정지">⏸</button>
+      </div>
+
+      <div class="hud-res">
+        <span class="res" title="식량"><i>🌾</i><b id="resFood">0</b></span>
+        <span class="res" title="목재"><i>🪵</i><b id="resWood">0</b></span>
+        <span class="res" title="철"><i>⛏</i><b id="resIron">0</b></span>
+        <span class="res" title="두루마리"><i>📜</i><b id="resScroll">0</b></span>
+      </div>
+
+      <button id="btnMenu" class="icon-btn" title="메뉴">☰</button>
+    </header>
+
+    <div id="stage">
+      <div id="mapWrap">
+        <canvas id="map"></canvas>
+
+        <!-- 전투 패널 -->
+        <div id="battleCard" hidden>
+          <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcSub"></span></div>
+          <div class="bc-side">
+            <span class="bc-name" id="bcAName">아군</span>
+            <div class="bc-bar"><i id="bcABar"></i></div>
+            <span class="bc-hp" id="bcAHp">0</span>
+          </div>
+          <div class="bc-side">
+            <span class="bc-name" id="bcBName">적군</span>
+            <div class="bc-bar foe"><i id="bcBBar"></i></div>
+            <span class="bc-hp" id="bcBHp">0</span>
+          </div>
+          <div class="bc-skill" id="bcSkill"></div>
+        </div>
+
+        <!-- 선택 타일 카드 -->
+        <div id="tileCard" hidden>
+          <div class="tc-top">
+            <span id="tileIcon" class="tc-icon">🏞</span>
+            <div class="tc-title">
+              <b id="tileName">평지</b>
+              <span id="tileOwner">중립</span>
+            </div>
+            <button id="tileClose" class="tc-close">✕</button>
+          </div>
+          <div class="tc-meta">
+            <span id="tileLv">Lv.1</span>
+            <span id="tileDef">수비 6</span>
+            <span id="tileYield">생산 없음</span>
+          </div>
+          <div class="tc-actions">
+            <button class="btn btn-primary btn-sm" id="btnSend">⚔ 출진</button>
+            <button class="btn btn-ghost btn-sm" id="btnRuinUp" hidden>🏛 증축</button>
+            <button class="btn btn-ghost btn-sm" id="btnFort" hidden>🚩 요새</button>
+          </div>
+        </div>
+
+        <div id="zoomCtl">
+          <button id="zoomIn">＋</button>
+          <button id="zoomOut">－</button>
+          <button id="zoomFit" title="전체 보기">⤢</button>
+        </div>
+
+        <div id="factionBoard"></div>
+        <div id="toast" class="toast" hidden></div>
+        <div id="miniLog"></div>
+      </div>
+
+      <aside id="panel">
+        <nav id="tabs">
+          <button class="tab active" data-tab="domestic"><span>🏯</span>내정</button>
+          <button class="tab" data-tab="army"><span>⚔</span>부대</button>
+          <button class="tab" data-tab="hero"><span>🎖</span>영웅</button>
+          <button class="tab" data-tab="treasure"><span>🏺</span>보물</button>
+          <button class="tab" data-tab="smithy"><span>🔨</span>대장간</button>
+        </nav>
+        <div id="tabBody"></div>
+        <div id="logBox"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== 모달 ===================== -->
+  <div id="modalWrap" hidden>
+    <div id="modal"></div>
+  </div>
+</div>
+
+<script src="js/data.js?v=1"></script>
+<script src="js/engine.js?v=1"></script>
+<script src="js/ui.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
