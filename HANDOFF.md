@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=3 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v3_check.py` **86/86 PASS** (로컬), `scripts/v3_live.py` (라이브), 스크린샷 `preview/v3/` |
+| 검증 | `scripts/v3_check.py` **97/97 PASS** (세로 390×844 주 뷰포트 + 1280×800 PC 프레임 + 844×390 회전), `scripts/v3_live.py` (라이브), 스크린샷 `preview/v3/` |
 | 세이브 | localStorage 키 `yj_save_v1` (v1·v2 세이브 그대로 호환 · 2.5초 자동 저장) |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전) |
 | 캐시 | `sw.js` `CACHE = 'yj-v3'` + `?v=3` — **파일을 고치면 둘을 함께 올릴 것** |
@@ -24,7 +24,10 @@
 - **영웅·보물 UX**: `unlockRandomHero`/`recruitHero` → `autoAssignHero()`(같은 병종 빈 부대 우선) → 토스트·배지. 보물은 `addTreasure`가 빈 슬롯 자동 장착, `setTreasureSlot(i,id)`로 교체. 보물 탭 상단 4칸 슬롯 + `treasureBuffs()` 요약.
 - **합동 출진·합류**: `squadsThatCanAttack(x,y)` → `sendJoint(x,y)`가 2부대 이상을 **전방 병종 부대로 병력 합산**(`mix` 스냅샷) 후 출진. 전투 카드 제목 `합동전`, 미니 전장에 후열 혼성 병종 연출. 같은 병종 대기 부대는 `mergeSquads(i,j)`로 하나로 합친다.
 - **4단계 튜토리얼**: `UI.tutStart/tutNext/tutDone` + `#tutBox`(스킵·진행·localStorage `yj_tut_v1`), 단계별 탭 하이라이트.
-- **버전**: `?v=3`, `CACHE='yj-v3'`, 검증 `scripts/v3_check.py`(86항목)·`v3_live.py`.
+- **세로 전용(Map-first)**: `#app`은 `max-width:460px`로 중앙 정렬(PC에서도 폰 프레임). 인게임은 슬림 헤더(52px) → **지도 86%** → 5탭 바(48px)+1줄 로그(22px). `#panel`은 `position:absolute` 오버레이이고 `#drawer`(바텀 시트)가 `#panel.open`일 때 `min(56vh,440px)`로 올라온다. 탭 재탭/닫기/뒤로가기로 내려간다. 카메라는 커버 핏(`fitCover`)이 기본이고 `UI.minZoom`으로 전체 보기.
+- **PWA 아이콘/설치**: 이미지 생성 아이콘(관우) 512·192·maskable·180. `manifest`에 `id`/`start_url`/`scope`/`display_override`/`any`·`maskable` 아이콘, `sw.js` 프리캐시에 아이콘 포함 — Chrome Android WebAPK 설치 요건 충족(v3_check M7~M9).
+- **전투 모션 상태**: `battlefx`가 `move`(보행 바운스·먼지) · `attack`(런지·슬래시·창 찌르기·활 반동) · `guard`(방패 가드) · `skill`(영웅 점프→내려치기) · `hit/dead`(플래시·넉백·쓰러짐)를 전환하고 `battle._bf.motion` 카운터로 노출한다(v3_check V12b).
+- **버전**: `?v=3`, `CACHE='yj-v3'`, 검증 `scripts/v3_check.py`(87항목)·`v3_live.py`(29항목).
 
 ### v2에 들어간 것
 - **도트 미니 전장** (`js/battlefx.js`): 전투 카드 안 캔버스에 병사 대열·궁병 화살·기병 돌진·데미지 플로팅 숫자·분노 스킬 컷인. `simulateBattle`의 프레임을 그대로 그려 HP바와 어긋나지 않는다. 카드의 ✕로 잠시 치울 수 있다.
@@ -157,7 +160,7 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 - AI 세력 수가 늘면 `aiTick`이 그대로 처리합니다(승리 조건 "적 본진 전멸"도 자동).
 
 ### 2-8. 추가 후 체크리스트
-1. `python3 scripts/v3_check.py` → 86/86 유지 확인
+1. `python3 scripts/v3_check.py` → 97/97 유지 확인
 2. `sw.js`의 `CACHE`와 `index.html`·`sw.js`의 `?v=` 쿼리 갱신
 3. 세이브 호환: 기존 세이브에 새 id가 없어도 로드됩니다. **id를 바꾸면** 옛 세이브의 해당 항목이 사라집니다.
 4. 커밋 메시지 예: `feat(v2.1): 산적 소굴 이벤트 추가`
@@ -180,7 +183,7 @@ YD.RUIN_SITES.push({ name:'계교', x:6, y:6, rl:1 });
 | `js/ui.js` | `UI.draw`(지형 캐시·국경선·행군·구조물 오버레이) · `UI.renderPanel`(탭 5종) · 경보 배너 · 스킬 컷인 · 공적 상점/도감 |
 | `assets/units/*.webp` | 병종 도트 스프라이트(대기/공격) — `samgukji-jojo1` `assets/units/job_*` |
 | `js/main.js` | `YJ` 디버그 API(`YJ.state`, `YJ.skip`, `YJ.give`, `YJ.forceAiMarch`, `YJ.spawnEvent`, `YJ.meta`, `YJ.buyPerk`, `YJ.overflow`), 뒤로가기 가드 |
-| `scripts/v3_check.py` | 로컬 검증 86항목 (v1·v2 회귀 + v3 비주얼 + v3.1 세로/UX) |
+| `scripts/v3_check.py` | 로컬 검증 97항목 (v1·v2 회귀 + v3 비주얼/모션 + 세로/UX + PWA 설치) |
 | `scripts/v3_live.py` | 라이브 URL 실동작 검증 |
 | `scripts/play_sim.py` | 점령→성장→유적→겨울 자동 플레이 시뮬레이션 |
 

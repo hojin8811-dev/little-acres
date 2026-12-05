@@ -68,7 +68,16 @@
     opts = opts || {};
     const a = derive(A, 'a'), b = derive(B, 'b');
     const dt = 0.1, MAXT = 18;
-    const frames = [], log = [], events = [];
+    const frames = [], log = [], events = [], skills = [];
+    // 병종 상성 태그 (전투 시작 시 1회, 연출/요약용)
+    const tagSide = (me, foe, side) => {
+      const U = YD.UNITS[me.unit] || {}, F = YD.UNITS[foe.unit] || {};
+      const nm = U.name || '아군', fnm = F.name || '적';
+      if (U.bonus && U.bonus[foe.unit]) events.push({ t: 0.25, type: 'counter', kind: 'bonus', side, text: `${nm} → ${fnm} 특효 +${Math.round(U.bonus[foe.unit] * 100)}%` });
+      if (U.weak && U.weak[foe.unit]) events.push({ t: 0.25, type: 'counter', kind: 'weak', side, text: `${nm} ← ${fnm} 취약 +${Math.round(U.weak[foe.unit] * 100)}%` });
+      if (U.resist && U.resist[foe.unit]) events.push({ t: 0.25, type: 'counter', kind: 'resist', side, text: `${nm} 방어 — ${fnm} 피해 -${Math.round(U.resist[foe.unit] * 100)}%` });
+    };
+    tagSide(a, b, 'a'); tagSide(b, a, 'b');
     const lines = [];
     let t = 0;
     const counter = (me, foe) => {
@@ -99,10 +108,15 @@
       const text = [];
       self.dps = dpsOf(self);
       self.rage = 0;
+      const foeHp0 = foe.hp, selfHp0 = self.hp;
       fn({
         self, foe, t, skill: h.active, hero: h,
         hit: (target, dmg) => { const f = applyDmg(target, dmg, self.unit); text.push(Math.round(f)); },
         line: (s) => { lines.push({ t, text: s, skill: true }); events.push({ t, type: 'skill', side: self.side, text: s }); },
+      });
+      skills.push({
+        side: self.side, hero: self.hero, name: h.active.name, type: h.active.type, t,
+        dmg: Math.max(0, Math.round(foeHp0 - foe.hp)), heal: Math.max(0, Math.round(self.hp - selfHp0)),
       });
       if (self.lifesteal && foe.hp < foe.maxHp) {
         // 흡혈은 일반 공격에서만
@@ -151,7 +165,8 @@
       dur: t, frames, log: lines, events,
       a: { hp: a.hp, maxHp: a.maxHp, ratio: aRatio, live: Math.ceil(a.hp / a.hpPer), unit: a.unit, name: a.name, icon: a.icon, color: a.color },
       b: { hp: b.hp, maxHp: b.maxHp, ratio: bRatio, live: Math.ceil(b.hp / b.hpPer), unit: b.unit, name: b.name, icon: b.icon, color: b.color },
-      winner,
+      winner, skills,
+      tags: events.filter(e => e.type === 'counter').map(e => ({ side: e.side, kind: e.kind, text: e.text })),
     };
   }
 
@@ -938,6 +953,13 @@
     }
 
     /* --- 합동 출진 · 부대 합류 --- */
+    counterText(atkUnit, defUnit) {
+      const U = YD.UNITS[atkUnit] || {}, F = YD.UNITS[defUnit] || {};
+      if (U.bonus && U.bonus[defUnit]) return { kind: 'bonus', text: `${U.name} → ${F.name} 특효 +${Math.round(U.bonus[defUnit] * 100)}%` };
+      if (U.weak && U.weak[defUnit]) return { kind: 'weak', text: `${U.name} ← ${F.name} 취약 +${Math.round(U.weak[defUnit] * 100)}%` };
+      if (U.resist && U.resist[defUnit]) return { kind: 'resist', text: `${U.name} 방어 — ${F.name} 피해 -${Math.round(U.resist[defUnit] * 100)}%` };
+      return null;
+    }
     squadsThatCanAttack(x, y) {
       return this.s.squads.filter(sq => sq.state === 'idle' && !sq.march && sq.count > 0 && this.canAttack(sq, x, y).ok);
     }

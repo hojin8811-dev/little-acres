@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/portraits/guanyu.webp">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -112,6 +112,7 @@
             <span class="bc-hp" id="bcBHp">0</span>
           </div>
           <div class="bc-skill" id="bcSkill"></div>
+          <div class="bc-summary" id="bcSummary" hidden></div>
         </div>
 
         <!-- 분노 스킬 컷인 (지도 위 연출) -->
@@ -174,6 +175,15 @@
       </div>
 
       <aside id="panel">
+        <div id="drawer">
+          <div id="drawerHead">
+            <span class="dh-grip"></span>
+            <b id="drawerTitle">내정</b>
+            <button id="drawerClose" title="닫기">▾ 닫기</button>
+          </div>
+          <div id="tabBody"></div>
+        </div>
+        <div id="logBox"></div>
         <nav id="tabs">
           <button class="tab active" data-tab="domestic"><span>🏯</span>내정</button>
           <button class="tab" data-tab="army"><span>⚔</span>부대</button>
@@ -181,8 +191,6 @@
           <button class="tab" data-tab="treasure"><span>🏺</span>보물</button>
           <button class="tab" data-tab="smithy"><span>🔨</span>대장간</button>
         </nav>
-        <div id="tabBody"></div>
-        <div id="logBox"></div>
       </aside>
     </div>
   </section>

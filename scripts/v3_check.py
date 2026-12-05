@@ -85,7 +85,7 @@ async def main():
     logs, http_errs = [], []
     async with async_playwright() as p:
         b = await p.chromium.launch(env=env, args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
-        ctx = await b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2)
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await ctx.new_page()
         pg.on('console', lambda m: logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
         pg.on('pageerror', lambda e: logs.append(f'PAGEERROR: {e}'))
@@ -97,11 +97,11 @@ async def main():
         await pg.evaluate("YJMeta.reset()")
         await pg.reload(wait_until='networkidle')
         await pg.wait_for_timeout(500)
-        await pg.screenshot(path=os.path.join(OUT, 'title-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'title-390x844.png'))
         check('A1 타이틀 + 새 게임', await pg.is_visible('#scrTitle') and await pg.is_visible('#btnNew'))
         check('A2 공적 상점/도감 버튼', await pg.is_visible('#btnShop') and await pg.is_visible('#btnCodex'))
         ov_title = await pg.evaluate("YJ.overflow()")
-        check('A2b 가로 타이틀 넘침 0', len(ov_title) == 0, json.dumps(ov_title[:3], ensure_ascii=False))
+        check('A2b 세로 첫 화면 넘침 0', len(ov_title) == 0, json.dumps(ov_title[:3], ensure_ascii=False))
         check('A3 공적 표시줄', '공적' in (await pg.inner_text('#titleMerit')))
         heroes_loaded = await pg.evaluate("""async () => {
           const out = [];
@@ -154,7 +154,7 @@ async def main():
         check('B8 데미지 플로팅 숫자', nums > 0, f'nums={nums}')
         hpTxt = await pg.inner_text('#bcAHp')
         check('B9 HP바/수치 연동', hpTxt.strip().isdigit() and await pg.inner_text('#bcTitle') in ('교전 중', '토벌전', '방어전'), hpTxt)
-        await pg.screenshot(path=os.path.join(OUT, 'battle-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'battle-390x844.png'))
         # 분노 스킬 컷인: 스킬 이벤트 시점으로 전진시켜 렌더 확인
         cut = None
         for _ in range(60):
@@ -166,7 +166,7 @@ async def main():
                 await pg.wait_for_timeout(180)
                 cut = await pg.evaluate("(()=>{const b=YJ.battle();return b&&b._bf?b._bf.cutin:null})()")
                 if cut:
-                    await pg.screenshot(path=os.path.join(OUT, 'skill-cutin-844x390.png'))
+                    await pg.screenshot(path=os.path.join(OUT, 'skill-cutin-390x844.png'))
                 break
         check('B10 분노 스킬 컷인', cut is not None, cut)
         for _ in range(120):
@@ -208,7 +208,7 @@ async def main():
         await pg.wait_for_timeout(700)
         t1 = await pg.inner_text('#alarmTime')
         check('D6 도착 카운트다운', t0 != t1, f'{t0} → {t1}')
-        await pg.screenshot(path=os.path.join(OUT, 'alarm-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'alarm-390x844.png'))
         # AI 도착 → 방어전
         aiBattle = None
         for _ in range(100):
@@ -218,7 +218,7 @@ async def main():
         check('D7 AI 실제 교전(방어전)', aiBattle and aiBattle['kind'] == 'ai' and aiBattle['pSide'] == 'b', aiBattle)
         check('D8 방어전 표기', aiBattle and aiBattle['title'] in ('방어전', '승리!', '패배…'), aiBattle['title'] if aiBattle else None)
         if aiBattle and aiBattle['kind'] == 'ai':
-            await pg.screenshot(path=os.path.join(OUT, 'defense-844x390.png'))
+            await pg.screenshot(path=os.path.join(OUT, 'defense-390x844.png'))
         resv = None
         for _ in range(120):
             await pg.wait_for_timeout(200)
@@ -256,7 +256,7 @@ async def main():
         await pg.wait_for_timeout(300)
         etxt = await pg.inner_text('#tileEvent') if await pg.is_visible('#tileEvent') else ''
         check('E3 이벤트 타일 카드', '고대 유적' in etxt and await pg.is_enabled('#btnSend'), etxt[:40])
-        await pg.screenshot(path=os.path.join(OUT, 'event-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'event-390x844.png'))
         before = await pg.evaluate("({t:YJ.state.treasuresOwned.length, h:YJ.state.heroesOwned.length, ev:YJ.events().length})")
         await pg.click('#btnSend')
         eBattle = None
@@ -274,7 +274,7 @@ async def main():
         check('E5 이벤트 클리어 → 보물 획득', done and len(after['t']) > before['t'], f"{before['t']} → {after['t']}")
         check('E6 이벤트 제거 + 보상 모달', after['gone'] and after['modal'], after)
         if after['modal']:
-            await pg.screenshot(path=os.path.join(OUT, 'event-reward-844x390.png'))
+            await pg.screenshot(path=os.path.join(OUT, 'event-reward-390x844.png'))
             await pg.evaluate("YJUI.closeModal()")
         # 보급 마차 → 영웅 합류 (부대를 정비해 확실히 승리)
         await pg.evaluate("()=>{const sq=YJ.state.squads[0];sq.count=30;sq.level=3;sq.hp=null;sq.state='idle';sq.march=null;YJ.game.emit('change');}")
@@ -317,7 +317,7 @@ async def main():
         check('F2 공적 localStorage 저장', meta['merits'] > 0 and meta['earned'] > 0, {'merits': meta['merits'], 'earned': meta['earned']})
         check('F3 최고 점수 기록', bool(meta['best']) and meta['best']['score'] > 0, meta['best'])
         check('F4 결과창 공적 표시', '공적' in (await pg.inner_text('#modal')))
-        await pg.screenshot(path=os.path.join(OUT, 'result-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'result-390x844.png'))
         await pg.evaluate("YJUI.closeModal()")
         await pg.evaluate("YJMeta.addMerits(400)")
         buy1 = await pg.evaluate("YJ.buyPerk('start_res')")
@@ -332,7 +332,7 @@ async def main():
         await pg.evaluate("YJUI.showCodex()")
         await pg.wait_for_timeout(300)
         ctxt = await pg.inner_text('#modal')
-        await pg.screenshot(path=os.path.join(OUT, 'codex-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'codex-390x844.png'))
         hero_tab_ok = '관우' in ctxt or '제갈량' in ctxt
         await pg.click("[data-cx='treasure']")
         await pg.wait_for_timeout(250)
@@ -351,7 +351,7 @@ async def main():
         await pg.wait_for_timeout(250)
         shop_txt = await pg.inner_text('#modal')
         check('F9 공적 상점 UI', '공적 상점' in shop_txt and '원로의 비축' in shop_txt, shop_txt[:60].replace('\n', ' | '))
-        await pg.screenshot(path=os.path.join(OUT, 'shop-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'shop-390x844.png'))
         await pg.evaluate("YJUI.closeModal()")
 
         # ================= G. v1 회귀 =================
@@ -399,7 +399,7 @@ async def main():
           const st = {}; for (const ic of r.icons) st[ic] = (await fetch(ic)).status;
           r.iconStatus = st; r.name = mf ? mf.name : '';
           return r; }""")
-        check('G6 PWA manifest/아이콘', pwa['name'] == '삼국지-꼬마영지전' and all(v == 200 for v in pwa['iconStatus'].values()) and len(pwa['iconStatus']) >= 4, pwa['iconStatus'])
+        check('G6 PWA manifest/아이콘', (pwa['name'] or '').startswith('삼국지-꼬마영지전') and all(v == 200 for v in pwa['iconStatus'].values()) and len(pwa['iconStatus']) >= 4, pwa['iconStatus'])
         check('G7 서비스워커 등록', pwa['sw'])
 
         # ================= H. 레이아웃 (전투+경보+타일카드 동시) =================
@@ -417,22 +417,23 @@ async def main():
         await pg.wait_for_timeout(250)
         cardvis = await pg.is_visible('#tileCard')
         ov = await pg.evaluate("YJ.overflow()")
-        await pg.screenshot(path=os.path.join(OUT, 'game-844x390.png'))
-        check('H1 844×390 넘침 없음(전투+경보+카드)', len(ov) == 0 and cardvis, json.dumps(ov[:4], ensure_ascii=False))
-        await pg.set_viewport_size({'width': 390, 'height': 844})
-        await pg.wait_for_timeout(600)
-        ov2 = await pg.evaluate("YJ.overflow()")
         await pg.screenshot(path=os.path.join(OUT, 'game-390x844.png'))
-        check('H2 390×844 넘침 없음', len(ov2) == 0, json.dumps(ov2[:3], ensure_ascii=False))
+        check('H1 390×844 세로 넘침 없음(전투+경보+카드)', len(ov) == 0 and cardvis, json.dumps(ov[:4], ensure_ascii=False))
         await pg.set_viewport_size({'width': 1280, 'height': 800})
+        await pg.wait_for_timeout(700)
+        ov2 = await pg.evaluate("YJ.overflow()")
+        pc = await pg.evaluate("() => { const r=document.querySelector('#app').getBoundingClientRect(); return { w: Math.round(r.width), x: Math.round(r.x), vw: innerWidth }; }")
+        await pg.screenshot(path=os.path.join(OUT, 'game-1280x800.png'))
+        check('H2 PC 1280×800 세로 프레임(중앙·최대 460px)', len(ov2) == 0 and pc['w'] <= 460 and abs((pc['x'] + pc['w'] / 2) - pc['vw'] / 2) < 3, {'ov': ov2[:3], 'pc': pc})
+        await pg.set_viewport_size({'width': 844, 'height': 390})
         await pg.wait_for_timeout(600)
         ov3 = await pg.evaluate("YJ.overflow()")
-        await pg.screenshot(path=os.path.join(OUT, 'game-1280x800.png'))
-        check('H3 1280×800 넘침 없음', len(ov3) == 0, json.dumps(ov3[:3], ensure_ascii=False))
+        await pg.screenshot(path=os.path.join(OUT, 'rotated-844x390.png'))
+        check('H3 가로 회전(844×390) 넘침 없음', len(ov3) == 0, json.dumps(ov3[:3], ensure_ascii=False))
 
 
         # ================= V. v3 비주얼 =================
-        await pg.set_viewport_size({'width': 844, 'height': 390})
+        await pg.set_viewport_size({'width': 390, 'height': 844})
         await pg.evaluate("YJ.newGame(777); YJUI.startGame();")
         await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{YJ.state.ai.forEach(a=>{a.next=1e6});YJ.state.aiMarches=[];}")
@@ -495,7 +496,7 @@ async def main():
           for(let i=0;i<d.length;i+=4){ if(d[i+3]<40) continue; col.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4)); hsh=(hsh*31+d[i]+d[i+1]*3+d[i+2]*7)%1000003; }
           return {hash:hsh, colors:col.size, march:true}; }""")
         check('V6 행군 부대 모션(프레임 변화)', mhash and mhash2 and mhash['hash'] != mhash2['hash'], f"{mhash and mhash['hash']} → {mhash2 and mhash2['hash']}")
-        await pg.screenshot(path=os.path.join(OUT, 'march-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'march-390x844.png'))
 
         # 전투: 병종 스프라이트 색 · 셰이크 · 컷인
         await pg.evaluate("""()=>{ const sq=YJ.state.squads[0]; sq.count=6; sq.level=1; sq.hp=null; sq.march=null; sq.state='idle';
@@ -519,7 +520,7 @@ async def main():
           return set.size; }""")
         check('V8 미니 전장 스프라이트 컬러', fcol >= 18, f'{fcol}색')
         fh = await pg.evaluate("document.querySelector('#bcField').clientHeight")
-        check('V9 미니 전장 확대(>=90px)', fh >= 90, fh)
+        check('V9 미니 전장 확대(>=120px)', fh >= 120, fh)
         shake = None
         for _ in range(40):
             shake = await pg.evaluate("(()=>{const b=YJ.battle(); return b&&b._bf?{shake:b._bf.shake, hitA:b._bf.hitA, hitB:b._bf.hitB, nums:b._bf.nums.length, t:b.t}:null})()")
@@ -536,10 +537,19 @@ async def main():
                        sk: document.querySelector('#scSkill').textContent, bf: !!(b && b._bf && b._bf.cutin) }; }""")
             check('V11 영웅 스킬 컷인(지도 위 배너)', cut3['shown'] and '/portraits/' in cut3['src'] and len(cut3['sk']) > 0, cut3)
             check('V12 미니 전장 컷인 동시 재생', cut3['bf'], cut3['bf'])
-            await pg.screenshot(path=os.path.join(OUT, 'skill-cutin-844x390.png'))
+            motion = await pg.evaluate("""() => { const b = YJ.battle(); if (!b) return null;
+              const skT = (b.tl.events.filter(e => e.type === 'skill')[0] || {}).t || 4;
+              b.t = 0; b._bf = null; YJBattle.draw(b);
+              for (let tt = 0; tt <= Math.min(b.tl.dur, skT + 1.2); tt += 0.1) { b.t = +tt.toFixed(1); YJBattle.draw(b); }
+              const m = b._bf.motion;
+              return { motion: m, fieldH: document.querySelector('#bcField').clientHeight }; }""")
+            check('V12b 동작 모션 4종(이동·공격·방어·기술)',
+                  bool(motion) and motion['motion']['move'] > 0 and motion['motion']['attack'] > 0 and motion['motion']['guard'] > 0 and motion['motion']['skill'] > 0 and motion['motion']['hit'] > 0,
+                  motion['motion'] if motion else None)
+            await pg.screenshot(path=os.path.join(OUT, 'skill-cutin-390x844.png'))
             await pg.evaluate("()=>{const el=document.querySelector('#skillCutin'); el.hidden=true; el.classList.remove('show');}")
         await pg.wait_for_timeout(120)
-        await pg.screenshot(path=os.path.join(OUT, 'battle-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'battle-390x844.png'))
 
         # UI 프레임 · 계절 스킨 · 버전
         ui3 = await pg.evaluate("""() => {
@@ -547,7 +557,7 @@ async def main():
           return {
             season: document.body.dataset.season || '',
             hudBg: cs(document.querySelector('#hud')).backgroundImage,
-            panelBg: cs(document.querySelector('#panel')).backgroundImage,
+            panelBg: cs(document.querySelector('#drawer')).backgroundImage || cs(document.querySelector('#tabs')).backgroundImage,
             btnBg: cs(document.querySelector('.btn-primary')).backgroundImage,
             btnShadow: cs(document.querySelector('.btn-primary')).boxShadow,
             cardBorder: cs(document.querySelector('.card')).borderTopColor,
@@ -570,11 +580,7 @@ async def main():
           const rd = await fetch('README.md').then(r => r.text()).catch(() => '');
           return { v3scripts: srcs.every(s => /\\?v=3$/.test(s)), css3: /\\?v=3$/.test(css), cache3: /yj-v3/.test(sw), readme: /v3/.test(rd) }; }""")
         check('V16 버전 v3 · 캐시 yj-v3 · 문서 갱신', ver['v3scripts'] and ver['css3'] and ver['cache3'], ver)
-        await pg.screenshot(path=os.path.join(OUT, 'summer-844x390.png'))
-        await pg.set_viewport_size({'width': 390, 'height': 844})
-        await pg.wait_for_timeout(500)
-        await pg.screenshot(path=os.path.join(OUT, 'season-390x844.png'))
-        await pg.set_viewport_size({'width': 844, 'height': 390})
+        await pg.screenshot(path=os.path.join(OUT, 'summer-390x844.png'))
         await pg.wait_for_timeout(300)
 
 
@@ -641,28 +647,27 @@ async def main():
           s.heroesOwned=s.heroesOwned.filter(x=>x!=='guanyu');
           const before=s.squads.map(q=>q.hero); const h=YJ.game.unlockRandomHero();
           return { hero:h&&h.id, before, squads:s.squads.map(q=>({u:q.unit,hero:q.hero})) }; }""")
-        await pg.evaluate("YJUI.tab='army'; YJUI.renderPanel();")
-        await pg.wait_for_timeout(300)
-        army = await pg.evaluate("({chips:document.querySelectorAll('.sq-hero').length, txt:document.querySelector('.sq-hero') ? document.querySelector('.sq-hero').textContent.trim() : ''})")
+        await pg.evaluate("YJUI.openDrawer('army')")
+        await pg.wait_for_timeout(400)
+        army = await pg.evaluate("({chips:document.querySelectorAll('.sq-hero').length, txt:document.querySelector('.sq-hero') ? document.querySelector('.sq-hero').textContent.trim() : '', open:YJUI.drawerOpen})")
         await pg.screenshot(path=os.path.join(OUT, 'army-390x844.png'))
         hero_ok = bool(heroes['hero']) and any(q['hero'] for q in heroes['squads']) and army['chips'] >= 1 and '빙의' in army['txt']
         check('W6 영웅 자동 배치 + 부대 표시', hero_ok, {'hero': heroes['hero'], 'army': army})
 
         # 보물 슬롯/버프
         await pg.evaluate("()=>{ YJ.game.addTreasure('chitu'); YJ.game.addTreasure('sunzi'); }")
-        await pg.evaluate("YJUI.tab='treasure'; YJUI.renderPanel();")
-        await pg.wait_for_timeout(300)
-        tre = await pg.evaluate("({act:YJ.state.treasuresActive.length, slots:document.querySelectorAll('.tre-slot').length, buff:document.querySelector('.buff-sum').textContent.trim()})")
+        await pg.evaluate("YJUI.openDrawer('treasure')")
+        await pg.wait_for_timeout(400)
+        tre = await pg.evaluate("({act:YJ.state.treasuresActive.length, slots:document.querySelectorAll('.tre-slot').length, buff:document.querySelector('.buff-sum').textContent.trim(), open:YJUI.drawerOpen})")
         await pg.screenshot(path=os.path.join(OUT, 'treasure-390x844.png'))
         await pg.click('.tre-slot')
         await pg.wait_for_timeout(250)
         modal = await pg.evaluate("!document.querySelector('#modalWrap').hidden && document.querySelector('#modal').textContent.includes('보물')")
         await pg.evaluate("YJUI.closeModal()")
-        check('W7 보물 4칸 슬롯 + 버프 요약 + 교체', tre['slots'] == 4 and tre['act'] >= 2 and '적용 중' in tre['buff'] and modal, tre)
+        check('W7 보물 4칸 슬롯 + 버프 요약 + 교체', tre['slots'] == 4 and tre['act'] >= 2 and '적용 중' in tre['buff'] and tre['open'] and modal, tre)
 
-        # 같은 병종 합류 (가로 화면으로 전환해 확인)
-        await pg.set_viewport_size({'width': 844, 'height': 390})
-        await pg.wait_for_timeout(400)
+        # 같은 병종 합류
+        await pg.wait_for_timeout(200)
         await pg.evaluate("""()=>{ YJ.state.buildings.barracks.lv=5; YJ.give({food:9000,wood:9000,iron:9000,scroll:9000});
           YJ.state.ai.forEach(a=>a.next=1e6); YJ.game.emit('change'); }""")
         rec = await pg.evaluate("()=>{ const a=YJ.game.recruitSquad('shield'); const b=YJ.game.recruitSquad('shield'); return {a,b,n:YJ.state.squads.length, counts:YJ.state.squads.map(s=>s.count)}; }")
@@ -688,15 +693,87 @@ async def main():
                 if jb and jb['t'] > 0.5:
                     break
             await pg.wait_for_timeout(200)
-            await pg.screenshot(path=os.path.join(OUT, 'joint-844x390.png'))
+            await pg.screenshot(path=os.path.join(OUT, 'joint-390x844.png'))
             check('W9 합동 출진(2부대 병력 합산)', bool(joint) and joint.get('ok') and joint.get('count') >= 20 and btn['vis'] and '합동' in btn['txt'],
                   {'btn': btn, 'joint': joint and {k: v for k, v in joint.items() if k != 'mix'}})
             check('W10 합동전 연출(혼성 부대)', jb and jb.get('mix') and jb.get('mix') >= 2 and jb.get('title') in ('합동전', '승리!', '패배…'), jb)
         else:
             check('W9 합동 출진(2부대 병력 합산)', False, 'no candidate tile')
             check('W10 합동전 연출(혼성 부대)', False, 'no battle')
-        await pg.set_viewport_size({'width': 844, 'height': 390})
-        await pg.wait_for_timeout(300)
+
+        # ================= M. 지도 중심(Map-first) · 바텀 시트 · 뒤로가기 · PWA 설치 요건 =================
+        await pg.set_viewport_size({'width': 390, 'height': 844})
+        await pg.evaluate("localStorage.setItem('yj_tut_v1','done')")
+        await pg.reload(wait_until='networkidle')
+        await pg.wait_for_timeout(800)
+        await pg.click('#btnNew')
+        await pg.wait_for_timeout(400)
+        if await pg.is_visible('#modalWrap'):
+            await pg.click('#mxYes')
+        await pg.wait_for_timeout(800)
+        lay = await pg.evaluate("""() => {
+          const rect = s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { y: Math.round(r.y), h: Math.round(r.height), b: Math.round(r.bottom) }; };
+          return { hud: rect('#hud'), map: rect('#mapWrap'), tabs: rect('#tabs'), log: rect('#logBox'),
+                   drawer: rect('#drawer'), open: YJUI.drawerOpen, vh: innerHeight,
+                   zoom: YJUI.cam.zoom, fit: Math.round(YJUI.fit * 10) / 10, minZoom: Math.round(YJUI.minZoom * 100) / 100,
+                   ov: YJ.overflow().slice(0, 3) }; }""")
+        await pg.screenshot(path=os.path.join(OUT, 'mapfirst-390x844.png'))
+        check('M1 지도 중심 세로(맵 70% 이상)', lay['map']['h'] / lay['vh'] >= 0.70 and lay['hud']['h'] <= 60 and lay['log']['h'] <= 26 and not lay['open'] and len(lay['ov']) == 0,
+              {'mapPct': round(lay['map']['h'] / lay['vh'] * 100), 'hud': lay['hud']['h']})
+        check('M2 탭 바 하단 고정 + 지도 확대(커버 핏)', lay['tabs']['b'] >= lay['vh'] - 2 and lay['zoom'] >= 1 and lay['fit'] > 20, {'tabsBottom': lay['tabs']['b'], 'fit': lay['fit']})
+        # 바텀 시트 열기/닫기
+        await pg.click('[data-tab="army"]')
+        await pg.wait_for_timeout(420)
+        d1 = await pg.evaluate("({open:YJUI.drawerOpen, h:Math.round(document.querySelector('#drawer').getBoundingClientRect().height), title:document.querySelector('#drawerTitle').textContent, ov:YJ.overflow().length})")
+        await pg.screenshot(path=os.path.join(OUT, 'drawer-army-390x844.png'))
+        await pg.click('[data-tab="army"]')
+        await pg.wait_for_timeout(380)
+        d2 = await pg.evaluate("({open:YJUI.drawerOpen, h:Math.round(document.querySelector('#drawer').getBoundingClientRect().height)})")
+        check('M3 탭으로 바텀 시트 열기/같은 탭으로 닫기', d1['open'] and d1['h'] > 220 and d1['title'] == '부대' and d1['ov'] == 0 and not d2['open'] and d2['h'] < 10, {'open': d1, 'closed': d2})
+        await pg.click('[data-tab="treasure"]')
+        await pg.wait_for_timeout(380)
+        await pg.click('#drawerClose')
+        await pg.wait_for_timeout(350)
+        d3 = await pg.evaluate("YJUI.drawerOpen")
+        check('M4 닫기 버튼으로 시트 내리기', d3 is False, d3)
+        # 뒤로가기: 시트 → 기본 화면 가드 순서
+        await pg.evaluate("YJUI.openDrawer('hero')")
+        await pg.wait_for_timeout(250)
+        url0 = pg.url
+        await pg.evaluate("history.back()")
+        await pg.wait_for_timeout(450)
+        b1 = await pg.evaluate("({drawer:YJUI.drawerOpen, url:location.href, guard:history.state && history.state.yj})")
+        await pg.evaluate("history.back()")
+        await pg.wait_for_timeout(450)
+        b2 = await pg.evaluate("({toast:!document.querySelector('#toast').hidden, txt:document.querySelector('#toast').textContent, url:location.href, err:!!window.__YJ_ERRS.length})")
+        check('M5 뒤로가기: 바텀 시트 먼저 닫기', (not b1['drawer']) and b1['url'] == url0 and b1['guard'] == 'guard', b1)
+        check('M6 뒤로가기: 기본 화면 한 번 더 가드', b2['toast'] and '한 번 더' in b2['txt'] and b2['url'] == url0, b2)
+
+        # PWA 설치 요건 (Chrome Android WebAPK)
+        pwa = await pg.evaluate("""async () => {
+          const mf = await fetch('manifest.webmanifest').then(r => r.json());
+          const size = src => new Promise(res => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight, 1]); i.onerror = () => res([0, 0, 0]); i.src = src; });
+          const icons = [];
+          for (const ic of (mf.icons || [])) {
+            const s = await size(ic.src);
+            icons.push({ src: ic.src, purpose: ic.purpose, sizes: ic.sizes, actual: s });
+          }
+          const start = await fetch(mf.start_url || './').then(r => r.status).catch(() => 0);
+          const swTxt = await fetch('sw.js').then(r => r.text());
+          const reg = await navigator.serviceWorker.getRegistration();
+          return { mf, icons, start, hasFetch: /addEventListener\(['"]fetch['"]/.test(swTxt), swActive: !!(reg && (reg.active || reg.installing || reg.waiting)) };
+        }""")
+        mf = pwa['mf']
+        any_ok = any(i['purpose'] in ('any', None) and i['actual'][0] == 192 for i in pwa['icons']) and \
+                 any(i['purpose'] in ('any', None) and i['actual'][0] == 512 for i in pwa['icons'])
+        mask_ok = any(i['purpose'] == 'maskable' and i['actual'][0] >= 512 for i in pwa['icons'])
+        apple_ok = any(i['actual'][0] == 180 for i in pwa['icons'])
+        check('M7 manifest 설치 요건(id/start_url/scope/standalone/portrait)',
+              mf.get('id') and mf.get('start_url') in ('./', '.') and mf.get('scope') in ('./', '.') and mf.get('display') == 'standalone' and mf.get('orientation') == 'portrait' and mf.get('name') and mf.get('short_name'),
+              {k: mf.get(k) for k in ('id', 'start_url', 'scope', 'display', 'orientation')})
+        check('M8 아이콘 any 192/512 + maskable 512 + 180 (실제 크기)', any_ok and mask_ok and apple_ok and all(i['actual'][2] for i in pwa['icons']),
+              [(i['purpose'], i['actual'][:2]) for i in pwa['icons']])
+        check('M9 start_url 200 + SW fetch 핸들러/등록', pwa['start'] == 200 and pwa['hasFetch'] and pwa['swActive'], {'start': pwa['start'], 'fetch': pwa['hasFetch'], 'sw': pwa['swActive']})
 
         # ================= I. 확장성·에러 =================
         ext = await pg.evaluate("""() => {

@@ -446,18 +446,18 @@ body[data-season="winter"] #hud{background:linear-gradient(#31414b,#1d282f 58%,#
     rgba(255,232,170,.22) 34%,rgba(255,232,170,0) 37% 64%,rgba(255,232,170,.22) 66%,rgba(255,232,170,0) 69% 90%,rgba(255,232,170,.22) 92%,rgba(255,232,170,0) 95%);
   animation:scSpin 7s linear infinite}
 @keyframes scSpin{to{transform:rotate(360deg)}}
-.sc-banner{position:absolute;left:-20%;right:-20%;height:36%;top:32%;
+.sc-banner{position:absolute;left:-20%;right:-20%;height:30%;top:26%;
   background:linear-gradient(#fff6d8,#e8c86a 42%,#b1832c 88%);
   transform:rotate(-4deg) scaleX(0);transform-origin:center;
   animation:scBanner .42s cubic-bezier(.2,.9,.25,1) forwards;
   box-shadow:0 0 26px rgba(255,220,140,.5),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(120,80,20,.5)}
 @keyframes scBanner{to{transform:rotate(-4deg) scaleX(1)}}
-#scPortrait{position:absolute;left:0;bottom:-6%;height:108%;width:auto;max-width:44%;
+#scPortrait{position:absolute;left:0;bottom:-2%;height:82%;width:auto;max-width:38%;
   transform:translateX(-130%) rotate(-3deg);transform-origin:bottom left;
   animation:scPortrait .40s cubic-bezier(.16,.9,.24,1) .06s forwards;
   filter:drop-shadow(0 8px 16px rgba(0,0,0,.8))}
 @keyframes scPortrait{to{transform:translateX(0) rotate(-3deg)}}
-.sc-text{position:absolute;left:42%;right:4%;top:40%;display:flex;flex-direction:column;gap:1px;
+.sc-text{position:absolute;left:40%;right:4%;top:32%;display:flex;flex-direction:column;gap:1px;
   transform:translateY(10px);opacity:0;animation:scText .26s ease-out .2s forwards}
 .sc-text b{font-family:var(--title);font-size:clamp(14px,4.2vh,24px);color:#3a2408;line-height:1;letter-spacing:.04em;
   text-shadow:0 1px 0 rgba(255,255,255,.55)}
@@ -477,7 +477,7 @@ body[data-season="winter"] #hud{background:linear-gradient(#31414b,#1d282f 58%,#
 
 /* ===================== v3.1 · 세로(390×844) 타이틀 ===================== */
 html,body{word-break:keep-all;overflow-wrap:break-word}
-@media (max-width:640px), (orientation:portrait) and (max-width:900px){
+@media all{
   #scrTitle{justify-content:flex-start}
   .title-inner{display:flex;flex-direction:column;height:100%;max-width:none;padding:calc(10px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));
     gap:0;align-items:stretch;justify-content:flex-start}
@@ -567,3 +567,186 @@ html,body{word-break:keep-all;overflow-wrap:break-word}
 @media (max-width:720px){
   .tc-actions .btn{flex:1 1 46%}
 }
+
+/* ===================== v4 · 세로 전용(Portrait-first) ===================== */
+html,body{background:
+  radial-gradient(90% 60% at 50% 0%,#1a120a,#070503 70%),
+  repeating-linear-gradient(90deg,rgba(255,220,150,.02) 0 2px,transparent 2px 11px)}
+#app{position:fixed;top:0;bottom:0;left:50%;right:auto;transform:translateX(-50%);
+  width:100%;max-width:460px;overflow:hidden;
+  border-left:1px solid #2a1c10;border-right:1px solid #2a1c10;
+  box-shadow:0 0 0 2px #100a06,0 0 70px rgba(0,0,0,.85),0 0 140px rgba(120,80,30,.10)}
+
+/* --- 상단 2단 컴팩트 헤더 --- */
+#hud{flex:0 0 auto;height:auto;display:flex;flex-wrap:wrap;align-items:center;
+  gap:3px 5px;padding:4px 6px 5px}
+.hud-left{order:1;flex:0 0 auto;min-width:0;gap:5px}
+#lordFace{width:28px;height:28px}
+.hud-fac b{font-size:10.5px;max-width:74px;overflow:hidden;text-overflow:ellipsis}
+.hud-fac span{font-size:9px}
+.hud-season{order:2;flex:1 1 96px;min-width:0;padding:0 3px;gap:4px;border-left:1px solid rgba(255,226,160,.12);border-right:0}
+.season-icon{font-size:13px}
+.season-line{font-size:9.5px;gap:3px}
+.season-line b{font-size:10.5px}
+.season-bar{height:4px;margin-top:1px}
+.season-clock{display:none}
+.hud-speed{order:3;flex:0 0 auto;gap:2px}
+.spd{font-size:10px;padding:2px 4px;border-radius:3px}
+.pause{padding:2px 5px;font-size:10px}
+#hud #btnSound{order:4;width:26px;height:26px;font-size:12px}
+#hud #btnMenu{order:5;width:26px;height:26px;font-size:13px}
+.hud-res{order:6;flex:1 1 100%;margin:0;gap:4px;padding:0}
+.res{flex:1 1 0;min-width:0;justify-content:center;padding:1px 3px;font-size:10px;gap:2px}
+.res i{font-size:10px}
+.res b{font-size:10.5px}
+
+/* --- 중단: 지도 / 하단: 5탭 패널 --- */
+#stage{flex:1;flex-direction:column;min-height:0}
+#mapWrap{flex:1 1 auto;min-height:0;width:100%}
+#panel{flex:0 0 38%;width:100%;height:auto;min-height:0;border-left:0;border-top:2px solid #0b0704;
+  padding-bottom:env(safe-area-inset-bottom)}
+#tabs{flex:0 0 36px;height:36px}
+.tab{font-size:9.5px;flex-direction:row;gap:4px}
+.tab span{font-size:12px}
+#tabBody{padding:6px 7px}
+#logBox{flex:0 0 44px;height:44px;font-size:10px}
+
+/* --- 지도 위 오버레이: 세로 액션 바 --- */
+#factionBoard{display:none}
+#miniLog{display:none}
+#battleCard{left:6px;right:6px;width:auto;top:6px;padding:7px 8px}
+.bc-field{height:150px}
+#tileCard{left:6px;right:6px;width:auto;bottom:6px;padding:8px 9px}
+.tc-actions{gap:5px;margin-top:6px}
+.tc-actions .btn{flex:1 1 auto;min-width:0;font-size:11px;padding:7px 4px}
+#zoomCtl{right:6px;bottom:auto;top:50%;transform:translateY(-50%)}
+#zoomCtl button{width:30px;height:30px;font-size:14px}
+#pauseTag{top:6px}
+#alarmBanner{left:6px;right:6px;top:4px}
+#mapWrap.alarm-on #battleCard{top:44px}
+#toast{max-width:calc(100% - 20px);text-align:center}
+#tutBox{top:6px}
+#tutText{font-size:11px}
+
+/* 모달리티는 프레임 안에서 */
+#modalWrap{position:absolute}
+#modal{width:calc(100% - 20px);max-height:78%;padding:12px}
+
+/* 가로로 돌려도 넘치지만 않게 (세로가 메인) */
+@media (orientation:landscape) and (max-height:520px){
+  #hud{padding:3px 5px}
+  #panel{flex:0 0 42%}
+  #tabs{flex:0 0 30px;height:30px}
+  .tab{flex-direction:column;gap:0;font-size:8.5px}
+  .tab span{font-size:10px}
+  #logBox{flex:0 0 34px;height:34px}
+.bc-field{height:92px}
+  #battleCard{left:6px;right:auto;width:250px}
+  #tileCard{left:6px;right:auto;width:270px}
+  #zoomCtl{top:auto;bottom:6px;transform:none}
+}
+
+/* 낮은 화면(가로 회전·작은 창)에서도 타이틀 넘침 0 */
+@media (max-height:640px){
+  .title-head{padding-top:0}
+  .title-kicker{font-size:9px;margin:0}
+  .title-logo{font-size:clamp(22px,6.6vw,32px)}
+  .title-sub{font-size:10px;margin-top:2px}
+  .title-art{flex:0 0 26vh;height:26vh;min-height:0;max-height:26vh;margin:0}
+  .title-pick{display:none}
+  .title-lords{margin-top:4px;gap:3px}
+  .title-lords .tl{padding:2px 2px 1px}
+  .title-lords .tl img{width:100%}
+  .tl .tl-n i{display:none}
+  .tl .tl-n span{font-size:9px}
+  .title-btns{margin-top:5px;gap:4px}
+  #btnNew,#btnContinue{padding:6px;font-size:12px}
+  #btnShop,#btnCodex,#btnHelp{padding:5px 2px;font-size:10px}
+  .title-merit,.title-foot{display:none}
+  #panel{flex:0 0 42%}
+}
+
+/* ===================== v5 · 지도 중심(Map-first) 세로 ===================== */
+/* 슬림 헤더 */
+#hud{padding:3px 6px 4px;gap:2px 4px}
+#lordFace{width:24px;height:24px}
+.hud-fac b{font-size:10px;max-width:70px}
+.hud-fac span{font-size:8.5px}
+.season-icon{font-size:12px}
+.season-line{font-size:9px;gap:3px}
+.season-line b{font-size:10px}
+.season-bar{height:3px}
+.hud-res{margin-top:1px}
+.res{padding:0 3px;font-size:9.5px}
+.res b{font-size:10px}
+.spd{font-size:9.5px;padding:1px 4px}
+.pause{padding:1px 4px;font-size:9.5px}
+#hud #btnSound,#hud #btnMenu{width:24px;height:24px;font-size:11px}
+
+/* 지도가 화면을 가득 채운다 */
+#stage{position:relative;flex:1 1 auto;min-height:0;display:block}
+#mapWrap{position:absolute;left:0;right:0;top:0;bottom:70px;min-height:0}
+
+/* 하단: 탭 바 + 1줄 상태 + 바텀 시트 */
+#panel{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;min-height:0;
+  display:flex;flex-direction:column;border:0;background:transparent;pointer-events:none;
+  box-shadow:none;padding:0;z-index:6}
+#drawer{order:1;flex:0 0 auto;height:0;overflow:hidden;pointer-events:auto;
+  display:flex;flex-direction:column;
+  background:linear-gradient(#2b1c0efb,#180f07fb);border-top:1px solid #8a6a34;
+  box-shadow:0 -16px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,226,160,.14);
+  transition:height .2s cubic-bezier(.2,.8,.3,1)}
+#panel.open #drawer{height:min(56vh,440px)}
+#drawerHead{flex:0 0 30px;height:30px;display:flex;align-items:center;gap:7px;padding:0 10px;
+  border-bottom:1px solid rgba(255,226,160,.14);background:linear-gradient(#3a2814,#241608)}
+.dh-grip{width:30px;height:4px;border-radius:2px;background:#6d5228;flex:0 0 auto}
+#drawerTitle{font-family:var(--title);font-size:13px;color:#f8e9c4;letter-spacing:.04em}
+#drawerClose{margin-left:auto;font-size:10px;color:var(--ink3);border:1px solid #5c4522;border-radius:3px;
+  padding:2px 7px;background:#241708}
+#drawerClose:active{transform:translateY(1px)}
+#tabBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:7px 8px}
+#logBox{order:2;flex:0 0 22px;height:22px;padding:2px 8px;font-size:10px;overflow:hidden;
+  border-top:1px solid rgba(109,82,40,.45);background:linear-gradient(rgba(12,8,4,.72),rgba(12,8,4,.94));
+  pointer-events:none;white-space:nowrap;text-overflow:ellipsis}
+#logBox div{padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs{order:3;flex:0 0 48px;height:48px;pointer-events:auto;
+  background:linear-gradient(#3a2814,#1e1307);border-top:1px solid #6d5228;
+  box-shadow:0 -8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,226,160,.16);
+  padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;flex-direction:column;gap:1px;font-size:9px;letter-spacing:.02em}
+.tab span{font-size:15px;line-height:1}
+.tab.active{background:linear-gradient(#f6e2a4,#d8b357);color:#2b1c06}
+.tab.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:#fff3c8;border-radius:1px}
+
+/* 카드류는 지도를 덜 가리게 컴팩트하게 */
+#battleCard{left:6px;right:6px;top:6px;padding:6px 8px}
+.bc-field{height:156px}
+.bc-side{margin:2px 0}
+.bc-skill{margin-top:2px}
+#tileCard{left:6px;right:6px;bottom:78px;padding:6px 8px}
+.tc-meta{margin-top:3px}
+.tc-power{margin-top:2px}
+.tc-actions{margin-top:5px}
+.tc-actions .btn{padding:6px 4px;font-size:10.5px}
+#zoomCtl{top:auto;bottom:82px;right:6px;transform:none}
+#zoomCtl button{width:28px;height:28px;font-size:13px}
+
+@media (max-height:640px){
+  #mapWrap{bottom:64px}
+  #tabs{flex:0 0 42px;height:42px}
+  .tab span{font-size:13px}
+  #logBox{flex:0 0 20px;height:20px}
+  #tileCard{bottom:68px}
+.bc-field{height:156px}
+  #panel.open #drawer{height:min(60vh,300px)}
+}
+
+/* v5 · 상성/합동/전과 표시 */
+.tc-counter{font-size:10px;padding:1px 5px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-counter.bonus{color:#2b1c06;background:linear-gradient(#ffe066,#e0b93a)}
+.tc-counter.weak{color:#ffd9d4;background:rgba(232,82,74,.35);border:1px solid rgba(232,82,74,.6)}
+.tc-counter.resist{color:#d8ecff;background:rgba(91,157,245,.28);border:1px solid rgba(91,157,245,.55)}
+.tc-joint{font-size:10px;color:#ffe6a2;border:1px solid rgba(232,200,106,.55);border-radius:3px;padding:1px 5px}
+.bc-summary{margin-top:3px;font-size:10px;color:#ffe0a0;line-height:1.3;
+  background:rgba(232,200,106,.10);border:1px solid rgba(232,200,106,.30);border-radius:3px;padding:2px 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

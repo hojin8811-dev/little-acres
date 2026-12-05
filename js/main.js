@@ -30,6 +30,8 @@
       // 1) 열린 모달 닫기
       const mw = document.getElementById('modalWrap');
       if (mw && !mw.hidden) { UI.closeModal(); this.push(); return; }
+      // 1-1) 열린 바텀 시트 먼저 닫기
+      if (UI.drawerOpen) { UI.closeDrawer(); this.push(); return; }
       // 2) 열린 타일 카드/선택 닫기
       const tc = document.getElementById('tileCard');
       if (tc && !tc.hidden) { tc.hidden = true; UI.sel = null; this.push(); return; }
@@ -59,6 +61,9 @@
     start() { UI.startGame(); },
     continueGame() { return game.load() && (UI.startGame(), true); },
     tileScreen(x, y) { return UI.tileScreen(x, y); },
+    centerOn(x, y) { UI.focus(x + 0.5, y + 0.5); return UI.tileScreen(x, y); },
+    openTab(tab) { UI.openDrawer(tab); return UI.tab; },
+    closeDrawer() { UI.closeDrawer(); },
     select(x, y) { UI.selectTile(x, y); return UI.sel; },
     tileInfo(x, y) { return game.tileSummary(x, y); },
     send(i, x, y) { return game.sendSquad(i, x, y); },

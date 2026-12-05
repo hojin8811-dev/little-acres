@@ -78,7 +78,12 @@
     UI.canvas.height = Math.max(1, Math.round(UI.h * UI.dpr));
     UI.canvas.style.width = UI.w + 'px';
     UI.canvas.style.height = UI.h + 'px';
-    UI.fit = Math.max(9, Math.min(UI.w / (YJEngine.W + 1), UI.h / (YJEngine.H + 1)));
+    const W0 = YJEngine.W + 1, H0 = YJEngine.H + 1;   // +1 = 지도 액자 여백
+    UI.fitAll = Math.max(6, Math.min(UI.w / W0, UI.h / H0));    // 전체 보기
+    UI.fitCover = Math.max(9, Math.max(UI.w / W0, UI.h / H0));  // 지도 풀필(기본)
+    UI.fit = UI.fitCover;
+    UI.minZoom = Math.max(0.4, UI.fitAll / UI.fitCover);
+    UI.clampCam();
   };
 
   /* ================= 이벤트 바인딩 ================= */
@@ -102,11 +107,11 @@
     $('#btnPause').onclick = () => { UI.game.s.paused = !UI.game.s.paused; UI.game.emit('change'); UI.refreshHUD(true); };
     $$('.spd').forEach(b => b.onclick = () => { UI.game.s.speed = +b.dataset.speed; UI.game.emit('change'); UI.refreshHUD(true); });
 
-    $$('#tabs .tab').forEach(b => b.onclick = () => {
-      UI.tab = b.dataset.tab;
-      $$('#tabs .tab').forEach(x => x.classList.toggle('active', x === b));
-      UI.renderPanel();
-    });
+    $$('#tabs .tab').forEach(b => b.onclick = () => UI.toggleTab(b.dataset.tab));
+    const dc = $('#drawerClose');
+    if (dc) dc.onclick = () => UI.closeDrawer();
+    const dg = $('#drawerHead');
+    if (dg) dg.onclick = (e) => { if (e.target === dg || e.target.classList.contains('dh-grip')) UI.closeDrawer(); };
 
     $('#tileClose').onclick = () => { UI.sel = null; $('#tileCard').hidden = true; };
     const bcx = $('#bcClose');
@@ -152,7 +157,14 @@
 
     $('#zoomIn').onclick = () => UI.setZoom(UI.cam.zoom * 1.5);
     $('#zoomOut').onclick = () => UI.setZoom(UI.cam.zoom / 1.5);
-    $('#zoomFit').onclick = () => { UI.cam.zoom = 1; UI.cam.cx = 10.5; UI.cam.cy = 10.5; };
+    $('#zoomFit').onclick = () => {
+      if (UI.cam.zoom > (UI.minZoom || 1) * 1.05) {
+        UI.cam.zoom = UI.minZoom || 1;
+        UI.cam.cx = YJEngine.W / 2; UI.cam.cy = YJEngine.H / 2;
+        UI.clampCam();
+        UI.toast('전체 보기', false);
+      } else { UI.focusPlayer(); }
+    };
 
     // 캔버스 입력
     const cv = UI.canvas;
@@ -195,13 +207,25 @@
   };
 
   UI.setZoom = function (z) {
-    UI.cam.zoom = Math.max(1, Math.min(3, z));
+    UI.cam.zoom = Math.max(UI.minZoom || 1, Math.min(3, z));
     UI.clampCam();
   };
   UI.clampCam = function () {
-    const half = YJEngine.W / (2 * UI.cam.zoom), halfY = YJEngine.H / (2 * UI.cam.zoom);
-    UI.cam.cx = Math.max(half, Math.min(YJEngine.W - half, UI.cam.cx));
-    UI.cam.cy = Math.max(halfY, Math.min(YJEngine.H - halfY, UI.cam.cy));
+    const tp = Math.max(1, UI.fit * UI.cam.zoom);
+    const W = YJEngine.W, H = YJEngine.H;
+    const halfX = UI.w / (2 * tp), halfY = UI.h / (2 * tp);
+    UI.cam.cx = (W <= halfX * 2) ? W / 2 : Math.max(halfX, Math.min(W - halfX, UI.cam.cx));
+    UI.cam.cy = (H <= halfY * 2) ? H / 2 : Math.max(halfY, Math.min(H - halfY, UI.cam.cy));
+  };
+  UI.focus = function (x, y) {
+    UI.cam.zoom = Math.max(1, Math.min(3, UI.cam.zoom));
+    UI.cam.cx = x; UI.cam.cy = y;
+    UI.clampCam();
+  };
+  UI.focusPlayer = function () {
+    const g = UI.game;
+    const t = g && g.s ? g.baseTile('p') : null;
+    UI.focus(t ? t.x + 0.5 : YJEngine.W / 2, t ? t.y + 0.5 : YJEngine.H / 2);
   };
 
   /* ================= 좌표 변환 ================= */
@@ -269,7 +293,11 @@
         const ratio = theirs ? mine / theirs : 9;
         const cls = ratio >= 1.35 ? 'good' : ratio >= 0.85 ? 'even' : 'bad';
         const word = ratio >= 1.35 ? '우세' : ratio >= 0.85 ? '박빙' : '열세';
-        pw.innerHTML = `전투력 <b>${num(mine)}</b> : <b>${num(theirs)}</b> <span class="${cls}">${word}</span>`;
+        const ci = g.counterText ? g.counterText(sq.unit, sum.def.unit) : null;
+        const jointN = g.squadsThatCanAttack ? g.squadsThatCanAttack(x, y).length : 0;
+        pw.innerHTML = `전투력 <b>${num(mine)}</b> : <b>${num(theirs)}</b> <span class="${cls}">${word}</span>`
+          + (ci ? `<span class="tc-counter ${ci.kind}">${esc(ci.text)}</span>` : '')
+          + (jointN >= 2 ? `<span class="tc-joint">🔗 합동 ${jointN}부대</span>` : '');
       }
     }
     const btn = $('#btnSend');
@@ -363,12 +391,13 @@
   UI.onLog = function (entry) {
     if (!entry) return;
     const box = $('#logBox');
-    const d = document.createElement('div');
-    d.className = entry.cls || 'sys';
-    d.textContent = `[${UI.game.fmtTime(entry.t)}] ${entry.text}`;
-    box.appendChild(d);
-    while (box.children.length > 50) box.removeChild(box.firstChild);
-    box.scrollTop = box.scrollHeight;
+    if (box) {
+      const d = document.createElement('div');
+      d.className = entry.cls || 'sys';
+      d.textContent = `[${UI.game.fmtTime(entry.t)}] ${entry.text}`;
+      box.innerHTML = '';
+      box.appendChild(d);
+    }
 
     const mini = $('#miniLog');
     const m = document.createElement('div');
@@ -426,7 +455,7 @@
     el.classList.add('show');
     YJSfx.play('skill');
     clearTimeout(UI._cutT);
-    UI._cutT = setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 1600);
+    UI._cutT = setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 1400);
   };
 
   /* ================= v2 · 적 행군 경보 ================= */
@@ -476,6 +505,28 @@
       <ul>${gains.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">확인</button></div>`);
     $('#mxClose').onclick = UI.closeModal;
+  };
+
+  /* ================= v5 · 바텀 시트 ================= */
+  const TAB_NAMES = { domestic: '내정', army: '부대', hero: '영웅', treasure: '보물', smithy: '대장간' };
+  UI.drawerOpen = false;
+  UI.openDrawer = function (tab) {
+    if (tab) UI.tab = tab;
+    $$('#tabs .tab').forEach(x => x.classList.toggle('active', x.dataset.tab === UI.tab));
+    const t = $('#drawerTitle');
+    if (t) t.textContent = TAB_NAMES[UI.tab] || '';
+    UI.drawerOpen = true;
+    const p = $('#panel'); if (p) p.classList.add('open');
+    UI.renderPanel();
+  };
+  UI.closeDrawer = function () {
+    UI.drawerOpen = false;
+    const p = $('#panel'); if (p) p.classList.remove('open');
+  };
+  UI.toggleTab = function (tab) {
+    if (UI.drawerOpen && UI.tab === tab) { UI.closeDrawer(); return; }
+    UI.openDrawer(tab);
+    YJSfx.play('click');
   };
 
   /* ================= 패널 ================= */
@@ -1047,6 +1098,20 @@
   };
 
   /* ================= 전투 카드 ================= */
+  UI.battleSummary = function (b) {
+    const tl = b.tl; if (!tl) return '';
+    const my = b.pSide || 'a';
+    const tags = (tl.tags || []).filter(t => t.side === my);
+    const sk = (tl.skills || []).filter(x => x.side === my);
+    const parts = [];
+    tags.slice(0, 2).forEach(t => parts.push(t.text));
+    sk.slice(0, 2).forEach(x => {
+      const H = x.hero ? YD.HEROES.find(h => h.id === x.hero) : null;
+      parts.push(`${H ? H.name + ' ' : ''}${x.name} ${x.dmg ? num(x.dmg) + ' 피해' : ''}${x.heal ? ' · 회복 ' + num(x.heal) : ''}`);
+    });
+    if (b.mix && b.mix.length > 1) parts.push(`합동 ${b.mix.length}부대 ${num(b.sq ? b.sq.count : 0)}명`);
+    return parts.length ? '전과 · ' + parts.join(' · ') : '';
+  };
   UI.onBattle = function (b) {
     $('#battleCard').hidden = false;
     UI.battleHideAt = 0;
@@ -1119,7 +1184,12 @@
     if (b.done && !b._sfx) {
       b._sfx = 1;
       YJSfx.play(winForMe ? 'victory' : 'defeat');
+      const sum = UI.battleSummary(b);
+      const el = $('#bcSummary');
+      if (el) { el.hidden = !sum; el.textContent = sum || ''; }
+      if (sum) UI.game.pushLog(sum, winForMe ? 'win' : 'lose');
     }
+    if (!b.done) { const el = $('#bcSummary'); if (el) el.hidden = true; }
   };
 
   /* ================= 캔버스 렌더 ================= */
@@ -1956,12 +2026,14 @@
   UI.startGame = function () {
     $('#scrTitle').classList.remove('active');
     $('#scrGame').classList.add('active');
+    UI.closeDrawer();
     UI.sel = null;
     UI.heroSel = UI.game.s.heroesOwned[0] || null;
     UI.resize();
     UI.renderPanel();
     UI.refreshHUD(true);
     UI.updateAlarm();
+    UI.focusPlayer();
     // 뒤로가기 가드용 상태
     if (global.YJBack) global.YJBack.reset();
   };

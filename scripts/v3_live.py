@@ -29,7 +29,7 @@ async def main():
     env = dict(os.environ); env['LD_LIBRARY_PATH'] = LIBS + ':' + env.get('LD_LIBRARY_PATH', '')
     async with async_playwright() as p:
         b = await p.chromium.launch(env=env, args=['--no-sandbox'])
-        ctx = await b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2)
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await ctx.new_page()
         logs, fails = [], []
         pg.on('console', lambda m: logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
@@ -41,7 +41,7 @@ async def main():
         check('L1 라이브 로드 200', resp.status == 200, f'{resp.status} {pg.url}')
         check('L2 v3 스크립트 로드', await pg.evaluate("!!(window.YJMeta && window.YJSfx && window.YJBattle && YD.EVENTS.length >= 4)"))
         check('L3 타이틀 + 공적 상점/도감', await pg.is_visible('#scrTitle') and await pg.is_visible('#btnShop') and await pg.is_visible('#btnCodex'))
-        await pg.screenshot(path=os.path.join(OUT, 'live-title-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-title-390x844.png'))
 
         await pg.click('#btnNew')
         await pg.wait_for_timeout(800)
@@ -63,7 +63,7 @@ async def main():
             if battle and not battle['done']: break
         fld = await pg.evaluate(FIELD_PROBE)
         check('L5 도트 미니 전장 렌더', bool(fld) and fld['nz'] > 400, fld)
-        await pg.screenshot(path=os.path.join(OUT, 'live-battle-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-battle-390x844.png'))
         muted = await pg.inner_text('#btnSound')
         await pg.click('#btnSound')
         muted2 = await pg.evaluate("YJSfx.isMuted()")
@@ -75,7 +75,7 @@ async def main():
         m = await pg.evaluate("(t)=>YJ.forceAiMarch(t.x,t.y)", home)
         await pg.wait_for_timeout(500)
         check('L7 AI 행군 + 경보 배너', bool(m) and await pg.is_visible('#alarmBanner') and '군세' in (await pg.inner_text('#alarmText')))
-        await pg.screenshot(path=os.path.join(OUT, 'live-alarm-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-alarm-390x844.png'))
         res = None
         for _ in range(120):
             await pg.wait_for_timeout(200)
@@ -91,7 +91,7 @@ async def main():
         await pg.evaluate("(e)=>YJ.select(e.x,e.y)", ev)
         await pg.wait_for_timeout(250)
         check('L10 이벤트 타일 카드', await pg.is_visible('#tileEvent') and '고대 유적' in (await pg.inner_text('#tileEvent')))
-        await pg.screenshot(path=os.path.join(OUT, 'live-event-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-event-390x844.png'))
 
         # 공적/도감 (디버그 지급 후 상점/도감 열기)
         await pg.evaluate("YJ.win('ruins3')")
@@ -102,11 +102,11 @@ async def main():
         await pg.evaluate("YJUI.closeModal(); YJUI.showShop()")
         await pg.wait_for_timeout(300)
         check('L13 공적 상점', '공적 상점' in (await pg.inner_text('#modal')))
-        await pg.screenshot(path=os.path.join(OUT, 'live-shop-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-shop-390x844.png'))
         await pg.evaluate("YJUI.showCodex()")
         await pg.wait_for_timeout(300)
         check('L14 삼국지 도감', '삼국지 도감' in (await pg.inner_text('#modal')))
-        await pg.screenshot(path=os.path.join(OUT, 'live-codex-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-codex-390x844.png'))
         await pg.evaluate("YJUI.closeModal()")
 
         # ===== v3 비주얼 =====
@@ -119,14 +119,14 @@ async def main():
           const d=x.getImageData(0,0,c.width,c.height).data; const s=new Set();
           for(let i=0;i<d.length;i+=28){ if(d[i+3]<20) continue; s.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3)); } return s.size; }""")
         check('L21 도트 지형 캐시 + 색 다양성', tc >= 18 and cols >= 120, f'{tc}종 · {cols}색')
-        await pg.screenshot(path=os.path.join(OUT, 'live-map-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-map-390x844.png'))
         season = await pg.evaluate("({s:document.body.dataset.season, gold:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(), bg:getComputedStyle(document.querySelector('#panel')).backgroundImage})")
         check('L22 v3 UI 프레임/계절 스킨', season['s'] in ('spring','summer','autumn','winter') and season['gold'] == '#e8c86a' and 'gradient' in season['bg'], season['s'])
         cut = await pg.evaluate("""() => { YJUI.cutin('guanyu', '청룡언월도', '#ffe6a2');
           const el = document.querySelector('#skillCutin');
           return { shown: !el.hidden, src: document.querySelector('#scPortrait').getAttribute('src') }; }""")
         await pg.wait_for_timeout(240)
-        await pg.screenshot(path=os.path.join(OUT, 'live-cutin-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-cutin-390x844.png'))
         check('L23 영웅 스킬 컷인', cut['shown'] and 'portraits/guanyu' in cut['src'], cut)
         await pg.evaluate("()=>{const el=document.querySelector('#skillCutin'); el.hidden=true; el.classList.remove('show');}")
         ver = await pg.evaluate("""async () => { const sw = await fetch('sw.js').then(r=>r.text());
@@ -134,8 +134,7 @@ async def main():
           return { cache: /yj-v3/.test(sw), v3: srcs.every(s=>/\\?v=3$/.test(s)) }; }""")
         check('L24 라이브 v3 캐시/버전', ver['cache'] and ver['v3'], ver)
 
-        # ===== v3.1 세로 타이틀 · 튜토리얼 =====
-        await pg.set_viewport_size({'width': 390, 'height': 844})
+        # ===== v4 세로 타이틀 · 튜토리얼 · PC 세로 프레임 =====
         await pg.evaluate("localStorage.removeItem('yj_tut_v1')")
         await pg.reload(wait_until='networkidle')
         await pg.wait_for_timeout(1200)
@@ -164,24 +163,51 @@ async def main():
         await pg.click('#tutSkip')
         await pg.wait_for_timeout(300)
         check('L27 튜토리얼 건너뛰기 저장', await pg.evaluate("localStorage.getItem('yj_tut_v1')") == 'done')
-        await pg.set_viewport_size({'width': 844, 'height': 390})
+        # PC 1280×800 — 가운데 세로 폰 프레임
+        await pg.set_viewport_size({'width': 1280, 'height': 800})
+        await pg.wait_for_timeout(600)
+        pc = await pg.evaluate("() => { const r=document.querySelector('#app').getBoundingClientRect(); return { w: Math.round(r.width), x: Math.round(r.x), vw: innerWidth, ov: YJ.overflow().slice(0,3) }; }")
+        await pg.screenshot(path=os.path.join(OUT, 'live-pc-1280x800.png'))
+        check('L28 PC 세로 프레임(중앙·최대 460px)', pc['w'] <= 460 and abs((pc['x'] + pc['w'] / 2) - pc['vw'] / 2) < 3 and len(pc['ov']) == 0, pc)
+        mf = await pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(m=>({o:m.orientation, n:m.name}))")
+        check('L29 manifest 세로 고정(portrait)', mf.get('o') == 'portrait', mf)
+        await pg.set_viewport_size({'width': 390, 'height': 844})
+        await pg.wait_for_timeout(500)
+        mf = await pg.evaluate("""() => {
+          const r = s => Math.round(document.querySelector(s).getBoundingClientRect().height);
+          return { map: r('#mapWrap'), vh: innerHeight, tabsBottom: Math.round(document.querySelector('#tabs').getBoundingClientRect().bottom), open: YJUI.drawerOpen };
+        }""")
+        await pg.evaluate("YJUI.openDrawer('army')")
         await pg.wait_for_timeout(400)
+        dr = await pg.evaluate("({open:YJUI.drawerOpen, h:Math.round(document.querySelector('#drawer').getBoundingClientRect().height)})")
+        await pg.screenshot(path=os.path.join(OUT, 'live-drawer-390x844.png'))
+        await pg.evaluate("YJUI.closeDrawer()")
+        check('L30 지도 중심 세로 + 바텀 시트', mf['map'] / mf['vh'] >= 0.70 and mf['tabsBottom'] >= mf['vh'] - 2 and dr['open'] and dr['h'] > 200, {'mapPct': round(mf['map'] / mf['vh'] * 100), 'drawer': dr})
 
         # PWA · 레이아웃 · 에러
         pwa = await pg.evaluate("""async () => {
-          const m = await fetch('manifest.webmanifest').then(r=>r.json()).catch(()=>null);
-          const st = {}; if (m) for (const i of m.icons) st[i.src] = (await fetch(i.src)).status;
-          return { name: m && m.name, icons: st, sw: (await navigator.serviceWorker.getRegistration()) ? 1 : 0 };
+          const m = await fetch('manifest.webmanifest').then(r => r.json()).catch(() => null);
+          const size = src => new Promise(res => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res([0, 0]); i.src = src; });
+          const icons = []; for (const ic of (m ? m.icons : [])) icons.push({ purpose: ic.purpose, actual: await size(ic.src), status: (await fetch(ic.src)).status });
+          const st = await fetch(m && m.start_url || './').then(r => r.status).catch(() => 0);
+          const swTxt = await fetch('sw.js').then(r => r.text());
+          const reg = await navigator.serviceWorker.getRegistration();
+          return { m, icons, start: st, hasFetch: /addEventListener\(['"]fetch['"]/.test(swTxt), sw: !!(reg && (reg.active || reg.installing || reg.waiting)) };
         }""")
-        check('L15 PWA manifest/아이콘', pwa['name'] == '삼국지-꼬마영지전' and all(v == 200 for v in pwa['icons'].values()), pwa['icons'])
-        check('L16 서비스워커 등록', pwa['sw'] == 1)
+        mi = pwa['icons']
+        any_ok = any(i['purpose'] in ('any', None) and i['actual'][0] == 192 for i in mi) and any(i['purpose'] in ('any', None) and i['actual'][0] == 512 for i in mi)
+        mask_ok = any(i['purpose'] == 'maskable' and i['actual'][0] >= 512 for i in mi)
+        check('L15 PWA 아이콘 any/maskable 실제 크기', any_ok and mask_ok and all(i['status'] == 200 for i in mi), [(i['purpose'], i['actual']) for i in mi])
+        check('L15b manifest 설치 요건(standalone/portrait/id/scope)', bool(pwa['m']) and pwa['m'].get('display') == 'standalone' and pwa['m'].get('orientation') == 'portrait' and bool(pwa['m'].get('id')) and pwa['m'].get('scope') in ('./', '.'), {k: (pwa['m'] or {}).get(k) for k in ('id','start_url','scope','display','orientation')})
+        check('L15c start_url 200 + SW fetch 핸들러', pwa['start'] == 200 and pwa['hasFetch'], {'start': pwa['start'], 'fetch': pwa['hasFetch']})
+        check('L16 서비스워커 등록', pwa['sw'])
         ov = await pg.evaluate("YJ.overflow()")
-        check('L17 844×390 넘침 없음', len(ov) == 0, json.dumps(ov[:3], ensure_ascii=False))
+        check('L17 390×844 세로 넘침 없음', len(ov) == 0, json.dumps(ov[:3], ensure_ascii=False))
         check('L18 페이지/콘솔 에러 0', len(await pg.evaluate("window.__YJ_ERRS")) == 0 and
               len([l for l in logs if l.startswith('error') or l.startswith('PAGEERROR')]) == 0,
               (await pg.evaluate("window.__YJ_ERRS"))[:2])
         check('L19 4xx/5xx 0', len(fails) == 0, fails[:4])
-        await pg.screenshot(path=os.path.join(OUT, 'live-game-844x390.png'))
+        await pg.screenshot(path=os.path.join(OUT, 'live-game-390x844.png'))
         await b.close()
 
     ok = sum(1 for _, o, _ in results if o)
