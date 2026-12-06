@@ -1531,8 +1531,14 @@
       <ul>
         <li><b>병영</b>에서 병종·부대 수·병사 상한이 열립니다. (방패·창병 Lv1 · 궁병 Lv2 · 기병 Lv3)</li>
         <li><b>대장간</b>에서 전용장비를 제련·리롤해 고정피해·피해감소·흡혈·분노가속 등을 뽑습니다.</li>
-        <li><b>영웅</b>은 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>됩니다. 분노 100에서 액티브 스킬이 터집니다.</li>
+        <li><b>영웅</b>은 세력마다 24명 — 레어 R 8 · 슈퍼레어 SR 10 · 레전드 LR 6입니다. 시작은 레어 8명 중 1명, 모집에는 <b>SR 75% · LR 25%</b>로만 나옵니다. 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>되고, 분노 100에서 액티브 스킬이 터집니다.</li>
         <li><b>보물</b>은 얻으면 보물함 <b>4칸에 자동 장착</b>됩니다. [보물] 탭 위쪽 슬롯을 탭해 교체하세요.</li>
+      </ul>
+      <h3>부대 자동 진격</h3>
+      <ul>
+        <li>부대마다 <b>자동 진격 / 수동</b>을 고릅니다. 1부대는 수동, 새로 모집한 2부대부터는 자동이 기본입니다.</li>
+        <li>[부대] 카드의 버튼이나 <b>맵 위 부대 칩</b>을 한 번 누르면 바뀌고, 저장됩니다.</li>
+        <li>자동 부대는 3.2초마다 이길 만한 인접 중립·적 땅을 찾아 스스로 출진합니다. 적 본진·높은 유적은 노리지 않고, 병력·식량이 부족하면 기다립니다. 적 행군이 오면 그 땅을 우선 지킵니다.</li>
       </ul>
       <h3>계절이 바꾸는 전장</h3>
       <ul>
@@ -3020,7 +3026,7 @@
   UI.starterHeroPicker = function (meta) {
     const cur = meta.starterHero;
     return `<h3>지참 영웅 선택</h3>
-      <p>새 게임을 시작할 때 이 영웅이 첫 부대에 빙의된 채로 출발합니다.</p>
+      <p>새 게임을 시작할 때 이 영웅이 첫 부대에 빙의된 채로 출발합니다. <b>고른 세력과 같은 세력의 영웅</b>에게만 적용됩니다.</p>
       <div class="codex-grid">${YD.HEROES.map(h => `<div class="cx own rar-b-${h.rarity} ${cur === h.id ? 'sel' : ''}" data-pick="${h.id}" title="${esc(h.name + ' · ' + YD.rarityName(h.rarity) + ' ' + YD.rarityLabel(h.rarity))}">
         <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
         <img src="${h.portrait}" alt="${esc(h.name)}"><div class="cn">${esc(h.name)}</div></div>`).join('')}</div>`;
