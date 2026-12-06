@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=13 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v13_check.py` (390×844·360×800·1280×800) · `scripts/v13_live.py` (라이브) · 스크린샷 `preview/v13/` |
+| 검증 | `scripts/v13_check.py` **26/26 PASS** (390×844·360×800·1280×800) · `scripts/v13_live.py` **9/9 PASS** (라이브) · 스크린샷 `preview/v13/` |
 | 밸런스 | v10 완화 수치 유지 + v12 경제 보정(산림 목재 +50%, 건물 목재 -25%). 30분 5세력 편차는 v10 측정값(32.5~51.6%)을 참고하되, v12에서 경제가 바뀌었으니 `scripts/sim_v10_balance.py`를 다시 돌려 확인할 것 |
 | 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. `quietBattle`/`autoRefill`이 없는 옛 세이브는 `true`(ON)로 보고, `captureBonus`는 0부터 센다 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
