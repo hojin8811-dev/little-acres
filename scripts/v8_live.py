@@ -247,8 +247,8 @@ async def main():
           const before=(document.querySelector('#gearState-weapon')||{}).textContent||'';
           YJ.state.res.iron=9999; YJ.game.emit('change'); const g=YJ.craft('weapon');
           const e=document.querySelector('#gearState-weapon');
-          return {chips:Array.from(document.querySelectorAll('.sq-chip')).map(x=>x.textContent.replace(/\s+/g,' ').trim()),
-            txt:body.textContent.replace(/\s+/g,' '), before, after:e?e.textContent:'', cls:e?e.className:'', gear:g};}""")
+          return {chips:Array.from(document.querySelectorAll('.sq-chip')).map(x=>x.textContent.replace(/\\s+/g,' ').trim()),
+            txt:body.textContent.replace(/\\s+/g,' '), before, after:e?e.textContent:'', cls:e?e.className:'', gear:g};}""")
         check('L36 라이브 — 대장간 부대 칩 + "궁병 장착 중" 배지', s8['chips'] and '1부대 궁병' in s8['chips'][0] and s8['before'] == '비어 있음'
               and s8['after'] == '궁병 장착 중' and 'gear-on' in s8['cls'], {'chips': s8['chips'], 'before': s8['before'], 'after': s8['after']})
         check('L37 라이브 — 제련 즉시 부대 장착 설명', '바로 장착' in s8['txt'] and '1부대 궁병' in s8['txt'], s8['txt'][:120])
@@ -281,7 +281,7 @@ async def main():
 
     ok = sum(1 for _, o, _ in results if o)
     total = len(results)
-    print(f'\n===== v7 LIVE {ok}/{total} PASS =====', flush=True)
+    print(f'\n===== v8 LIVE {ok}/{total} PASS =====', flush=True)
     for name, o, d in results:
         if not o: print(f'FAIL {name} — {d}', flush=True)
     return 0 if ok == total else 1
