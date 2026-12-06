@@ -2899,6 +2899,8 @@
     UI.resize();
     UI.renderPanel();
     UI.refreshHUD(true);
+    /* v10 — 게임을 열 때 [자동] 토글 라벨을 저장된 상태와 맞춘다 */
+    UI.updateAutoStrategyBtn();
     UI.updateAlarm();
     UI.focusPlayer();
     // 뒤로가기 가드용 상태

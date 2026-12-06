@@ -321,8 +321,8 @@ async def main():
           const el = document.querySelector('#bcAuto');
           return { on: YJ.autoOn(), save: sv.autoStrategy, btn: !!el, lbl: el ? el.textContent : '', pressed: el ? el.getAttribute('aria-pressed') : null };
         }""")
-        check('G1 자동 책략 기본 ON · 전투 카드 [자동] 버튼 · 세이브 포함',
-              g0['on'] is True and g0['save'] is True and g0['btn'] and '자동' in g0['lbl'], g0)
+        check('G1 자동 책략 기본 ON · 전투 카드 [자동] 버튼(라벨 자동) · 세이브 포함',
+              g0['on'] is True and g0['save'] is True and g0['btn'] and g0['lbl'] == '자동' and g0['pressed'] == 'true', g0)
 
         fight = await pg.evaluate("""() => {
           const g = YJ.game;

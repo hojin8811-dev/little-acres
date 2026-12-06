@@ -53,8 +53,8 @@ async def main():
           return { on: YJ.autoOn(), save: sv.autoStrategy, btn: !!el, lbl: el && el.textContent,
             goal: !!document.querySelector('#btnGoal'), hudGoal: !!document.querySelector('#hud #btnGoal') };
         }""")
-        check('L3 자동 책략 기본 ON · [자동] 버튼 · 상단 [규칙] 버튼',
-              auto0['on'] is True and auto0['save'] is True and auto0['btn'] and auto0['goal'] and auto0['hudGoal'], auto0)
+        check('L3 자동 책략 기본 ON · [자동] 버튼(라벨 자동) · 상단 [규칙] 버튼',
+              auto0['on'] is True and auto0['save'] is True and auto0['btn'] and auto0['lbl'] == '자동' and auto0['goal'] and auto0['hudGoal'], auto0)
 
         # 실제 전투 → 자동 발동
         fight = await pg.evaluate("""() => {
@@ -148,7 +148,7 @@ async def main():
         }""")
         check('L11 규칙 모달 4블록 카드', rules['cards'] == 4 and len(rules['heads']) == 4, rules['heads'])
         check('L12 맨 위 승리 조건("유적 3개" · "적 본진 전멸")',
-              '유적 3개' in rules['win'] and '적 본진' in rules['win'] and rules['win'].find('유적 3개') < 12, rules['win'])
+              '유적 3개' in rules['win'] and '적 본진' in rules['win'] and rules['win'].index('유적 3개') < 12, rules['win'])
         check('L13 390×844 규칙 모달 화면 안 · 가로 넘침 0',
               rules['top'] >= 0 and rules['bottom'] <= rules['vh'] and rules['overflowX'] == 0, {k: rules[k] for k in ('top', 'bottom', 'vh', 'overflowX')})
         await pg.screenshot(path=os.path.join(OUT, 'live-v10-rules-390x844.png'))
@@ -183,7 +183,7 @@ async def main():
           const txt = document.querySelector('#tilePower').textContent.replace(/\\s+/g, ' ').trim();
           const sq = g.s.squads[0];
           const foe = YJ.defenseAt(pick.x, pick.y).count;
-          return { txt, mine: sq.count, foe, first: txt.find('병력') < txt.find('전투력') };
+          return { txt, mine: sq.count, foe, first: txt.indexOf('병력') < txt.indexOf('전투력') };
         }""")
         check('L15 타일 카드 "병력 n명 : m명" 먼저 · 전투력은 뒤',
               tile_txt and tile_txt['first'] and (str(tile_txt['mine']) + '명') in tile_txt['txt'] and '전투력' in tile_txt['txt'], tile_txt)
