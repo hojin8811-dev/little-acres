@@ -113,11 +113,18 @@ async def main():
           YJ.game.tick(3.4);
           return { before, after: YJ.autoInfo(), chips: document.querySelectorAll('#squadBar .sq-auto').length };
         }""")
+        await pg.wait_for_timeout(500)
+        chips = await pg.evaluate("document.querySelectorAll('#squadBar .sq-auto').length")
         check('L12 새 2부대 자동 기본 · 3.2초 안에 출진',
-              auto['before'][1]['auto'] is True and auto['after'][1]['state'] == 'march' and auto['chips'] == 2, auto)
-        await pg.wait_for_timeout(400)
+              auto['before'][1]['auto'] is True and auto['after'][1]['state'] == 'march' and chips == 2, {**auto, 'chips_after_hud': chips})
         await pg.screenshot(path=os.path.join(OUT, 'live-v9-auto-390x844.png'))
 
+        # 자동 부대가 도착해 전투가 열릴 때까지
+        for _ in range(12):
+            if await pg.evaluate("!!YJ.state.activeBattle"):
+                break
+            await pg.evaluate("YJ.game.tick(1)")
+            await pg.wait_for_timeout(300)
         # 전투 좌표 방어
         guard = await pg.evaluate("""() => {
           const b = YJ.state.activeBattle;
