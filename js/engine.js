@@ -2183,7 +2183,7 @@
         this.pushLog(`${ai.name}이(가) 유적 ${this.ruinName(x, y)} 원정군을 보냈습니다 — ${Math.round(dur)}초`, isPlayer ? 'warn' : 'ai');
         this.emit('alarm', { aiId: ai.id, aiName: ai.name, color: ai.color, x, y, dur, march: m, relic: true });
       } else if (isPlayer || isRuin) {
-        this.pushLog(`⚠ ${ai.name} 군세가 (${x},{y}) ${this.tileName(x, y)} 방면으로 행군 중 — ${Math.round(dur)}초`, 'warn');
+        this.pushLog(`⚠ ${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 방면으로 행군 중 — ${Math.round(dur)}초`, 'warn');
         this.emit('alarm', { aiId: ai.id, aiName: ai.name, color: ai.color, x, y, dur, march: m });
       } else {
         this.pushLog(`${ai.name} 군세가 (${x},${y})로 행군을 시작했습니다`, 'ai');

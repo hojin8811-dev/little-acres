@@ -1405,3 +1405,37 @@ body[data-season="winter"] .season-icon{color:#9fdcff}
 #mapWrap.crisis-on #battleMiniBar{top:70px}
 #mapWrap.crisis-on #battleCard{top:36px}
 @media (max-width:420px){#baseAlert .ba-title{font-size:11px}#baseAlert .ba-text{font-size:9px}}
+
+/* ===================== v13 · 영웅 카드 — 병과·이름 겹침 수정 ===================== */
+/* 상태 배지(미배치 / N부대)는 초상화 우상단으로. 이름·병과 줄을 덮지 않는다. */
+.hero-tile .assign{left:auto;right:3px;top:3px;bottom:auto;z-index:3;
+  max-width:calc(100% - 34px);font-size:8.5px;font-weight:800;line-height:12px;
+  padding:0 4px;border-radius:6px;text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;
+  color:#0b2410;background:linear-gradient(180deg,#aef0ba,#5fc47a);
+  border:1px solid rgba(6,26,12,.45);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hero-tile .assign.no{color:#2b1c06;background:linear-gradient(180deg,#ffe6a2,#ddab3c);
+  border-color:rgba(64,38,0,.5)}
+.hero-tile .assign.off{color:#a2937a;background:rgba(24,18,10,.88);
+  border-color:#4a3c26;box-shadow:none;font-weight:700}
+.hero-tile .rar{top:3px;left:3px;z-index:3}
+/* 이름 — 한 줄, 병과와 분리 */
+.hero-tile .hn{padding:3px 2px 2px;font-size:10px;font-weight:800;line-height:1.2;
+  background:linear-gradient(180deg,rgba(20,13,6,.45),rgba(16,10,5,.96));
+  text-shadow:0 1px 0 rgba(0,0,0,.75);letter-spacing:-.01em}
+/* 병과 — 아이콘 + 글자 + 병종별 색 배지 (별도 행, 잘림 없음) */
+.hero-tile .hu{display:flex;align-items:center;justify-content:center;gap:3px;
+  height:15px;padding-bottom:1px;font-size:9px;font-weight:800;line-height:1;
+  letter-spacing:-.01em;color:#0d1118;
+  background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(0,0,0,.16)),var(--uc,#8d8d8d);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.hero-tile .hu .ic{width:10px;height:10px;opacity:.92}
+.hero-tile .hu span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-tile.empty .hu{opacity:.45;filter:saturate(.3)}
+.hero-tile.empty .hn{color:#9a8c72}
+@media (max-width:400px){
+  .hero-tile .hn{font-size:9.5px}
+  .hero-tile .hu{font-size:8.5px;height:14px}
+  .hero-tile .hu .ic{width:9px;height:9px}
+  .hero-tile .assign{font-size:8px;line-height:11px;padding:0 3px}
+}

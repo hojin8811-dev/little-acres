@@ -1306,6 +1306,14 @@
     return (f && f.bonus && f.bonus.id) || fid || 'shu';
   };
   UI.rarityTag = h => `<span class="tag rar-${h.rarity}">${YD.rarityName(h.rarity)} ${YD.rarityLabel(h.rarity)}</span>`;
+  /* v13 · 카드에서 한눈에 읽히는 병과 이름 (방패병 → 방패) */
+  const UNIT_SHORT = { shield: '방패', spear: '창병', bow: '궁병', cavalry: '기병' };
+  UI.unitShort = id => UNIT_SHORT[id] || ((YD.UNITS[id] || {}).name || '');
+  /* v13 · 병과 색 배지 — 아이콘 + 글자 (카드 하단 별도 행) */
+  UI.unitBadgeHTML = (id, cls) => {
+    const U = YD.UNITS[id]; if (!U) return '';
+    return `<div class="hu${cls ? ' ' + cls : ''}" style="--uc:${U.color || '#8d8d8d'}" title="${esc(U.name)} · ${esc(U.role || '')}">${UI.unitIcon(U.id)}<span>${esc(UI.unitShort(U.id))}</span></div>`;
+  };
   UI.heroPortraitHTML = (h, cls) => h
     ? `<img class="${cls || ''}" src="${h.portrait}" alt="${esc(h.name)}" loading="lazy">` : '';
 
@@ -1365,16 +1373,22 @@
         html += `<div class="hero-tile empty ${UI.heroSel === h.id ? 'sel' : ''}" data-act="hero" data-id="${h.id}">
           <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
           ${UI.heroPortraitHTML(h)}
-          <div class="hn">${UI.unitIcon(U.id)} ${esc(h.name)}<br><span class="own-no">미보유</span></div></div>`;
+          <span class="assign off">미보유</span>
+          <div class="hn">${esc(h.name)}</div>
+          ${UI.unitBadgeHTML(U.id, 'off')}
+        </div>`;
       } else {
-        const badge = at >= 0
-          ? `<span class="assign">${esc(YD.UNITS[s.squads[at].unit].name)} 부대 ${at + 1}</span>`
-          : `<span class="assign no">미배치</span>`;
+        /* v13 — 배지는 초상화 우상단, 병과는 이름 아래 별도 행 (이름·병과를 덮지 않는다) */
+        const sq = at >= 0 ? s.squads[at] : null;
+        const badge = sq
+          ? `<span class="assign" title="${esc(YD.UNITS[sq.unit].name)} 부대 ${at + 1} · 빙의 중">${at + 1}부대</span>`
+          : `<span class="assign no" title="부대에 배치되지 않음">미배치</span>`;
         html += `<div class="hero-tile owned ${UI.heroSel === h.id ? 'sel' : ''}" data-act="hero" data-id="${h.id}">
           <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
           ${UI.heroPortraitHTML(h)}
           ${badge}
-          <div class="hn">${UI.unitIcon(U.id)} ${esc(h.name)}</div>
+          <div class="hn">${esc(h.name)}</div>
+          ${UI.unitBadgeHTML(U.id)}
         </div>`;
       }
     });

@@ -1,18 +1,30 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v12, 2026-12-06)
+## 1. 현재 상태 (v13, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v12** (점령 보상 연출 · 목재 병목 해소 · 자동 보충 · 출진 불가 사유 · 유적 여름 중반 개방 · 의미 있는 전투 · 본진 위기 경보) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=12 |
+| 버전 | **v13** (영웅 카드 병과·이름 겹침 수정 · 병과 색 배지 · 적 행군 로그 `{y}` 오타) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=13 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v12_check.py` **48/48 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v12_live.py` **16/16 PASS** · 스크린샷 `preview/v12/` |
+| 검증 | `scripts/v13_check.py` (390×844·360×800·1280×800) · `scripts/v13_live.py` (라이브) · 스크린샷 `preview/v13/` |
 | 밸런스 | v10 완화 수치 유지 + v12 경제 보정(산림 목재 +50%, 건물 목재 -25%). 30분 5세력 편차는 v10 측정값(32.5~51.6%)을 참고하되, v12에서 경제가 바뀌었으니 `scripts/sim_v10_balance.py`를 다시 돌려 확인할 것 |
 | 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. `quietBattle`/`autoRefill`이 없는 옛 세이브는 `true`(ON)로 보고, `captureBonus`는 0부터 센다 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v12'` + `?v=12` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v13'` + `?v=13` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v13에 들어간 것
+- **영웅 카드 배지 위치** (`js/ui.js` `UI.tplHero`, `css/style.css` v13 블록)
+  - `.hero-tile .assign`을 `bottom:16px`(이름 줄을 덮던 자리)에서 **초상화 우상단**(`right:3px;top:3px;z-index:3`)으로 옮겼다. `max-width:calc(100% - 34px)`로 등급 배지와 겹치지 않고, 넘치면 말줄임.
+  - 문구: 미배치 → **`미배치`**(금색 그라데이션), 배치 중 → **`N부대`**(초록). 툴팁(`title`)에 `방패병 부대 1 · 빙의 중` 전체 문구 유지.
+- **병과 행 분리** (`UI.unitBadgeHTML` · `UI.unitShort`)
+  - 카드 맨 아래 `.hu` 행: `UI.unitIcon()` + 짧은 병과명(`방패`·`창병`·`궁병`·`기병`), 배경은 `YD.UNITS[].color`(파랑·금색·초록·분홍) 그라데이션. 이름(`.hn`)은 병과 아이콘 없이 한 줄 전체 폭.
+  - 미보유 카드도 `.hu.off`(흐림·무채도)로 같은 행을 그려 모집 전에 병과를 알 수 있다. `미보유`는 우상단 회색 배지.
+  - 카드 높이 390×844 **151px** · 360×800 **141px**로 3열 전부 균일.
+- **적 행군 로그 `{y}` 오타** (`js/engine.js` `startAiMarch`)
+  - `(${x},{y})` → `(${x},${y})`. 이제 `⚠ 위 군세가 (16,3) 방패병 영지 방면으로 행군 중 — 6.4초`.
+- **검증** `scripts/v13_check.py` — 카드 지오메트리(겹침·잘림·덮임·배지 위치·병과-데이터 일치·4색·높이 균일)를 390/360/1280 3뷰포트에서 자동 감사하고, `s.log` 600틱 + 화면 로그에서 `{x}`/`{y}`/`undefined`/`NaN` 0건을 확인한다.
 
 ### v12에 들어간 것
 - **점령 보상** (`js/engine.js` `captureRewardAmount` · `grantCaptureReward` · `finishPlayerBattle`)
