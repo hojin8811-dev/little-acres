@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=20 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트 배포. `main`과 `gh-pages`를 함께 푸시한다 |
-| 검증 | `scripts/v20_check.py` **54/54 PASS** (390×844 · 360×640 · 1280×800) · `scripts/v20_live.py` (라이브) · 스크린샷 `preview/v20/` |
+| 검증 | `scripts/v20_check.py` **54/54 PASS** (390×844 · 360×640 · 1280×800) · `scripts/v20_live.py` **16/16 PASS** (라이브) · 스크린샷 `preview/v20/` |
 | 세이브 | localStorage `yj_save_v20` (v13 이하 세이브와 호환하지 않음 — 새 리뉴얼) |
 | 캐시 | `sw.js` `CACHE='yj-v20'` + `?v=20` — **파일을 고치면 둘을 함께 올릴 것** |
 
