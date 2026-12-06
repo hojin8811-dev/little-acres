@@ -175,14 +175,15 @@ async def main():
 
         # 일기토 — 새 부대끼리 강제 접촉
         await pg.evaluate("""() => { const E=YJ20.E,s=E.s;
-          const q=s.squads.find(x=>x.side==='p'&&x.state==='idle') || s.squads.find(x=>x.side==='p');
+          s.squads = s.squads.filter(q=>q.side==='p'); s.duel=null;
+          const q=s.squads.find(x=>x.side==='p'); q.state='idle'; q.foe=null; q.path=[]; q.dest=null;
           const d=s.castles.find(c=>c.owner==='p'); const def=YW.BY_ID[d.id];
-          q.x=def.x-80; q.y=def.y+70; q.state='idle'; q.path=[]; q.foe=null; q.count=q.max=26; q.hero=q.hero||'jangik'; q.dueled=false;
+          q.x=def.x-80; q.y=def.y+70; q.count=q.max=26; q.hero=q.hero||'jangik'; q.dueled=false;
           const old=Math.random; Math.random=()=>0.02;
-          const en=E.addSquad('yuan','yuan','spear','yanliang',20,{x:q.x+45,y:q.y});
+          const en=E.addSquad('yuan','yuan','spear','yanliang',20,{x:q.x+30,y:q.y});
           en.dueled=false;
           en.state='move'; en.path=[{x:q.x,y:q.y,castle:null}];
-          setTimeout(()=>{Math.random=old;},350);
+          setTimeout(()=>{Math.random=old;},450);
           YJ20.R.centerOn(q.x+20,q.y,1.4);
         }""")
         await pg.wait_for_timeout(1200)

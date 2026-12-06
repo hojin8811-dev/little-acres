@@ -55,8 +55,8 @@
     const heroes = YD.startHeroes(selFac);
     if (!heroes.some(h => h.id === selHero)) selHero = heroes[0] ? heroes[0].id : null;
     $('tHeroes').innerHTML = heroes.map(h => `<button class="t-hero${h.id === selHero ? ' sel' : ''}" data-hero="${h.id}" style="--rc:${YD.rarityColor(h.rarity)}" aria-pressed="${h.id === selHero}" title="${h.name} · ${h.title}">
-      <span class="t-himg"><img src="${h.portrait}" alt="${h.name}" draggable="false"><i class="t-hr">${YD.rarityLabel(h.rarity)}</i></span>
-      <span class="t-hnm">${h.name}</span></button>`).join('');
+      <span class="t-himg"><img src="${h.portrait}" alt="${h.name}" draggable="false"><i class="t-hr">${YD.rarityLabel(h.rarity)}</i><i class="t-hu" style="--uc:${(YD.UNITS[h.unit] || {}).color || '#cbb98f'}"><svg class="ic"><use href="#${UNIT_ICON[h.unit] || 'ic-sword'}"/></svg></i></span>
+      <span class="t-hnm" style="--uc:${(YD.UNITS[h.unit] || {}).color || '#cbb98f'}"><svg class="ic"><use href="#${UNIT_ICON[h.unit] || 'ic-sword'}"/></svg>${h.name}</span></button>`).join('');
   }
 
   function updatePick() {

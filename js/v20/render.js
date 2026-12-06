@@ -213,7 +213,7 @@
   }
 
   /* ---------------- 영토 필드 ---------------- */
-  const FW = 260, FH = 199;
+  const FW = 260, FH = 199, FIELD_BORDER = false;
   let fieldCv, fieldCtx, fieldData = null, fieldDirty = true, fieldAnim = 0, lastFieldSig = '';
   R.field = { counts: {} };
 
@@ -252,7 +252,7 @@
         if (best >= 0 && bestD < 1) {
           const col = cols[best];
           const strength = Math.pow(1 - bestD, 0.55);
-          const a = Math.min(.8, (0.12 + strength * 0.55) * list[best].inflT);
+          const a = Math.min(.74, (0.1 + strength * 0.5) * list[best].inflT);
           data[p] = Math.min(255, Math.round(col[0] * 0.9 + 30));
           data[p + 1] = Math.min(255, Math.round(col[1] * 0.9 + 30));
           data[p + 2] = Math.min(255, Math.round(col[2] * 0.9 + 30));
@@ -266,7 +266,7 @@
       }
     }
     /* 영토 경계 — 살짝 밝게 그어 색 경계를 또렷하게 */
-    for (let j = 0; j < FH; j++) {
+    if (FIELD_BORDER) for (let j = 0; j < FH; j++) {
       for (let i = 0; i < FW; i++) {
         const k = j * FW + i, o = owners[k];
         if (o < 0) continue;
@@ -522,7 +522,8 @@
     const gtxt = locked ? '봉쇄' : (c.owner ? String(Math.round(c.gar)) : '');
     const gw = gtxt ? (locked ? 26 : 20) : 0;
     const w = tw + 22 + gw, h = fs + 8;
-    const x = p.x - w / 2, y = p.y - (z < .34 ? 32 : 62);
+    let x = clamp(p.x - w / 2, 6, VW - w - 6);
+    let y = clamp(p.y - (z < .34 ? 32 : 62), 92, VH - h - 96);
     ctx.fillStyle = 'rgba(16,13,9,.78)';
     roundRect(ctx, x, y, w, h, 5); ctx.fill();
     ctx.strokeStyle = hexA(locked ? '#c9b78f' : col, .85); ctx.lineWidth = 1.2;
@@ -646,7 +647,7 @@
     /* 병력 바 + 숫자 */
     const w = clamp(30, 24, 44);
     const bx = p.x - w / 2;
-    let by = p.y - 34 * Math.max(.65, Math.min(1.4, z)) - (sq.hero ? 8 : 0);
+    let by = p.y - 34 * Math.max(.65, Math.min(1.4, z)) - (sq.hero ? 34 : 0);
     const boxW = Math.max(w, 26), boxH = 16;
     let tries = 0;
     const overlaps = (bx, byy) => labelBoxes.some(o => !(bx + boxW <= o.x - 2 || o.x + o.w <= bx - 2 || byy + boxH <= o.y - 2 || o.y + o.h <= byy - 2));
@@ -686,33 +687,33 @@
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(0, 4.0, 2.8, 1.2, 0, 0, 7); ctx.fill();
     /* 다리 */
-    ctx.strokeStyle = hit ? '#fff' : '#3a2c20'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(-1, 1.8); ctx.lineTo(-1.6, 3.9); ctx.moveTo(1, 1.8); ctx.lineTo(1.6, 3.9); ctx.stroke();
+    ctx.strokeStyle = hit ? '#fff' : '#3a2c20'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(-1, 1.6); ctx.lineTo(-1.5, 3.5); ctx.moveTo(1, 1.6); ctx.lineTo(1.5, 3.5); ctx.stroke();
     /* 몸통 */
     ctx.fillStyle = hit ? '#fff' : color;
-    roundRect(ctx, -2.3, -2.4, 4.6, 4.8, 1.6); ctx.fill();
+    roundRect(ctx, -2.4, -2.1, 4.8, 4.1, 1.7); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .5; ctx.stroke();
     /* 머리 */
     ctx.fillStyle = hit ? '#fff' : '#f2c9a2';
-    ctx.beginPath(); ctx.arc(0, -3.4, 1.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -3.0, 1.9, 0, 7); ctx.fill();
     /* 투구 */
     ctx.fillStyle = hit ? '#fff' : '#2b2016';
-    ctx.beginPath(); ctx.arc(0, -3.9, 2.0, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-2.0, -4.1, 4.0, .8);
+    ctx.beginPath(); ctx.arc(0, -3.5, 2.1, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-2.1, -3.7, 4.2, .8);
     /* 병기 */
     if (role === 'shield') {
-      ctx.fillStyle = hit ? '#fff' : '#cfd6df';
-      ctx.beginPath(); ctx.arc(-2.7, -0.4, 2.2, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(40,30,20,.6)'; ctx.lineWidth = .5; ctx.stroke();
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(-2.7, -0.4, .9, 0, 7); ctx.fill();
+      ctx.fillStyle = hit ? '#fff' : '#b7bfc9';
+      ctx.beginPath(); ctx.arc(-3.1, 0.2, 1.85, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,30,20,.55)'; ctx.lineWidth = .45; ctx.stroke();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(-3.1, 0.2, .7, 0, 7); ctx.fill();
     } else if (role === 'spear') {
       ctx.strokeStyle = hit ? '#fff' : '#d8c39a'; ctx.lineWidth = .7;
-      ctx.beginPath(); ctx.moveTo(2.4, 2.4); ctx.lineTo(3.4, -3.9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2.4, 2.2); ctx.lineTo(3.4, -3.6); ctx.stroke();
       ctx.fillStyle = '#e8e2d2';
-      ctx.beginPath(); ctx.moveTo(3.4, -5.0); ctx.lineTo(4.1, -3.4); ctx.lineTo(2.7, -3.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(3.4, -4.7); ctx.lineTo(4.1, -3.1); ctx.lineTo(2.7, -3.1); ctx.closePath(); ctx.fill();
     } else if (role === 'bow') {
       ctx.strokeStyle = hit ? '#fff' : '#8a5f34'; ctx.lineWidth = .7;
-      ctx.beginPath(); ctx.arc(2.5, -1, 2.2, -1.1, 1.1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(2.4, -0.8, 2.0, -1.1, 1.1); ctx.stroke();
     } else if (role === 'cavalry') {
       ctx.fillStyle = hit ? '#fff' : '#5a4430';
       ctx.beginPath(); ctx.ellipse(0, 3.2, 4.2, 2.0, 0, 0, 7); ctx.fill();
@@ -906,34 +907,43 @@
   function drawDuel(d) {
     const k = d.t / d.life;
     const a = Math.min(1, k / .12, (1 - k) / .15);
-    const mid = worldToScreen(d.a.x, d.a.y);
+    if (a <= 0) return;
     ctx.save();
-    ctx.globalAlpha = Math.max(0, a);
-    /* 양쪽 장수 */
-    [d.a, d.b].forEach((h, i) => {
-      const p = worldToScreen(h.x, h.y);
-      const lunge = Math.sin(Math.min(1, k * 1.15) * Math.PI) * (i ? -1 : 1) * 14;
-      const hero = YE.heroOf(h.hero);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = a;
+    const w = Math.min(VW - 32, 310), h = 104;
+    const x0 = (VW - w) / 2, y0 = VH * 0.30 - h / 2;
+    const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+    g.addColorStop(0, 'rgba(20,14,8,0)');
+    g.addColorStop(.12, 'rgba(24,17,9,.96)');
+    g.addColorStop(.88, 'rgba(24,17,9,.96)');
+    g.addColorStop(1, 'rgba(20,14,8,0)');
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+    ctx.strokeStyle = 'rgba(232,192,105,.75)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x0 + 26, y0); ctx.lineTo(x0 + w - 26, y0);
+    ctx.moveTo(x0 + 26, y0 + h); ctx.lineTo(x0 + w - 26, y0 + h); ctx.stroke();
+    /* 두 장수 */
+    [[d.a, x0 + 52], [d.b, x0 + w - 52]].forEach(([h2, hx]) => {
+      const hero = YE.heroOf(h2.hero);
       const im = hero ? img(hero.sprite || hero.portrait) : null;
       ctx.save();
-      ctx.translate(p.x + lunge, p.y - 6);
-      ctx.fillStyle = 'rgba(20,14,8,.8)';
-      ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.fill();
-      ctx.strokeStyle = h.color; ctx.lineWidth = 2; ctx.stroke();
-      if (im) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.clip(); ctx.drawImage(im, -18, -20, 36, 36); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(hx, y0 + h / 2, 32, 0, 7); ctx.clip();
+      ctx.fillStyle = '#1a120a'; ctx.fillRect(hx - 34, y0 + h / 2 - 34, 68, 68);
+      if (im) ctx.drawImage(im, hx - 30, y0 + h / 2 - 32, 60, 60);
       ctx.restore();
+      ctx.strokeStyle = h2.color || '#ffd166'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(hx, y0 + h / 2, 32, 0, 7); ctx.stroke();
     });
-    /* 격돌 */
-    if (Math.sin(k * Math.PI * 6) > 0.2) {
-      ctx.fillStyle = '#fff2b0';
-      ctx.font = "700 18px 'Jua',sans-serif"; ctx.textAlign = 'center';
-      ctx.fillText('⚡', mid.x, mid.y - 18);
+    /* VS · 일기토 */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe7ae'; ctx.font = "700 15px 'Jua',sans-serif";
+    ctx.fillText('일 기 토', VW / 2, y0 + 26);
+    ctx.fillStyle = '#fff6dd'; ctx.font = "700 30px 'Jua',sans-serif";
+    ctx.fillText('VS', VW / 2, y0 + h / 2 + 8);
+    if (Math.sin(k * Math.PI * 6) > 0.1) {
+      ctx.fillStyle = '#fff2b0'; ctx.font = "700 20px 'Jua',sans-serif";
+      ctx.fillText('⚡', VW / 2, y0 + h / 2 - 22);
     }
-    ctx.fillStyle = '#ffe7ae';
-    ctx.font = "700 16px 'Jua',sans-serif"; ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
-    ctx.strokeText('일기토!', mid.x, mid.y - 42);
-    ctx.fillText('일기토!', mid.x, mid.y - 42);
     ctx.restore();
   }
 
