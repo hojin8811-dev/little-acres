@@ -1,0 +1,242 @@
+[
+ {
+  "name": "A1 5세력 × 24명 = 120명",
+  "ok": true,
+  "detail": "{'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}"
+ },
+ {
+  "name": "A2 세력마다 R8 · SR10 · LR6",
+  "ok": true,
+  "detail": "{'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}"
+ },
+ {
+  "name": "A3 영웅 id 중복 0 · 세력/등급 값 정상",
+  "ok": true,
+  "detail": "{'total': 120, 'per': {'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}, 'dup': 0, 'badFac': 0, 'badRar': 0, 'portraits': 0, 'units': ['bow', 'bow', 'cavalry', 'cavalry', 'shield"
+ },
+ {
+  "name": "A4 시작 영웅 8명 병종 균형(방패2·창2·궁2·기2)",
+  "ok": true,
+  "detail": "['bow', 'bow', 'cavalry', 'cavalry', 'shield', 'shield', 'spear', 'spear']"
+ },
+ {
+  "name": "A5 초상화 120/120 (빈 값 0)",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "A6 초상화 120장 실제 로드(깨짐 0)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "A7 신규 영웅 SVG 배지 자동 생성",
+  "ok": true,
+  "detail": "96 badges"
+ },
+ {
+  "name": "A8 등급 라벨 R/SR/LR",
+  "ok": true,
+  "detail": "['R', 'SR', 'LR']"
+ },
+ {
+  "name": "B1 촉 시작 후보 = 레어 8명",
+  "ok": true,
+  "detail": "['gwanheung:rare', 'yohwa:rare', 'noedong:rare', 'wangping:rare', 'oui:rare', 'masok:rare', 'jangik:rare', 'madae:rare']"
+ },
+ {
+  "name": "B2 5세력 모두 레어 8명 후보",
+  "ok": true,
+  "detail": "{'shu': ['관흥:rare', '요화:rare', '뇌동:rare', '왕평:rare', '오의:rare', '마속:rare', '장억:rare', '마대:rare'], 'wei': ['악진:rare', '조홍:rare', '조인:rare', '이전:rare', '우금:rare', '조휴:rare', '방덕:rare', '조창:rare'], 'wu': ['한당:rare', '정보:rare', '주연:rare', '서성:rare', '정봉:rare', '반장:rare', '능통:rare', '장흠:rare'], 'dong': ['장제:rare', '하의:rare', '우보:rare', '이숙:rare', '호진:rare', '송헌:rare', '장횡:rare', '양봉:rare'], 'yuan': ['곽"
+ },
+ {
+  "name": "B3 타이틀 출정 구성 요약에 레어 8인 표시",
+  "ok": true,
+  "detail": "레어 8인 중 1인 · 1부대 방패병 · 관흥"
+ },
+ {
+  "name": "B4 390×844 타이틀 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "B5 시작 영웅 탭 선택(요화)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B6 고른 레어 영웅으로 시작 · 1부대 자동 OFF",
+  "ok": true,
+  "detail": "{'hero': 'yohwa', 'auto': False, 'unit': 'shield', 'rar': 'rare', 'pool': 16}"
+ },
+ {
+  "name": "B7 시작 모집 풀 = 같은 세력 SR/LR 16",
+  "ok": true,
+  "detail": "16"
+ },
+ {
+  "name": "B8 1280×800 타이틀 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "C1 영웅 탭 = 내 세력 24명 · 세력 칩 5",
+  "ok": true,
+  "detail": "24"
+ },
+ {
+  "name": "C2 R 배지 · SR/LR 확률 문구",
+  "ok": true,
+  "detail": "['R', 'SR', 'LR']"
+ },
+ {
+  "name": "C3 영웅 탭 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "C4 모집 6회 모두 SR/LR · 내 세력 · 중복 0",
+  "ok": true,
+  "detail": "[{'id': 'jangwan', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'beopjeong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'liubei', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'huangzhong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'bangtong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'zhaoyun', 'rar': 'legend', 'fac': 'shu', 'dup': False}]"
+ },
+ {
+  "name": "C5 모집할수록 풀이 줄고 보유가 는다",
+  "ok": true,
+  "detail": "{'total': 10, 'own': 10, 'cross': False, 'sr': 6, 'lr': 4}"
+ },
+ {
+  "name": "C6 모집 버튼 → 등급 연출 모달",
+  "ok": true,
+  "detail": "{'open': True, 'txt': ' 레전드 LR 관우 촉 · 청룡의 무신 · 창병 패시브 — 상성 특효 +20% 추가 분노 스킬 — 청룡언월도: 즉시 공격력 280% 강타 의로움 하나로 군사를 모은다. 기병을 베는 창끝이 무섭다. 빈 부대가 없어 대기 중 — [부대] 탭에서 배치하세요. 확인 ', 'grade': '레전드 LR'}"
+ },
+ {
+  "name": "C7 세력 16명 완성 → 타 세력 SR/LR 풀로 확장",
+  "ok": true,
+  "detail": "{'total': 64, 'own': 0, 'cross': True, 'sr': 40, 'lr': 24}"
+ },
+ {
+  "name": "C8 도감 전체 120명 · 세력 필터",
+  "ok": true,
+  "detail": "{'tiles': 120, 'facs': 6}"
+ },
+ {
+  "name": "C9 도감 위 세력 24명 필터",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C10 도감 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "D1 1부대 수동 · 맵 칩/부대 카드 버튼 존재",
+  "ok": true,
+  "detail": "{'squads': [{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}], 'chips': 1, 'army': 1}"
+ },
+ {
+  "name": "D2 새 2부대는 자동 기본",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': True, 'state': 'idle', 'count': 10, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "D3 자동 부대가 3~4초 안에 인접 땅으로 출진",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': True, 'state': 'march', 'count': 10, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "D4 수동 1부대는 가만히 있음",
+  "ok": true,
+  "detail": "{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}"
+ },
+ {
+  "name": "D5 자동 후보에 본진·내 땅 없음",
+  "ok": true,
+  "detail": "[{'x': 2, 'y': 11, 'score': 18.205231388329977, 'ratio': 3.451388888888889}, {'x': 4, 'y': 11, 'score': 18.205231388329977, 'ratio': 3.451388888888889}]"
+ },
+ {
+  "name": "D6 병력 4명 미만이면 출진하지 않음",
+  "ok": true,
+  "detail": "{'count': 3, 'state': 'idle', 'march': False, 'x': 3, 'y': 10, 'before': {'x': 3, 'y': 10}}"
+ },
+ {
+  "name": "D7 식량이 부족하면 출진하지 않음",
+  "ok": true,
+  "detail": "{'state': 'idle', 'march': False}"
+ },
+ {
+  "name": "D8 적 행군이 오면 그 땅으로 우선 수비 주둔",
+  "ok": true,
+  "detail": "{'march': {'from': {'x': 3, 'y': 10}, 'to': {'x': 4, 'y': 10}, 't': 0, 'dur': 2.0250000000000004, 'defend': True}, 'state': 'march', 'target': {'x': 4, 'y': 10}}"
+ },
+ {
+  "name": "D9 맵 부대 칩 1탭으로 자동/수동 전환",
+  "ok": true,
+  "detail": "{'before': True, 'after': False}"
+ },
+ {
+  "name": "D10 세이브/로드에 자동 상태 유지",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': True, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': False, 'state': 'march', 'count': 12, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "E1 5세력 모두 레어 영웅으로 시작 · AI 4세력",
+  "ok": true,
+  "detail": "[{'id': 'p', 'fac': '촉', 'owner': 'p', 'ai': 4, 'hero': 'gwanheung', 'hfac': 'shu', 'hrar': 'rare', 'auto': False}, {'id': 'wei', 'fac': '위', 'owner': 'p', 'ai': 4, 'hero': 'akjin', 'hfac': 'wei', 'hrar': 'rare', 'auto': False}, {'id': 'wu', 'fac': '오', 'owner': 'p', 'ai': 4, 'hero': 'handang', 'hfac': 'wu', 'hrar': 'rare', 'auto': False}, {'id': 'dong', 'fac': '동탁군', 'owner': 'p', 'ai': 4, 'hero'"
+ },
+ {
+  "name": "E2 세력과 시작 영웅 세력 일치",
+  "ok": true,
+  "detail": "[('p', 'shu'), ('wei', 'wei'), ('wu', 'wu'), ('dong', 'dong'), ('yuan', 'yuan')]"
+ },
+ {
+  "name": "E3 실제 전투 카드 좌표 정상",
+  "ok": true,
+  "detail": "[{'ok': True, 'near': {'x': 18, 'y': 3}, 'battle': True, 'x': 18, 'y': 3}, '(18,3)']"
+ },
+ {
+  "name": "E4 좌표 없는 전투에서 (undefined,undefined) 0",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "E5 전투 카드에 내 영웅 등급 배지",
+  "ok": true,
+  "detail": "{'sh': False, 'tx': '레어 R'}"
+ },
+ {
+  "name": "E6 저장/불러오기",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "E7 1280×800 게임 화면 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F1 PWA 캐시 yj-v9 · 스크립트 ?v=9",
+  "ok": true,
+  "detail": "{'cache': 'yj-v9', 'scripts': ['js/data.js?v=9', 'js/meta.js?v=9', 'js/engine.js?v=9', 'js/sfx.js?v=9', 'js/battlefx.js?v=9', 'js/ui.js?v=9', 'js/main.js?v=9'], 'rarityCss': True}"
+ },
+ {
+  "name": "F2 R/SR/LR 배지 CSS 로드",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "name": "F3 390×844 게임 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F4 콘솔 에러 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F5 HTTP 4xx/5xx 0",
+  "ok": true,
+  "detail": "[]"
+ }
+]

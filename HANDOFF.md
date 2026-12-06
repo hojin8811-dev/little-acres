@@ -1,18 +1,28 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v8, 2026-12-06)
+## 1. 현재 상태 (v9, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v8** (출정 구성 — 초기 병종·시작 영웅 선택 · 대장간 부대 선택 칩/장착 배지 · 무기 이름 중복 제거 · 꼬마 병사/장수 비율) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=8 |
+| 버전 | **v9** (세력별 영웅 24명·총 120명 · R8 시작 · SR/LR 모집 · 부대 자동 진격 AI · 전투 좌표 방어) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=9 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v8_check.py` **178/178 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v8_live.py` **39/39 PASS** · 스크린샷 `preview/v8/` |
-| 밸런스 | `scripts/sim_v7_balance.py` 결과를 `preview/v8/balance.json`으로 회귀 검증 (엔진 수치 변경 없음 · 30분 편차 **26.4%**, 45분 이후 종료 **87%**) |
-| 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환. 옛 세이브의 무기 이름 `의천검`도 문자열 그대로 표시된다. 2.5초 자동 저장 |
-| 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v8'` + `?v=8` — **파일을 고치면 둘을 함께 올릴 것** |
+| 검증 | `scripts/v9_check.py` **48/48 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v9_live.py` **라이브 확인** · 스크린샷 `preview/v9/` |
+| 밸런스 | v8과 동일한 엔진 수치(유적·AI·경제) 유지. 영웅은 등급별 패시브/액티브만 추가 |
+| 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. 불러올 때 모집 풀을 v9 규칙(내 세력 SR/LR)으로 다시 채우고, `auto`가 없던 옛 세이브는 1부대 수동·2부대 이후 자동으로 보정 |
+| 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
+| 캐시 | `sw.js` `CACHE = 'yj-v9'` + `?v=9` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v9에 들어간 것
+- **세력별 영웅 24명 × 5 = 120명** (`js/data.js` `YD.HEROES` · `YD.heroesOf/startHeroes/gachaHeroes/heroById`): 세력마다 레어 R 8 · 슈퍼레어 SR 10 · 레전드 LR 6. 레어 8명은 병종 2/2/2/2로 균형. 영웅 id는 전부 고유하며 `faction`, `rarity`를 가진다. 기존 24명(관우·조조·여포 등)은 원래 아트/스킬 유지, 신규 96명은 `YD.heroBadge()`가 **세력 컬러·한자·투구+얼굴 실루엣·이니셜·병종 문장**을 조합한 96×96 SVG 배지를 data URI로 생성한다(120/120 로드 확인).
+- **시작 영웅 = 레어 8명** (`UI.startHeroCandidates` · `engine.newGame`): 타이틀에서 세력을 고르면 그 세력 레어 8명이 후보. `opts.hero`는 레어 8명일 때만 채택하고, 없으면 세력 대표(`f.startHero`) → 첫 레어. 특전 '명장 지참'은 같은 세력 영웅이면 등급 예외로 허용.
+- **모집 가챠** (`engine.gachaPool/heroPoolInfo/recruitHero`): 내 세력 SR/LR 16명 풀에서만. **SR 75% / LR 25%**(해당 등급이 소진되면 남은 등급). 16명을 다 모으면 다른 4세력 SR/LR 64명으로 확장. 중복 없음. 비용은 `YD.HERO_RECRUIT = {scroll 26, food 55, growth 1.28}`로 16명 풀에 맞게 완화.
+- **등급 UI**: `YD.RARITY`(R/SR/LR · 이름 · 색) · `YD.rarityLabel/rarityName/rarityColor`. 영웅 탭(세력 필터 5칩, 보유/24), 도감(전체+5세력, 120명), 모집 연출(등급 색 공개 카드), 전투 카드(`#bcRar`, 적 지휘관 배지), 타이틀 시작 칩에 등급 표시.
+- **부대 자동 진격 AI** (`engine.setAuto/autoCandidates/autoTick` · `YD.AUTO`): 부대별 `auto` 상태. 1부대 `false`, `recruitSquad`로 만든 새 부대 `true`. 3.2초마다 `auto && idle && !march`인 부대가 인접(내 영지 기준) 중립·적 타일을 평가해 출진. 전투력 비 ≥ **중립 1.12 / 적 1.25 / 유적 1.45**, **적 본진 제외**, **유적 Lv.4+ 제외**, 병력 4명 미만·식량 12 미만이면 대기, HP 45% 미만이면 회복 대기. 적 행군이 내 땅으로 오면 `defendSquad`로 우선 주둔. 다른 부대가 이미 가는 타일은 제외, 거리 10칸 제한.
+- **자동 UI**: [부대] 카드의 `자동 진격/수동` 버튼(`data-act="autosq"`), 맵 위 `#squadBar` 칩(1탭 토글, `UI.updateSquadBar`). 세이브 `snapshot/load`에 `auto` 포함.
+- **방어**: 전투 카드 좌표가 없으면 빈 문자열 (`(undefined,undefined)` 0).
+- **검증 도구**: `scripts/v9_check.py`(48항목 A~F) · `scripts/v9_live.py`(라이브 390×844·1280×800, 데이터·가챠·자동·에러·넘침).
 
 ### v8에 들어간 것
 - **출정 구성(타이틀)** — `index.html` `#titleLoadout` · `js/ui.js` `UI.startHeroCandidates/startLoadout/renderTitleLoadout`. 세력을 고른 뒤 **초기 병종 4칩**(방패병·창병·궁병·기병, 역할+상성 한 줄)과 **시작 영웅 칩**(세력 대표가 기본, 세력 일반 장수 + 공용 장수 `YD.START_HERO_COMMON`, 초상화·병종·특기 표시)을 고른다. 선택은 `yj_loadout_v1`에 저장되고, 390×844에서 두 줄 그리드로 넘침 0(타이틀 아트 18~24vh로 축소).

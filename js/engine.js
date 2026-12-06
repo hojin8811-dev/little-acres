@@ -398,14 +398,18 @@
       const rmul = (1 + 0.2 * (perks.start_res || 0)) * (1 + ((pf.bonus && pf.bonus.startRes) || 0));
       Object.keys(res0).forEach(k => { res0[k] = Math.round(res0[k] * rmul); });
       const metaNow = global.YJMeta ? global.YJMeta.read() : null;
-      const perkStarter = metaNow && (metaNow.perks.starter_hero || 0) > 0 && metaNow.starterHero && YD.HEROES.some(h => h.id === metaNow.starterHero && !h.officer) ? metaNow.starterHero : null;
-      /* v8 · 타이틀에서 직접 고른 시작 영웅이 가장 우선. 없으면 특전 지참 영웅 → 세력 대표. */
-      const pickHero = opts.hero && YD.HEROES.some(h => h.id === opts.hero) ? opts.hero : null;
-      const startHero = pickHero || perkStarter || (pf.startHero && YD.HEROES.some(h => h.id === pf.startHero) ? pf.startHero : null);
+      const fkey0 = (pf.bonus && pf.bonus.id) || pf.id;
+      /* v9 — 시작 영웅은 그 세력의 레어 8명 중 1명. (특전 '명장 지참'만 같은 세력이면 예외) */
+      const rarePool = YD.startHeroes(fkey0).map(h => h.id);
+      const perkStarter = metaNow && (metaNow.perks.starter_hero || 0) > 0 && metaNow.starterHero
+        && YD.heroesOf(fkey0).some(h => h.id === metaNow.starterHero) ? metaNow.starterHero : null;
+      const pickHero = opts.hero && rarePool.includes(opts.hero) ? opts.hero : null;
+      const startHero = pickHero || perkStarter || (rarePool.includes(pf.startHero) ? pf.startHero : (rarePool[0] || null));
       /* v8 · 1부대 병종 — 방패병이 기본. 영웅 적성과 달라도 그대로 쓴다(대장간도 이 병종 기준). */
       const startUnit = opts.unit && YD.UNITS[opts.unit] ? opts.unit : 'shield';
       const strat0 = (YD.strategyForFaction((pf.bonus && pf.bonus.id) || pf.id) || YD.STRATEGIES[0]).id;
-      let heroPool0 = YD.HEROES.filter(h => !h.officer && h.id !== startHero).map(h => h.id);
+      /* v9 — 모집 풀은 같은 세력 SR/LR 16명. 다 모으면 다른 세력 SR/LR로 넓힌다. */
+      let heroPool0 = YD.gachaHeroes(fkey0).map(h => h.id).filter(id => id !== startHero);
       if (startHero && global.YJMeta) global.YJMeta.collect('heroes', startHero);
       this.s = {
         v: 1, seed, factionId: pf.id, clock: 0, speed: 1, paused: false, started: true, over: null,
@@ -420,7 +424,7 @@
         forts: [],
         squads: [{
           id: 'sq1', unit: startUnit, count: 12, level: 1, x: myBase.x, y: myBase.y,
-          hp: null, hero: startHero, gear: {}, march: null, state: 'idle',
+          hp: null, hero: startHero, gear: {}, march: null, state: 'idle', auto: false,
         }],
         squadSeq: 2,
         heroPool: heroPool0,
@@ -764,6 +768,7 @@
       const sq = {
         id: 'sq' + (this.s.squadSeq++), unit: unitId, count, level: 1,
         x: this.baseTile('p').x, y: this.baseTile('p').y, hp: null, hero: null, gear: {}, march: null, state: 'idle',
+        auto: true,   // v9 — 새로 모집한 부대는 자동 진격이 기본(1부대는 직접 조종)
       };
       this.s.squads.push(sq);
       this.pushLog(`${U.name} 부대 ${count}명 모집`, 'army');
@@ -817,18 +822,47 @@
       const n = this.s.heroesOwned.length;
       return { scroll: Math.round(YD.HERO_RECRUIT.scroll * Math.pow(YD.HERO_RECRUIT.growth, n)), food: Math.round(YD.HERO_RECRUIT.food * Math.pow(1.25, n)) };
     }
+    /* v9 — 모집 풀: 같은 세력 SR/LR 16명 우선, 다 모으면 다른 세력 SR/LR.
+     *   레어는 모집에서 나오지 않는다(시작 영웅 전용). */
+    gachaPool() {
+      const owned = (this.s && this.s.heroesOwned) || [];
+      const fkey = this.factionKey();
+      const ids = fid => YD.gachaHeroes(fid).filter(h => !owned.includes(h.id)).map(h => h.id);
+      let pool = ids(fkey);
+      if (!pool.length) {
+        YD.FACTIONS.forEach(f => {
+          const k = (f.bonus && f.bonus.id) || f.id;
+          if (k !== fkey) pool = pool.concat(ids(k));
+        });
+      }
+      if (this.s) this.s.heroPool = pool;
+      return pool;
+    }
+    heroPoolInfo() {
+      const pool = this.gachaPool();
+      const fkey = this.factionKey();
+      const own = YD.gachaHeroes(fkey).filter(h => !(this.s.heroesOwned || []).includes(h.id)).length;
+      const cnt = r => pool.filter(id => (YD.heroById(id) || {}).rarity === r).length;
+      return { total: pool.length, own, cross: own === 0 && pool.length > 0, sr: cnt('sr'), lr: cnt('legend') };
+    }
     recruitHero() {
-      if (!this.s.heroPool.length) { this.emit('deny', '영입 가능한 영웅이 없습니다'); return false; }
+      const pool = this.gachaPool();
+      if (!pool.length) { this.emit('deny', '모든 영웅을 보유하고 있습니다'); return false; }
       const cost = this.heroRecruitCost();
       const lack = this.lackOf(cost);
       if (lack) { this.emit('deny', lack); return false; }
       this.pay(cost);
-      const id = this.s.heroPool.splice(Math.floor(Math.random() * this.s.heroPool.length), 1)[0];
-      const h = YD.HEROES.find(x => x.id === id);
+      /* SR 75% · LR 25% — 해당 등급이 풀에 없으면 남은 등급에서 뽑는다 */
+      const want = Math.random() < 0.25 ? 'legend' : 'sr';
+      let cands = pool.filter(id => (YD.heroById(id) || {}).rarity === want);
+      if (!cands.length) cands = pool;
+      const id = cands[Math.floor(Math.random() * cands.length)];
+      const h = YD.heroById(id);
       this.s.heroesOwned.push(id);
+      this.s.heroPool = pool.filter(x => x !== id);
       if (global.YJMeta) global.YJMeta.collect('heroes', id);
       const put = this.autoAssignHero(id);
-      this.pushLog(`영웅 ${h.icon} ${h.name} 영입!${put ? ' → ' + put.text + ' 배치' : ''}`, 'hero');
+      this.pushLog(`영웅 [${YD.rarityLabel(h.rarity)}] ${h.name} 영입!${put ? ' → ' + put.text + ' 배치' : ''}`, 'hero');
       this.emit('change');
       return h;
     }
@@ -1075,7 +1109,10 @@
       return Math.round(min + Math.random() * (max - min));
     }
     unlockRandomHero() {
-      const pool = YD.HEROES.filter(h => !h.officer && !this.s.heroesOwned.includes(h.id));
+      /* v9 — 돌발 이벤트 영웅도 모집과 같은 SR/LR 풀에서 (레어·타 세력 남발 방지) */
+      const gp = this.gachaPool();
+      const pool = gp.length ? gp.map(id => YD.heroById(id)).filter(Boolean)
+        : YD.HEROES.filter(h => !this.s.heroesOwned.includes(h.id));
       if (!pool.length) return null;
       const h = pool[Math.floor(Math.random() * pool.length)];
       this.s.heroPool = (this.s.heroPool || []).filter(id => id !== h.id);
@@ -1337,6 +1374,74 @@
       this.pushLog(`${YD.UNITS[sq.unit].name} 부대 출진 → (${x},${y}) · ${dur.toFixed(1)}초`, 'army');
       this.emit('change');
       return true;
+    }
+
+    /* --- v9 · 부대 자동 진격 (auto=true 부대 전용) --- */
+    setAuto(idx, on) {
+      const sq = this.s.squads[idx];
+      if (!sq) return false;
+      sq.auto = on === undefined ? !sq.auto : !!on;
+      this.pushLog(`${idx + 1}부대 ${YD.UNITS[sq.unit].name} — ${sq.auto ? '자동 진격' : '수동 조작'}`, 'army');
+      this.emit('change');
+      return sq.auto;
+    }
+    autoCandidates(sq) {
+      const A = YD.AUTO || {};
+      const mine = this.squadPower(sq);
+      if (mine <= 0) return [];
+      const out = [];
+      const claimed = {};
+      (this.s.squads || []).forEach(o => {
+        if (o !== sq && o.march && o.march.to) claimed[o.march.to.x + ',' + o.march.to.y] = 1;
+      });
+      this.s.tiles.forEach((t, i) => {
+        const x = i % W, y = Math.floor(i / W);
+        if (t.owner === 'p' || t.t === 'base') return;          // 적 본진은 자동 공격 제외(자살 방지)
+        if (this.eventAt(x, y)) return;                          // 돌발 이벤트는 직접 공략
+        if (claimed[x + ',' + y]) return;                        // 다른 부대가 이미 가는 땅
+        if (Math.abs(sq.x - x) + Math.abs(sq.y - y) > 10) return;
+        if (t.t === 'ruin' && (t.rl || 1) > (A.ruinMaxLv || 3)) return;
+        if (!this.canAttack(sq, x, y).ok) return;
+        const theirs = this.tilePower(x, y);
+        const need = t.t === 'ruin' ? (A.needRuin || 1.45) : (t.owner ? (A.needEnemy || 1.25) : (A.needNeutral || 1.12));
+        if (theirs > 0 && mine / theirs < need) return;
+        const tt = YD.TILE_TYPES[t.t] || {};
+        let score = (t.owner ? 60 : 20) + (tt.resource ? 14 : 0) + (t.t === 'ruin' ? 40 : 0) + (t.lv || 1) * 2;
+        score -= (Math.abs(sq.x - x) + Math.abs(sq.y - y)) * 6;
+        score -= theirs / Math.max(1, mine) * 20;
+        out.push({ x, y, score, ratio: theirs ? mine / theirs : 9 });
+      });
+      out.sort((a, b) => b.score - a.score);
+      return out;
+    }
+    autoTick(dt) {
+      const s = this.s;
+      const A = YD.AUTO || {};
+      this._autoAcc = (this._autoAcc || 0) + dt;
+      if (this._autoAcc < (A.interval || 3.2)) return;
+      this._autoAcc = 0;
+      if (s.activeBattle && !s.activeBattle.done) return;         // 연출 중엔 쉼
+      if ((s.res.food || 0) < (A.minFood || 12)) return;          // 식량이 바닥이면 보충 대기
+      for (let i = 0; i < s.squads.length; i++) {
+        const sq = s.squads[i];
+        if (!sq.auto || sq.state !== 'idle' || sq.march) continue;
+        if (sq.count < (A.minCount || 4)) continue;               // 병력 4명 미만이면 보충 대기
+        const maxHp = sq.count * this.hpPer(sq);
+        if (sq.hp != null && sq.hp / maxHp < (A.hpFloor || 0.45)) continue;
+        /* 1) 방어 위협 — 적 행군이 내 땅으로 오고 있으면 그 땅으로 우선 주둔 */
+        const threat = (s.aiMarches || []).find(m => {
+          const mt = this.tile(m.to.x, m.to.y);
+          return mt && mt.owner === 'p';
+        });
+        if (threat && this.canDefend(sq, threat.to.x, threat.to.y).ok) {
+          this.defendSquad(i, threat.to.x, threat.to.y);
+          continue;
+        }
+        /* 2) 승산 있는 인접 중립·적 땅으로 자동 출진 */
+        const cands = this.autoCandidates(sq);
+        if (!cands.length) continue;
+        this.sendSquad(i, cands[0].x, cands[0].y);
+      }
     }
 
     canDefend(sq, x, y) {
@@ -2293,6 +2398,9 @@
         this.emit('season', sn);
       }
 
+      // v9 · 내 부대 자동 진격 (auto=true)
+      this.autoTick(dt);
+
       // AI
       this.aiTick(dt);
       this.aiRelicTick(dt);
@@ -2325,7 +2433,7 @@
         buildings: s.buildings, forts: s.forts,
         squads: s.squads.filter(sq => !sq.march || true).map(sq => ({
           id: sq.id, unit: sq.unit, count: sq.count, level: sq.level, x: sq.x, y: sq.y,
-          hp: sq.hp, hero: sq.hero, gear: sq.gear, state: sq.state,
+          hp: sq.hp, hero: sq.hero, gear: sq.gear, state: sq.state, auto: !!sq.auto,
           march: sq.march ? { from: sq.march.from, to: sq.march.to, t: Math.min(sq.march.t, sq.march.dur), dur: sq.march.dur, defend: !!sq.march.defend } : null,
         })),
         squadSeq: s.squadSeq,
@@ -2369,8 +2477,11 @@
         v: 1, seed: d.seed, clock: d.clock, speed: d.speed || 1, paused: false, started: true,
         over: d.over || null, res: d.res, tiles,
         buildings: d.buildings, forts: d.forts || [],
-        squads: d.squads.map(sq => Object.assign({}, sq, { state: sq.march ? 'march' : 'idle' })),
-        squadSeq: d.squadSeq, heroPool: (d.heroPool || []).filter(id => !(YD.HEROES.find(h => h.id === id) || {}).officer), heroesOwned: d.heroesOwned,
+        squads: d.squads.map((sq, i) => Object.assign({}, sq, {
+          state: sq.march ? 'march' : 'idle',
+          auto: sq.auto != null ? !!sq.auto : i > 0,   // 옛 세이브: 1부대 수동 · 이후 자동
+        })),
+        squadSeq: d.squadSeq, heroPool: d.heroPool || [], heroesOwned: d.heroesOwned || [],
         treasuresOwned: d.treasuresOwned || [], treasuresActive: d.treasuresActive || [],
         ai: d.ai, log: d.log || [], stats: d.stats || { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0 },
         achievements: d.achievements || [], missions: d.missions || { stage: 0 }, activeBattle: null, battleSeq: 0,
@@ -2385,6 +2496,8 @@
       };
       // 세력이 확정된 뒤에 기본/저장 책략을 검증한다 (load 시점에는 이전 s가 없다)
       this.s.strategy = this.validStrategy(d.strategy);
+      // v9 — 옛 세이브의 모집 풀도 새 규칙(같은 세력 SR/LR)으로 다시 채운다
+      this.gachaPool();
       if (this.s.over) this.s.paused = true;
       this.emit('loaded');
       return true;

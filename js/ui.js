@@ -482,6 +482,7 @@
     UI.setSeasonSkin(season.id);
     UI.updateMissionBar();
     UI.updateRelicBar();
+    UI.updateSquadBar();
     $$('.spd').forEach(b => b.classList.toggle('on', +b.dataset.speed === s.speed));
     $('#btnPause').classList.toggle('on', !!s.paused);
     $('#btnPause').innerHTML = ICON(s.paused ? 'play' : 'pause');
@@ -557,6 +558,34 @@
       else if (hold.armed && mine.length >= 3) holdEl.textContent = '패권 시작';
       else holdEl.textContent = '';
     }
+  };
+
+  /* v9 · 맵 위 부대 칩 — 1탭으로 자동/수동 전환 */
+  UI.updateSquadBar = function () {
+    const g = UI.game, el = $('#squadBar');
+    if (!el || !g || !g.s) return;
+    const s = g.s;
+    const sel = g.selectedSquad || 0;
+    const sig = s.squads.map(sq => `${sq.id}:${sq.auto ? 1 : 0}:${sq.state}:${sq.count}`).join('|') + '#' + sel;
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    el.hidden = !s.squads.length;
+    el.innerHTML = s.squads.map((sq, i) => {
+      const U = YD.UNITS[sq.unit] || {};
+      return `<button class="sq-auto ${sq.auto ? 'on' : ''} ${i === sel ? 'sel' : ''}" data-auto-i="${i}"
+        aria-pressed="${!!sq.auto}" title="${i + 1}부대 ${U.name} ${sq.count}명 — 눌러서 자동/수동"><b>${i + 1}부대</b> ${esc(U.name || '')}</button>`;
+    }).join('');
+    el.querySelectorAll('[data-auto-i]').forEach(b => {
+      b.onclick = () => {
+        const i = +b.dataset.autoI;
+        UI.game.selectedSquad = i;
+        const on = UI.game.setAuto(i);
+        YJSfx.play('click');
+        UI.toast(`${i + 1}부대 — ${on ? '자동 진격' : '수동 조작'}`, false);
+        UI.updateSquadBar();
+        UI.updateTileCard();
+      };
+    });
   };
 
   UI.onRelic = function (r) {
@@ -901,7 +930,7 @@
     const U = YD.UNITS[h.unit] || {};
     const reward = pc.elite ? { food: YD.CAPTURE.eliteFood, iron: YD.CAPTURE.eliteIron } : { food: YD.CAPTURE.food, iron: YD.CAPTURE.iron };
     UI.modal(`<div class="cap-kicker">${ICON('swords')} 적 장수 생포</div>
-      <h2 class="cap-title">${esc(h.name)} <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span></h2>
+      <h2 class="cap-title">${esc(h.name)} <span class="tag rar-${h.rarity}">${YD.rarityName(h.rarity)} ${YD.rarityLabel(h.rarity)}</span></h2>
       <div class="cap-hero">
         <img src="${h.portrait}" alt="${esc(h.name)}">
         <div class="cap-info">
@@ -1099,6 +1128,7 @@
         ${heroChip}
         <div class="gear-line">${gears}</div>
         <div class="sq-btns">
+          <button class="btn btn-mini auto-btn ${sq.auto ? 'on' : ''}" data-act="autosq" data-i="${i}" title="자동 진격: 이길 만한 인접 땅을 스스로 칩니다">${sq.auto ? ICON('bolt') + ' 자동 진격' : ICON('pause') + ' 수동'}</button>
           <button class="btn btn-mini" data-act="addsq" data-i="${i}">+5명 모집</button>
           <button class="btn btn-mini" data-act="upsq" data-i="${i}">병사 Lv.${sq.level + 1}</button>
           <button class="btn btn-mini" data-act="gearsq" data-i="${i}">${ICON('hammer')} 대장간</button>
@@ -1124,48 +1154,83 @@
     return html;
   };
 
+  /* ================= v9 · 영웅 탭 (세력 × 24명 · R/SR/LR) ================= */
+  UI.heroFac = null;   // 세력 필터 (null = 내 세력)
+  UI.heroFacList = () => YD.FACTIONS.map(f => ({
+    key: (f.bonus && f.bonus.id) || f.id, name: f.faction, color: f.color, crest: f.crest, player: !!f.player,
+  }));
+  UI.facKeyOf = fid => {
+    const f = YD.FACTIONS.find(x => x.id === fid || (x.bonus && x.bonus.id) === fid || x.aiId === fid);
+    return (f && f.bonus && f.bonus.id) || fid || 'shu';
+  };
+  UI.rarityTag = h => `<span class="tag rar-${h.rarity}">${YD.rarityName(h.rarity)} ${YD.rarityLabel(h.rarity)}</span>`;
+  UI.heroPortraitHTML = (h, cls) => h
+    ? `<img class="${cls || ''}" src="${h.portrait}" alt="${esc(h.name)}" loading="lazy">` : '';
+
   UI.tplHero = function () {
     const g = UI.game, s = g.s;
     const cost = g.heroRecruitCost();
+    const info = g.heroPoolInfo();
+    const myKey = g.factionKey();
+    const curKey = UI.heroFac || myKey;
+    const facs = UI.heroFacList();
+    const curFac = facs.find(f => f.key === curKey) || facs[0];
+    const ownedN = s.heroesOwned.filter(id => YD.heroById(id)).length;
     let html = `<div class="card">
-      <div class="card-head">${ICON('helm')} <b>영웅 영입</b><span class="lv">보유 ${s.heroesOwned.length} / ${YD.HEROES.length}</span></div>
-      <div class="card-desc">태그를 누르면 패시브·액티브 스킬을 볼 수 있습니다. 영입하면 부대에 빙의시켜 분노 스킬을 쓸 수 있습니다.</div>
+      <div class="card-head">${ICON('helm')} <b>영웅 모집</b><span class="lv">보유 ${ownedN} / ${YD.HEROES.length}</span></div>
+      <div class="card-desc">시작 영웅은 세력 <b>레어 R 8인</b> 중 1인. 모집에는 <b class="rar-sr">슈퍼레어 SR</b> 75% · <b class="rar-legend">레전드 LR</b> 25%로만 나옵니다.</div>
+      <div class="hint">${info.cross ? '내 세력 SR/LR을 모두 모았습니다 — 다른 세력에서 모집합니다.' : `이번 풀 · ${esc(curFac.name)} SR/LR <b>${info.own}명</b> 남음`} · SR ${info.sr} · LR ${info.lr}</div>
       <div class="cost"><span class="${s.res.scroll < cost.scroll ? 'lack' : ''}">${ICON('scroll')} ${cost.scroll}</span><span class="${s.res.food < cost.food ? 'lack' : ''}">${ICON('food')} ${cost.food}</span></div>
-      <button class="btn btn-primary btn-sm btn-block" id="btnRecruitHero" ${s.heroPool.length ? '' : 'disabled'}>${s.heroPool.length ? ICON('star') + ' 영웅 영입 (무작위)' : '모든 영웅 영입 완료'}</button>
+      <button class="btn btn-primary btn-sm btn-block" id="btnRecruitHero" ${info.total ? '' : 'disabled'}>${info.total ? ICON('star') + ' 영웅 모집 (SR · LR)' : '120명 전원 보유'}</button>
     </div>`;
 
+    /* 세력 필터 — 내 세력이 기본 */
+    html += `<div class="hero-facs">` + facs.map(f => {
+      const own = YD.heroesOf(f.key).filter(h => s.heroesOwned.includes(h.id)).length;
+      const n = YD.heroesOf(f.key).length;
+      return `<button class="hf ${f.key === curKey ? 'sel' : ''}" data-act="herofac" data-fac="${f.key}" style="--fc:${f.color}">
+        <b>${esc(f.name)}</b><span>${own}/${n}</span></button>`;
+    }).join('') + `</div>`;
+
     if (UI.heroSel) {
-      const h = YD.HEROES.find(x => x.id === UI.heroSel);
+      const h = YD.heroById(UI.heroSel);
       if (h) {
         const U = YD.UNITS[h.unit];
-        html += `<div class="hero-detail">
+        const owned = s.heroesOwned.includes(h.id);
+        const at = s.squads.findIndex(sq => sq.hero === h.id);
+        html += `<div class="hero-detail rar-b-${h.rarity}">
           <div class="hd-top">
-            <img src="${h.portrait}" alt="${esc(h.name)}">
+            ${UI.heroPortraitHTML(h)}
             <div class="hd-info">
-              <b>${esc(h.name)}</b> <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span>
-              <p>${esc(h.title)} · 추천 ${UI.unitIcon(U.id)} ${U.name}</p>
+              <b>${esc(h.name)}</b> ${UI.rarityTag(h)} ${owned ? '' : '<span class="tag off">미보유</span>'}
+              <p>${esc(h.title)} · ${esc((facs.find(f => f.key === h.faction) || {}).name || '')} · 추천 ${UI.unitIcon(U.id)} ${U.name}</p>
               <p>수동: ${esc(h.passive.desc)}</p>
               <p>분노: ${esc(h.active.name)} — ${esc(h.active.desc)}</p>
+              ${owned && at >= 0 ? `<p style="color:var(--gold)">${esc(YD.UNITS[s.squads[at].unit].name)} 부대 ${at + 1} 빙의 중</p>` : ''}
             </div>
           </div>
         </div>`;
       }
     }
 
+    const list = YD.heroesOf(curKey);
     html += `<div class="hero-grid">`;
-    YD.HEROES.forEach(h => {
+    list.forEach(h => {
       const owned = s.heroesOwned.includes(h.id);
+      const U = YD.UNITS[h.unit];
+      const at = s.squads.findIndex(sq => sq.hero === h.id);
       if (!owned) {
-        html += `<div class="hero-tile empty" data-act="hero" data-id="${h.id}"><div><div style="font-size:15px;opacity:.5">???</div>${esc(h.name)}<br><span style="font-size:9px">미영입</span></div></div>`;
+        html += `<div class="hero-tile empty ${UI.heroSel === h.id ? 'sel' : ''}" data-act="hero" data-id="${h.id}">
+          <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
+          ${UI.heroPortraitHTML(h)}
+          <div class="hn">${UI.unitIcon(U.id)} ${esc(h.name)}<br><span class="own-no">미보유</span></div></div>`;
       } else {
-        const U = YD.UNITS[h.unit];
-        const at = s.squads.findIndex(sq => sq.hero === h.id);
         const badge = at >= 0
           ? `<span class="assign">${esc(YD.UNITS[s.squads[at].unit].name)} 부대 ${at + 1}</span>`
           : `<span class="assign no">미배치</span>`;
         html += `<div class="hero-tile owned ${UI.heroSel === h.id ? 'sel' : ''}" data-act="hero" data-id="${h.id}">
-          <span class="rar rar-${h.rarity}">${h.rarity[0].toUpperCase()}</span>
-          <img src="${h.portrait}" alt="${esc(h.name)}">
+          <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
+          ${UI.heroPortraitHTML(h)}
           ${badge}
           <div class="hn">${UI.unitIcon(U.id)} ${esc(h.name)}</div>
         </div>`;
@@ -1285,6 +1350,12 @@
       el.onclick = (e) => {
         const act = el.dataset.act;
         if (act === 'recruit') { UI.game.recruitSquad(el.dataset.unit); UI.dirty = true; }
+        else if (act === 'autosq') {
+          const on = UI.game.setAuto(+el.dataset.i);
+          YJSfx.play('click'); UI.toast(`${(+el.dataset.i) + 1}부대 — ${on ? '자동 진격' : '수동 조작'}`, false);
+          UI.renderPanel();
+        }
+        else if (act === 'herofac') { UI.heroFac = el.dataset.fac; UI.renderPanel(); }
         else if (act === 'selsq') { UI.game.selectedSquad = +el.dataset.i; UI.renderPanel(); UI.updateTileCard(); }
         else if (act === 'addsq') { UI.game.addSoldiers(+el.dataset.i); }
         else if (act === 'upsq') { UI.game.levelUpSquad(+el.dataset.i); }
@@ -1402,18 +1473,26 @@
     $('#modalWrap').hidden = true;
   };
 
+  /* v9 · 모집 연출 — 등급 색으로 빛나는 영웅 공개 카드 */
   UI.showHeroModal = function (h) {
     const U = YD.UNITS[h.unit];
+    const fac = UI.heroFacList().find(f => f.key === h.faction) || {};
+    const at = UI.game.s.squads.findIndex(sq => sq.hero === h.id);
+    YJSfx.play(h.rarity === 'legend' ? 'victory' : 'capture');
     UI.modal(`
-      <h2>${esc(h.name)} <span class="tag rar-${h.rarity}">${h.rarity.toUpperCase()}</span></h2>
-      <p>${esc(h.title)} · ${UI.unitIcon(U.id)} ${U.name} 추천</p>
-      <div class="modal-hero">
+      <div class="hero-reveal rar-b-${h.rarity}">
+        <div class="hr-burst"></div>
+        <span class="hr-grade rar-${h.rarity}">${YD.rarityName(h.rarity)} ${YD.rarityLabel(h.rarity)}</span>
         <img src="${h.portrait}" alt="${esc(h.name)}">
+        <h2>${esc(h.name)}</h2>
+        <p class="hr-sub">${esc(fac.name || '')} · ${esc(h.title)} · ${UI.unitIcon(U.id)} ${U.name}</p>
+      </div>
+      <div class="modal-hero" style="margin-top:6px">
         <div class="mi">
-          <b>${esc(h.name)}</b>
           <p>패시브 — ${esc(h.passive.desc)}</p>
           <p>분노 스킬 — ${esc(h.active.name)}: ${esc(h.active.desc)}</p>
           <p style="color:#7f8ba3">${esc(h.lore || '')}</p>
+          <p style="color:var(--gold)">${at >= 0 ? `${YD.UNITS[UI.game.s.squads[at].unit].name} 부대 ${at + 1}에 자동 배치되었습니다.` : '빈 부대가 없어 대기 중 — [부대] 탭에서 배치하세요.'}</p>
         </div>
       </div>
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">확인</button></div>`);
@@ -1690,8 +1769,17 @@
     if (bcCmd) {
       const h = b.heroB ? YD.HEROES.find(x => x.id === b.heroB) : null;
       bcCmd.hidden = !h;
-      bcCmd.innerHTML = h ? `${ICON('helm')} ${esc(h.name)}` : '';
+      bcCmd.innerHTML = h ? `${ICON('helm')} ${esc(h.name)} <span class="rar ${'rar-' + h.rarity}">${YD.rarityLabel(h.rarity)}</span>` : '';
       bcCmd.title = h ? `적 지휘관 ${h.name} — ${(h.passive && h.passive.desc) || ''}` : '';
+    }
+    /* v9 — 내 영웅 등급 배지 */
+    const rarEl = $('#bcRar');
+    if (rarEl) {
+      const myHeroId = pSide === 'a' ? b.heroA : b.heroB;
+      const mh = myHeroId ? YD.heroById(myHeroId) : null;
+      rarEl.hidden = !mh;
+      rarEl.textContent = mh ? `${YD.rarityName(mh.rarity)} ${YD.rarityLabel(mh.rarity)}` : '';
+      rarEl.className = 'bc-rar' + (mh ? ' rar-' + mh.rarity : '');
     }
     $('#bcABar').style.width = Math.max(0, ar * 100).toFixed(1) + '%';
     $('#bcBBar').style.width = Math.max(0, br * 100).toFixed(1) + '%';
@@ -1702,9 +1790,11 @@
     const winForMe = tl.winner === pSide;
     const kindWord = b.kind === 'ai' ? '방어전' : (b.kind === 'event' ? '토벌전' : (b.mix && b.mix.length > 1 ? '합동전' : '교전 중'));
     $('#bcTitle').textContent = b.done ? (winForMe ? '승리!' : '패배…') : (b.heroB && b.kind !== 'ai' ? '지휘관 방어전' : kindWord);
+    /* 좌표가 없는 전투(대기·연출 전)는 (undefined,undefined)를 찍지 않는다 */
+    const coord = (b.x != null && b.y != null) ? `(${b.x},${b.y})` : '';
     $('#bcSub').textContent = b.kind === 'event' && b.event
-      ? `${(YD.EVENTS.find(e => e.id === b.event.type) || {}).name || '이벤트'} (${b.x},${b.y})`
-      : `(${b.x},${b.y})`;
+      ? `${(YD.EVENTS.find(e => e.id === b.event.type) || {}).name || '이벤트'} ${coord}`.trim()
+      : coord;
     const lines = tl.log.filter(l => l.t <= t);
     const last = lines[lines.length - 1];
     $('#bcSkill').textContent = last ? last.text : '';
@@ -2724,6 +2814,7 @@
     $('#scrGame').classList.add('active');
     UI.closeDrawer();
     UI.sel = null;
+    UI.heroFac = UI.game.factionKey();
     UI.heroSel = UI.game.s.heroesOwned[0] || null;
     const p = UI.game.s.player || {};
     const lord = YD.LORDS[p.lordId] || {};
@@ -2756,17 +2847,13 @@
   };
 
   /* ================= v8 · 출정 구성 (초기 병종 · 시작 영웅) ================= */
+  /* v9 — 시작 영웅 후보 = 그 세력의 레어 8명 (세력 대표가 맨 앞·기본 선택) */
   UI.startHeroCandidates = function (fid) {
     const f = YD.FACTIONS.find(x => x.id === (fid || UI.factionSel)) || YD.FACTIONS[0];
-    const ids = [];
-    const push = id => {
-      const h = YD.HEROES.find(x => x.id === id);
-      if (h && !ids.includes(h.id)) ids.push(h.id);
-    };
-    push(f.startHero);                                    // 세력 대표가 기본
-    (f.officers || []).forEach(id => { const h = YD.HEROES.find(x => x.id === id); if (h && !h.officer) push(id); });
-    (YD.START_HERO_COMMON || []).forEach(push);            // 다른 세력·공용 장수
-    return ids.map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
+    const key = (f.bonus && f.bonus.id) || f.id;
+    const list = YD.startHeroes(key).slice();
+    list.sort((a, b) => (b.id === f.startHero ? 1 : 0) - (a.id === f.startHero ? 1 : 0));
+    return list;
   };
   UI.startLoadout = function () {
     const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
@@ -2806,14 +2893,15 @@
       const tip = [h.name, U.name, sk, h.active && h.active.desc].filter(Boolean).join(' · ');
       return `<button type="button" class="hero-pick ${cur.hero === h.id ? 'sel' : ''}" data-hero-pick="${h.id}"
         aria-pressed="${cur.hero === h.id}" title="${esc(tip)}">
-        <img src="${h.portrait}" alt="${esc(h.name)}">
+        ${UI.heroPortraitHTML(h)}
+        <span class="hp-r rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
         <span class="hp-n">${esc(h.name)}</span><span class="hp-u">${esc(U.name || '')}</span><span class="hp-a">${esc(sk)}</span></button>`;
     }).join('');
     const sum = $('#titleLoadSummary');
     if (sum) {
       const U = YD.UNITS[cur.unit] || {};
       const H = YD.HEROES.find(h => h.id === cur.hero);
-      sum.textContent = `1부대 ${U.name || '방패병'}${H ? ' · ' + H.name : ''}`;
+      sum.textContent = `레어 8인 중 1인 · 1부대 ${U.name || '방패병'}${H ? ' · ' + H.name : ''}`;
     }
     uEl.querySelectorAll('[data-unit-pick]').forEach(x => { x.onclick = () => UI.pickStartUnit(x.dataset.unitPick); });
     hEl.querySelectorAll('[data-hero-pick]').forEach(x => { x.onclick = () => UI.pickStartHero(x.dataset.heroPick); });
@@ -2830,10 +2918,8 @@
     UI.startHero = id;
     UI.saveLoadout();
     YJSfx.play('click');
-    const h = YD.HEROES.find(x => x.id === id);
-    const s1 = $('#artSide1');
-    if (h && s1) { s1.src = h.sprite || h.portrait; s1.alt = h.name; }
     UI.renderTitleLoadout();
+    UI.applyFactionSkin();
   };
 
   UI.pickFaction = function (id) {
@@ -2851,15 +2937,22 @@
   UI.applyFactionSkin = function () {
     const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
     const lord = YD.LORDS[f.lord] || {};
+    const fkey = (f.bonus && f.bonus.id) || f.id;
     const hero = (UI.startLoadout ? YD.HEROES.find(h => h.id === UI.startLoadout().hero) : null)
       || YD.HEROES.find(h => h.id === f.startHero) || YD.HEROES[0];
     const offs = (f.officers || []).map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
+    /* v9 — 타이틀 큰 아트는 스프라이트가 있는 영웅만. 배지 초상화를 크게 늘리지 않는다. */
+    const spriteHero = (h) => h && h.sprite ? h : null;
+    const artHero = spriteHero(hero) || offs.find(h => h.sprite) || YD.HEROES.find(h => h.faction === fkey && h.sprite) || null;
     const main = $('#artMain');
     if (main) { main.src = lord.sprite || lord.portrait; main.alt = lord.name; }
     const s1 = $('#artSide1');
-    if (s1 && hero) { s1.src = hero.sprite || hero.portrait; s1.alt = hero.name; }
+    if (s1) { if (artHero) { s1.src = artHero.sprite; s1.alt = artHero.name; s1.hidden = false; } else s1.hidden = true; }
     const s2 = $('#artSide2');
-    if (s2) { const o = offs.find(h => hero && h.id !== hero.id) || hero; if (o) { s2.src = o.sprite || o.portrait; s2.alt = o.name; } }
+    if (s2) {
+      const o = offs.find(h => h.sprite && (!artHero || h.id !== artHero.id));
+      if (o) { s2.src = o.sprite; s2.alt = o.name; s2.hidden = false; } else s2.hidden = true;
+    }
     const flag = $('#artFlag');
     if (flag) {
       flag.textContent = f.faction.replace('군', '');
@@ -2928,12 +3021,14 @@
     const cur = meta.starterHero;
     return `<h3>지참 영웅 선택</h3>
       <p>새 게임을 시작할 때 이 영웅이 첫 부대에 빙의된 채로 출발합니다.</p>
-      <div class="codex-grid">${YD.HEROES.filter(h => !h.officer).map(h => `<div class="cx own ${cur === h.id ? 'sel' : ''}" data-pick="${h.id}" title="${esc(h.name)}">
+      <div class="codex-grid">${YD.HEROES.map(h => `<div class="cx own rar-b-${h.rarity} ${cur === h.id ? 'sel' : ''}" data-pick="${h.id}" title="${esc(h.name + ' · ' + YD.rarityName(h.rarity) + ' ' + YD.rarityLabel(h.rarity))}">
+        <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
         <img src="${h.portrait}" alt="${esc(h.name)}"><div class="cn">${esc(h.name)}</div></div>`).join('')}</div>`;
   };
 
   /* ================= v2 · 삼국지 도감 ================= */
   UI.codexTab = 'hero';
+  UI.codexFac = 'all';
   UI.showCodex = function (tab) {
     const meta = global.YJMeta ? YJMeta.read() : { heroes: {}, treasures: {}, gear: {}, best: null, runs: [] };
     UI.codexTab = tab || UI.codexTab || 'hero';
@@ -2942,9 +3037,20 @@
     let body = '';
     if (UI.codexTab === 'hero') {
       const n = YD.HEROES.filter(h => meta.heroes[h.id]).length;
-      body = `<p>영웅 ${n} / ${YD.HEROES.length} 수집</p><div class="codex-grid">${YD.HEROES.map(h => {
+      const facs = UI.heroFacList();
+      const cur = UI.codexFac || 'all';
+      const shown = cur === 'all' ? YD.HEROES : YD.heroesOf(cur);
+      const chips = `<button class="hf ${cur === 'all' ? 'sel' : ''}" data-cxfac="all"><b>전체</b><span>${n}/${YD.HEROES.length}</span></button>`
+        + facs.map(f => {
+          const own = YD.heroesOf(f.key).filter(h => meta.heroes[h.id]).length;
+          return `<button class="hf ${cur === f.key ? 'sel' : ''}" data-cxfac="${f.key}" style="--fc:${f.color}"><b>${esc(f.name)}</b><span>${own}/${YD.heroesOf(f.key).length}</span></button>`;
+        }).join('');
+      body = `<p>영웅 ${n} / ${YD.HEROES.length} 수집 · <span class="rar-rare">R</span> <span class="rar-sr">SR</span> <span class="rar-legend">LR</span></p>
+        <div class="hero-facs">${chips}</div>
+        <div class="codex-grid">${shown.map(h => {
         const got = !!meta.heroes[h.id];
-        return `<div class="cx ${got ? 'own' : ''}" title="${esc(h.name)}">
+        return `<div class="cx ${got ? 'own' : ''} rar-b-${h.rarity}" title="${esc(h.name + ' · ' + YD.rarityName(h.rarity) + ' ' + YD.rarityLabel(h.rarity))}">
+          <span class="rar rar-${h.rarity}">${YD.rarityLabel(h.rarity)}</span>
           <img src="${h.portrait}" alt="${esc(h.name)}"><div class="cn">${got ? esc(h.name) : '???'}</div>
           ${got ? '' : '<span class="lock">' + ICON('lock') + '</span>'}</div>`;
       }).join('')}</div>`;
@@ -2975,6 +3081,7 @@
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);
     $('#mxClose').onclick = UI.closeModal;
     document.querySelectorAll('[data-cx]').forEach(b => { b.onclick = () => UI.showCodex(b.dataset.cx); });
+    document.querySelectorAll('[data-cxfac]').forEach(b => { b.onclick = () => { UI.codexFac = b.dataset.cxfac; UI.showCodex('hero'); }; });
   };
 
   global.YJUI = UI;

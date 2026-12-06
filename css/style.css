@@ -1175,3 +1175,78 @@ body[data-season="winter"] .season-icon{color:#9fdcff}
 /* v7 · 로그 아이콘 */
 #logBox .ml-ic,.ml .ml-ic{width:11px;height:11px;margin-right:3px;vertical-align:-2px;opacity:.95}
 #logBox .lg-t{color:#8f7a55}
+
+/* ================= v9 · 세력별 영웅 24명 · R/SR/LR · 자동 진격 ================= */
+.rar-sr{color:#c9a7ff}
+.rar-rare{color:#8fd0ff}
+.tag.rar-sr{color:#e3d4ff;border-color:#6f53a8;background:rgba(120,86,190,.22)}
+.tag.rar-legend{color:#ffe6a8;border-color:#a9812f;background:rgba(190,140,40,.2)}
+.tag.rar-rare{color:#cfe8ff;border-color:#3d6f96;background:rgba(70,130,180,.18)}
+.tag.off{color:#8f8f8f;border-color:#4a4a4a;background:rgba(80,80,80,.18)}
+
+/* 세력 필터 칩 */
+.hero-facs{display:flex;gap:4px;margin:4px 0 6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.hero-facs::-webkit-scrollbar{display:none}
+.hf{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;min-width:44px;padding:3px 6px;
+  font-family:inherit;font-size:9.5px;color:var(--ink3);background:#1a1107;border:1px solid #4d3a1e;border-radius:6px;cursor:pointer}
+.hf b{font-size:10.5px;color:#e9d5a8}
+.hf span{font-size:8.5px;color:#9d8a6a;font-variant-numeric:tabular-nums}
+.hf.sel{border-color:var(--gold2);background:linear-gradient(#3a2814,#241809);box-shadow:inset 0 0 0 1px rgba(232,200,106,.28)}
+.hf.sel b{color:#fff2cf}
+.hf.sel span{color:var(--gold)}
+
+/* 영웅 타일 등급 배지 */
+.hero-tile .rar{font-weight:700;letter-spacing:.02em;background:rgba(8,5,2,.82);border:1px solid currentColor}
+.hero-tile .rar-rar-rare,.hero-tile .rar.rar-rare{color:#8fd0ff}
+.hero-tile .rar.rar-sr{color:#c9a7ff}
+.hero-tile .rar.rar-legend{color:#ffd166}
+.hero-tile.empty img{filter:grayscale(.7) brightness(.62)}
+.hero-tile .own-no{color:#8f8f8f;font-size:8.5px}
+.hero-tile .hn{line-height:1.25;padding-bottom:2px}
+.hero-tile.empty{display:block;min-height:0;padding:0;color:var(--ink3);text-align:center}
+.rar-b-legend{border-color:#a9812f !important;box-shadow:0 0 0 1px rgba(255,209,102,.35) inset}
+.rar-b-sr{border-color:#6f53a8 !important;box-shadow:0 0 0 1px rgba(201,167,255,.3) inset}
+.hero-detail.rar-b-legend{background:linear-gradient(160deg,rgba(120,84,20,.35),rgba(20,13,6,.9))}
+.hero-detail.rar-b-sr{background:linear-gradient(160deg,rgba(84,62,130,.32),rgba(20,13,6,.9))}
+
+/* 모집 연출 */
+.hero-reveal{position:relative;text-align:center;padding:10px 4px 4px;border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,rgba(255,220,140,.18),transparent 62%)}
+.hero-reveal img{width:96px;height:96px;border-radius:12px;border:2px solid var(--gold3);object-fit:cover;position:relative;z-index:1;
+  box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.hero-reveal.rar-b-legend img{border-color:#ffd166;box-shadow:0 0 26px rgba(255,209,102,.55),0 8px 22px rgba(0,0,0,.55)}
+.hero-reveal.rar-b-sr img{border-color:#c9a7ff;box-shadow:0 0 22px rgba(201,167,255,.45),0 8px 22px rgba(0,0,0,.55)}
+.hero-reveal h2{margin:6px 0 0;font-size:22px;color:#fff3d2}
+.hero-reveal .hr-grade{position:relative;z-index:1;display:inline-block;margin-bottom:2px;padding:1px 7px;border-radius:4px;
+  font-size:11px;font-weight:700;border:1px solid currentColor;background:rgba(10,6,2,.72)}
+.hero-reveal .hr-sub{margin:2px 0 0;font-size:10.5px;color:#c9b58e}
+.hr-burst{position:absolute;left:50%;top:42%;width:210px;height:210px;transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,rgba(255,220,150,.32),transparent 22%,rgba(255,220,150,.22) 42%,transparent 66%,rgba(255,220,150,.28));
+  border-radius:50%;filter:blur(6px);animation:hrSpin 6s linear infinite;pointer-events:none}
+@keyframes hrSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* 타이틀 시작 영웅 R 배지 */
+.hero-pick{position:relative}
+.hero-pick .hp-r{position:absolute;right:2px;top:2px;font-size:8px;font-weight:700;padding:0 2px;border-radius:2px;
+  background:rgba(8,5,2,.82);border:1px solid currentColor}
+
+/* 부대 자동 진격 칩 바 */
+#squadBar{display:flex;align-items:center;gap:4px;width:100%;height:24px;flex:0 0 auto;padding:0 6px;
+  background:linear-gradient(180deg,rgba(28,18,8,.72),rgba(16,10,5,.55));border-bottom:1px solid rgba(120,90,40,.35);
+  overflow-x:auto;scrollbar-width:none}
+#squadBar[hidden]{display:none}
+#squadBar::-webkit-scrollbar{display:none}
+.sq-auto{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:9.5px;line-height:1;
+  padding:3px 6px;border-radius:5px;color:#9d8a6a;background:#1a1107;border:1px solid #4d3a1e;cursor:pointer}
+.sq-auto b{color:#d9c9a0;font-size:9.5px}
+.sq-auto.on{color:#0f1a10;background:linear-gradient(#ffe6a2,#e8c86a);border-color:#a9812f}
+.sq-auto.on b{color:#2b1c06}
+.sq-auto.sel{box-shadow:0 0 0 1px #fff2cf inset}
+.sq-auto::after{content:'수동';font-size:8.5px;color:#b9a482}
+.sq-auto.on::after{content:'자동';color:#4a3410;font-weight:700}
+.sq-auto.sel{border-color:var(--gold2)}
+
+/* 부대 카드 자동 버튼 */
+.auto-btn.on{background:linear-gradient(#ffe6a2,#e8c86a);color:#2b1c06;border-color:#a9812f;font-weight:700}
+.bc-rar{font-size:8.5px;font-weight:700;padding:0 3px;border-radius:3px;background:rgba(10,6,2,.7);border:1px solid currentColor}
+@media (max-height:460px){#squadBar{height:20px}.sq-auto{font-size:9px;padding:2px 5px}}

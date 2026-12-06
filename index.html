@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1a120a">
-<meta name="description" content="삼국지-꼬마영지전 v8 — 초기 병종·시작 영웅 선택 · 대장간 부대 선택 · 사계절 영지 쟁탈">
+<meta name="description" content="삼국지-꼬마영지전 v9 — 세력별 영웅 24명 · R/SR/LR 모집 · 부대 자동 진격">
 <title>삼국지-꼬마영지전 — 사계절 영지 쟁탈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=8">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=8">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=9">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="삼국지-꼬마영지전">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <!-- ===================== 커스텀 게임 아이콘 (인라인 SVG) ===================== -->
@@ -415,7 +415,7 @@
         <div class="art-flag" id="artFlag">촉</div>
       </div>
     </div>
-    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전 · v8</p>
+    <p class="title-credit">캐릭터 아트 · 삼국지-꼬마영웅 난타전 · v9</p>
   </section>
 
   <!-- ===================== 게임 ===================== -->
@@ -476,13 +476,16 @@
       <span class="rb-hold" id="rbHold"></span>
     </button>
 
+    <!-- v9 · 부대 자동 진격 칩 (맵 위에서 1탭) -->
+    <div id="squadBar" hidden></div>
+
     <div id="stage">
       <div id="mapWrap">
         <canvas id="map"></canvas>
 
         <!-- 전투 패널 -->
         <div id="battleCard" hidden>
-          <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcSub"></span><button id="bcClose" class="bc-close" title="전투 창 잠시 치우기"><svg class="ic"><use href="#ic-close"/></svg></button></div>
+          <div class="bc-head"><img id="bcHero" class="bc-hero" alt="" hidden><b id="bcTitle">전투</b><span id="bcRar" class="bc-rar" hidden></span><span id="bcSub"></span><button id="bcClose" class="bc-close" title="전투 창 잠시 치우기"><svg class="ic"><use href="#ic-close"/></svg></button></div>
           <canvas id="bcField" class="bc-field"></canvas>
           <div class="bc-side">
             <span class="bc-name" id="bcAName">아군</span>
@@ -619,12 +622,12 @@
   <p class="pc-tip">전투 카드의 <b>책략</b>은 내 세력 전용 책략이 기본입니다.<br>적 본진·정예 타일의 <b>지휘관</b>을 격파하면 그 장수를 생포합니다.</p>
 </aside>
 
-<script src="js/data.js?v=8"></script>
-<script src="js/meta.js?v=8"></script>
-<script src="js/engine.js?v=8"></script>
-<script src="js/sfx.js?v=8"></script>
-<script src="js/battlefx.js?v=8"></script>
-<script src="js/ui.js?v=8"></script>
-<script src="js/main.js?v=8"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/meta.js?v=9"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/sfx.js?v=9"></script>
+<script src="js/battlefx.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>
