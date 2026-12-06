@@ -394,6 +394,7 @@ body[data-season="winter"] #hud{background:linear-gradient(#31414b,#1d282f 58%,#
   .hud-res{order:4;flex:1 1 100%;margin:0;justify-content:space-between;padding:0}
   .res{flex:1;min-width:0;justify-content:center}
   #hud .icon-btn{order:1}
+  #hud .goal-btn{order:1}
 }
 @media (max-height:420px){
   #logBox{flex-basis:48px;height:48px}
@@ -638,7 +639,9 @@ html,body{background:
 .pause{padding:2px 5px;font-size:10px}
 #hud #btnSound{order:4;width:26px;height:26px;font-size:12px}
 #hud #btnMenu{order:5;width:26px;height:26px;font-size:13px}
-.hud-res{order:6;flex:1 1 100%;margin:0;gap:4px;padding:0}
+#hud #btnGoal{order:6;height:26px;padding:0 6px;gap:2px;font-size:9.5px}
+#hud #btnGoal .ic{width:10px;height:10px}
+.hud-res{order:7;flex:1 1 100%;margin:0;gap:4px;padding:0}
 .res{flex:1 1 0;min-width:0;justify-content:center;padding:1px 3px;font-size:10px;gap:2px}
 .res i{font-size:10px}
 .res b{font-size:10.5px}
@@ -1250,3 +1253,84 @@ body[data-season="winter"] .season-icon{color:#9fdcff}
 .auto-btn.on{background:linear-gradient(#ffe6a2,#e8c86a);color:#2b1c06;border-color:#a9812f;font-weight:700}
 .bc-rar{font-size:8.5px;font-weight:700;padding:0 3px;border-radius:3px;background:rgba(10,6,2,.7);border:1px solid currentColor}
 @media (max-height:460px){#squadBar{height:20px}.sq-auto{font-size:9px;padding:2px 5px}}
+
+/* ===================== v10 · 자동 책략 · 규칙 카드 · 병력 표기 ===================== */
+/* 상단 HUD 규칙 버튼 (메뉴 옆) */
+.goal-btn{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px;border-radius:5px;
+  border:1px solid #7a6026;background:linear-gradient(#3c2a12,#231606);color:#ffe6a2;
+  font-family:inherit;font-size:10px;line-height:1;cursor:pointer;
+  box-shadow:0 1px 0 #0b0704,inset 0 1px 0 rgba(255,226,160,.14)}
+.goal-btn .ic{width:11px;height:11px;color:#e8c86a}
+.goal-btn:active{transform:translateY(1px)}
+
+/* 전투 카드 책략 자동 토글 */
+.strat-auto{flex:0 0 auto;min-width:34px;height:27px;padding:0 6px;border-radius:4px;font-family:inherit;
+  font-size:10px;font-weight:700;letter-spacing:.02em;cursor:pointer;
+  border:1px solid #5c4522;background:linear-gradient(#2a1d0e,#180f05);color:#a8946e;
+  box-shadow:0 1px 0 #0b0704,inset 0 1px 0 rgba(255,226,160,.08)}
+.strat-auto.on{color:#0f1a10;border-color:#a9812f;background:linear-gradient(#ffe6a2,#e8c86a);
+  box-shadow:0 0 8px rgba(232,200,106,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.strat-auto:active{transform:translateY(1px) scale(.96)}
+
+/* 타일 카드 — 병력 먼저, 전투력은 작게 */
+.tc-vs{color:#8a7550;margin:0 1px}
+.tc-mine{color:#bfe6ff}
+.tc-foe{color:#ffb9ae}
+.tc-pw{display:block;margin-top:2px;font-size:9.5px;color:#8f7c5c;letter-spacing:.01em}
+
+/* 규칙 모달 — 4블록 카드 */
+.rules-win{margin:1px 0 6px;padding:6px 9px;border-radius:7px;
+  background:linear-gradient(180deg,rgba(232,200,106,.16),rgba(72,48,20,.35));
+  border:1px solid rgba(232,200,106,.5);box-shadow:inset 0 1px 0 rgba(255,236,186,.16)}
+.rules-win .rw-tag{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;
+  color:#2b1c06;background:linear-gradient(#ffe6a2,#e8c86a);border-radius:3px;padding:1px 5px;margin-bottom:4px}
+.rules-win .rw-tag .ic{width:10px;height:10px}
+.rules-win .rw-line{margin:0;font-size:13px;line-height:1.5;color:#fbeec8;text-align:left}
+.rules-win .rw-line b{color:#ffe6a2;font-size:13.5px}
+.rules-win .rw-or{margin:0 5px;font-size:10.5px;color:#c9b184}
+.rules-win em{display:block;margin-top:3px;font-size:10px;color:#b7a381;font-style:normal}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rule-card{padding:6px 7px;border-radius:7px;border:1px solid #4d3a1e;
+  background:linear-gradient(180deg,rgba(52,36,16,.72),rgba(24,16,8,.72));
+  box-shadow:inset 0 1px 0 rgba(255,226,160,.08)}
+.rc-head{display:grid;grid-template-columns:15px 1fr;column-gap:5px;align-items:center;margin-bottom:3px}
+.rc-n{width:15px;height:15px;display:grid;place-items:center;border-radius:50%;
+  font-size:9px;font-weight:700;color:#2b1c06;background:linear-gradient(#ffe6a2,#d8b357)}
+.rc-head b{font-size:11.5px;color:#fbeec8;letter-spacing:.01em;line-height:1.2}
+.rc-sub{grid-column:2;display:block;font-size:9px;color:#9c8763;margin-top:1px}
+.rule-card ul{padding-left:12px;margin:2px 0 0}
+.rule-card li{font-size:10.5px;line-height:1.42;color:#cdbb9a;margin:2px 0;text-align:left;word-break:keep-all}
+.rule-card li b{color:#ffe6a2}
+.rc-steps{list-style:none;padding-left:0 !important}
+.rc-steps li{display:block;text-align:left;margin:3px 0}
+.rc-steps em{display:inline-block;margin-right:2px;font-style:normal;font-size:9px;font-weight:700;line-height:1.5;
+  padding:0 4px;border-radius:3px;border:1px solid currentColor;vertical-align:1px}
+.rc-steps .s-spring{color:#9fe07a}
+.rc-steps .s-autumn{color:#f0a24a}
+.rc-steps .s-winter{color:#9fd0ff}
+.rules-more{margin-top:8px;border-top:1px dashed rgba(232,200,106,.24);padding-top:6px}
+.rules-more summary{font-size:10.5px;color:#c9b184;cursor:pointer;outline:none}
+.rules-more h3{font-size:11px;margin:7px 0 2px}
+.rules-more li{font-size:10.5px;line-height:1.4}
+
+/* 메뉴 — 자동 책략 스위치 */
+.menu-auto{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:6px 8px;
+  border-radius:6px;border:1px solid #4d3a1e;background:linear-gradient(#2a1d0e,#180f05);
+  color:#cdbb9a;font-family:inherit;font-size:10.5px;cursor:pointer;text-align:left}
+.menu-auto .ma-t{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:#d9c9a0}
+.menu-auto .ma-t .ic{width:11px;height:11px}
+.menu-auto em{font-style:normal;font-size:9.5px;color:#8f7c5c}
+.menu-auto .ma-sw{flex:0 0 auto;width:26px;height:14px;border-radius:8px;background:#12100a;
+  border:1px solid #4d3a1e;position:relative;margin-left:auto}
+.menu-auto .ma-sw i{position:absolute;left:1px;top:1px;width:10px;height:10px;border-radius:50%;
+  background:#7d6a4a;transition:left .16s ease,background .16s ease}
+.menu-auto.on{border-color:#a9812f}
+.menu-auto.on .ma-sw{background:#3a2c10;border-color:#a9812f}
+.menu-auto.on .ma-sw i{left:13px;background:linear-gradient(#ffe6a2,#e8c86a)}
+
+/* 튜토리얼 첫 줄 승리 조건 */
+.tut-win{display:block;margin-bottom:3px;font-size:11.5px;line-height:1.4;color:#ffe6a2}
+@media (max-width:420px){
+  .rules-grid{grid-template-columns:1fr}
+  .goal-btn{height:24px;padding:0 6px;font-size:9.5px}
+}

@@ -117,7 +117,7 @@
   /* v7 · 유적 수호군 — 중립일 때의 정예 수비대. 한두 부대로 31분에 싹쓸이하지 못하게.
    *   count = base + rl×perLevel + min(timeCap, clock/timeDiv)
    *   레벨 = baseLevel + rl/2 (최대 levelCap) */
-  YD.RUIN_GUARD = { base: 30, perLevel: 12, timeDiv: 60, timeCap: 50, baseLevel: 3, levelCap: 6 };
+  YD.RUIN_GUARD = { base: 16, perLevel: 7, timeDiv: 75, timeCap: 24, baseLevel: 2, levelCap: 4 };
   /* 수호군 소모 — 공격에 실패할 때마다 수호군이 지쳐 다음 공격이 쉬워진다(0.22씩, 바닥 0.35).
    *   AI도 여러 번 두드려 유적을 가져가고, 나도 한 번 실패가 완전한 손실이 되지 않는다. */
   YD.RUIN_GRIND = { step: 0.22, floor: 0.35 };
@@ -680,6 +680,11 @@
    *   전투 시간(초) 기준 쿨타임. duration 은 효과 지속(초).
    * ============================================================ */
   YD.STRATEGY_CD = 9;
+  /* v10 · 군주 책략 자동 발동 — 전투 카드의 [자동] 토글이 켜져 있으면 엔진이 알아서 누른다.
+   *   minTime: 개전 후 이만큼 지나야 발동(첫 연출을 가리지 않는다)
+   *   foeFloor: 적 체력이 최대치의 이 비율 아래면 아껴 둔다(자폭 낭비 방지)
+   *   needMine: 내 체력이 최대치의 이 비율 위일 때만(이미 전멸 직전이면 쓸모없다) */
+  YD.AUTO_STRATEGY = { minTime: 0.8, foeFloor: 0.22, needMine: 0.06 };
   /* common: 모든 세력 공용 / fac: 세력 전용(촉 shu·위 wei·오 wu·동탁 dong·원소 yuan)
    * 효과 키 — damage/burn(피해·연소) atk/spd(아군 강화) armorBreak(적 방어 무시)
    *           heal/shield(회복·방어막) dmgReduce(받는 피해↓) weaken(적 공격↓) rage(분노 즉시)
@@ -748,13 +753,13 @@
     nextBase: 13,         // 다음 행군까지 기본 대기(초)
     nextPerTile: 0.7,    // 영지 1칸당 추가 대기
     nextMin: 8,
-    startPower: 8,
+    startPower: 6,        // v10 — 초반 러시 완화(8→6)
     startGap: 2,
-    marchCountBase: 6,    // 행군 병력 = base + power × mul + 시간 램프
-    marchCountMul: 0.42,
-    marchCountCap: 52,
-    countClockDiv: 110,   // clock/이 값만큼 병력이 늘어난다 (후반 행군이 두꺼워진다)
-    marchLevelDiv: 14,
+    marchCountBase: 5,    // 행군 병력 = base + power × mul + 시간 램프 (v10 — 6→5)
+    marchCountMul: 0.30,  // v10 — 0.42→0.30, 사람 부대 15~25명과 맞물리게
+    marchCountCap: 34,    // v10 — 52→34, 적 행군이 수십 명 규모를 넘지 않게
+    countClockDiv: 150,   // clock/이 값만큼 병력이 늘어난다 (v10 — 110→150, 후반 성장 완만)
+    marchLevelDiv: 16,    // v10 — 14→16
     /* v6 · 견제 — 내 영지가 커질수록 나머지 세력이 힘을 합쳐 성장한다.
      * bandRef칸까지는 그대로, 그 뒤로는 칸당 bandRate만큼 성장이 빨라진다(bandMax 상한). */
     bandRef: 60,
@@ -767,9 +772,9 @@
     relicAt: 900,           // 이 시각(초)부터 유적 행군을 적극적으로 결정
     relicNeed: 1.05,        // 유적 공략에 필요한 전투력 배율(보통 타일 1.1보다 약간 낮게 — 시도는 하되 지면 손해)
     relicCountMul: 1.45,    // 유적 행군 병력 배율(일반 행군 대비)
-    relicBase: 20,          // 유적 원정 병력 = relicBase + 세력력 × relicPowerMul + clock/relicClockDiv
-    relicPowerMul: 0.80,
-    relicCap: 96,
+    relicBase: 18,          // 유적 원정 병력 = relicBase + 세력력 × relicPowerMul + clock/relicClockDiv (v10 — 20→18)
+    relicPowerMul: 0.55,    // v10 — 0.80→0.55, 완화된 수호군과 균형
+    relicCap: 56,           // v10 — 104→56
     relicClockDiv: 55,
     relicPowerGate: 20,     // 세력력이 이 이상이어야 유적 원정
     relicBuffPower: 0.6,    // 유적 버프(자원) → AI 세력력 성장 가산

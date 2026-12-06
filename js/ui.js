@@ -180,6 +180,7 @@
       else { UI.toast('저장된 게임을 불러오지 못했습니다', true); UI.game.newGame(undefined, UI.factionSel); UI.startGame(); }
     };
     $('#btnHelp').onclick = () => UI.showHelp();
+    if ($('#btnGoal')) $('#btnGoal').onclick = () => UI.showHelp();
     if ($('#btnShop')) $('#btnShop').onclick = () => UI.showShop();
     if ($('#btnCodex')) $('#btnCodex').onclick = () => UI.showCodex();
     $('#btnMenu').onclick = () => UI.showMenu();
@@ -366,8 +367,8 @@
     $('#tileYield').innerHTML = yieldTxt;
     const isIce = tt.block && g.isIceTile(sum.tile);
     $('#tileDef').innerHTML = tt.block && !isIce ? '건널 수 없음'
-      : (isIce ? `${ICON('winter')} 얼음 위 수비 <b>${sum.def.count}</b> · ${esc(sum.def.unitName)}`
-        : `${sum.def.guardian ? '수호군' : '수비'} <b>${sum.def.count}</b> · ${esc(sum.def.unitName)}${sum.station ? ' · 주둔' : ''}`);
+      : (isIce ? `${ICON('winter')} 얼음 위 수비 <b>${sum.def.count}명</b> · ${esc(sum.def.unitName)}`
+        : `${sum.def.guardian ? '수호군' : '수비'} <b>${sum.def.count}명</b> · ${esc(sum.def.unitName)}${sum.station ? ' · 주둔' : ''}`);
 
     // v5 — 적 수비 지휘관(삼국지 장수) 표시
     const cmdEl = $('#tileCmdr');
@@ -403,12 +404,15 @@
       if (isMine) { pw.innerHTML = '<span class="good">내 영지</span>'; }
       else {
         const mine = g.squadPower(sq), theirs = g.tilePower(x, y);
+        const mineN = sq ? sq.count : 0, foeN = sum.def.count;
         const ratio = theirs ? mine / theirs : 9;
         const cls = ratio >= 1.35 ? 'good' : ratio >= 0.85 ? 'even' : 'bad';
         const word = ratio >= 1.35 ? '우세' : ratio >= 0.85 ? '박빙' : '열세';
         const ci = g.counterText ? g.counterText(sq.unit, sum.def.unit) : null;
         const jointN = g.squadsThatCanAttack ? g.squadsThatCanAttack(x, y).length : 0;
-        pw.innerHTML = `전투력 <b>${num(mine)}</b> : <b>${num(theirs)}</b> <span class="${cls}">${word}</span>`
+        /* v10 — 병력(명)을 먼저, 전투력은 작게 옆에. 큰 전투력 숫자를 "병력 6천"으로 오해하지 않게. */
+        pw.innerHTML = `병력 <b class="tc-mine">${num(mineN)}명</b> <span class="tc-vs">:</span> <b class="tc-foe">${num(foeN)}명</b> <span class="${cls}">${word}</span>`
+          + `<span class="tc-pw" title="전투력 = 병력 × 병종·레벨·영웅·장비를 합친 수치입니다">전투력 ${num(mine)} : ${num(theirs)}</span>`
           + (ci ? `<span class="tc-counter ${ci.kind}">${esc(ci.text)}</span>` : '')
           + (jointN >= 2 ? `<span class="tc-joint">${ICON('link')} 합동 ${jointN}부대</span>` : '');
       }
@@ -851,7 +855,28 @@
     if (b) b.onclick = () => UI.useStrategy();
     const sw = $('#bcStratSwitch');
     if (sw) sw.onclick = () => UI.cycleStrategy();
+    const au = $('#bcAuto');
+    if (au) au.onclick = () => UI.toggleAutoStrategy();
     UI.updateStrategyBtn();
+  };
+  /* v10 · 군주 책략 자동/수동 1탭 토글 (세이브 유지) */
+  UI.toggleAutoStrategy = function () {
+    if (!UI.game || !UI.game.s) return;
+    const on = UI.game.setAutoStrategy();
+    UI.updateAutoStrategyBtn();
+    YJSfx.play('click');
+    UI.toast(on ? '군주 책략 자동 발동 — 켜짐' : '군주 책략 자동 꺼짐 — 직접 누르세요', false);
+  };
+  UI.updateAutoStrategyBtn = function () {
+    const el = $('#bcAuto');
+    if (!el) return;
+    const on = !!(UI.game && UI.game.s && UI.game.s.autoStrategy);
+    if (el.dataset.on === (on ? '1' : '0')) return;
+    el.dataset.on = on ? '1' : '0';
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.textContent = on ? '자동' : '수동';
+    el.title = on ? '군주 책략 자동 발동 중 — 누르면 직접 조절(수동)' : '군주 책략 수동 — 누르면 자동 발동';
   };
   UI.currentStrategy = function () {
     const list = UI.strategies();
@@ -895,6 +920,7 @@
     btn.classList.toggle('own', !!(S.fac && UI.game && UI.game.s && S.fac === (UI.game.factionBonus().id || '')));
     btn.title = `${S.name} — ${S.desc}${S.tip ? ' · ' + S.tip : ''} (${YD.STRATEGY_CD}초 쿨타임)`;
     const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
+    UI.updateAutoStrategyBtn();
     const cd = $('#bcStratCd'), bar = $('#bcStratBar');
     if (!b) {
       btn.disabled = true; btn.classList.remove('ready');
@@ -911,7 +937,15 @@
     if (bar) bar.style.width = chk.state === 'ready' ? '100%' : chk.state === 'cd' ? Math.min(100, (1 - (chk.left || 0) / (YD.STRATEGY_CD || 9)) * 100) + '%' : '0%';
   };
   UI.onStrategy = function (s) {
-    UI.toast(`군주 책략 · ${s.name} 발동!`, false);
+    /* v10 — 자동 발동도 화면에서 자연스럽게 보이도록: 지도 위 문구 + 효과음 (수동은 버튼 쪽에서 이미 안내) */
+    if (s && s.auto) {
+      YJSfx.play('skill');
+      const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
+      if (b && b.x != null) UI.fx.push({ k: 'text', x: b.x, y: b.y, t: 0, life: 1.5, text: `자동 책략 · ${s.name}!`, color: s.color || '#ffd166' });
+      UI.toast(`자동 책략 · ${s.name} 발동`, false);
+    } else {
+      UI.toast(`군주 책략 · ${s.name} 발동!`, false);
+    }
     UI.updateStrategyBtn();
   };
 
@@ -1499,67 +1533,87 @@
     $('#mxClose').onclick = UI.closeModal;
   };
 
+  /* v10 · 규칙 — 긴 줄글 대신 4블록 카드. 맨 위에 승리 조건을 굵고 짧게. */
   UI.showHelp = function () {
+    const facRows = YD.FACTIONS.map(f => {
+      const b = f.bonus || {};
+      const bits = [];
+      if (b.captureChance) bits.push(`생포 +${Math.round(b.captureChance * 100)}%`);
+      if (b.recruitCost) bits.push(`모집 -${Math.round(b.recruitCost * 100)}%`);
+      if (b.march) bits.push(`행군 +${Math.round((1 - b.march) * 100)}%`);
+      if (b.craft) bits.push(`대장간 -${Math.round(b.craft * 100)}%`);
+      if (b.bow) bits.push(`궁병 +${Math.round(b.bow * 100)}%`);
+      if (b.defense) bits.push(`수비 +${Math.round(b.defense * 100)}%`);
+      if (b.loot) bits.push(`전리품 +${Math.round(b.loot * 100)}%`);
+      if (b.startRes) bits.push(`시작 자원 +${Math.round(b.startRes * 100)}%`);
+      if (b.squadCap) bits.push(`병사 상한 +${b.squadCap}`);
+      if (b.atk) bits.push(`공격력 +${Math.round(b.atk * 100)}%`);
+      if (b.replenish) bits.push(`승리 보충 +${Math.round(b.replenish * 100)}%`);
+      return `<li><b style="color:${f.color}">${esc(f.faction)}</b> · ${esc(bits.join(' · ') || '균형')}</li>`;
+    }).join('');
     UI.modal(`
-      <h2>삼국지 꼬마 영지전</h2>
-      <p>한 판 60분 — 봄·여름·가을·겨울 각 15분. 타이틀에서 <b>다섯 세력 중 하나</b>를 골라 그 군주의 거점에서 시작합니다.</p>
-      <h3>세력 고유 특전</h3>
-      <ul>
-        <li><b>촉 · 유비</b> — 포로 등용 +25% · 모집 비용 -10% · 모든 부대 <b>공격력 +16%</b></li>
-        <li><b>위 · 조조</b> — 행군 +6% · 대장간 철 소모·제련 비용 -30%</li>
-        <li><b>오 · 손권</b> — 궁병 피해 +12% · 요새·수비 병력 +14%</li>
-        <li><b>동탁군 · 동탁</b> — 전리품 +55% · 약탈 행군 +20% · 승리 후 병사 보충 14% · 공격력 +10%</li>
-        <li><b>원소군 · 원소</b> — 시작 자원 +25% · 병사 상한 +3</li>
-      </ul>
-      <h3>세력 임무</h3>
-      <ul>
-        <li>상단 임무 바에 지금 할 일이 한 줄로 떠 있습니다. 탭하면 <b>세 단계 임무</b>와 보상이 보입니다.</li>
-        <li>단계를 달성하는 즉시 <b>자원·두루마리·보물</b>이 들어옵니다. 촉은 영지→인재→유적, 위는 개척→제련→낙양, 오는 요새→방어→적벽, 동탁은 약탈→지휘관 격파→패권, 원소는 자원→군세→북방을 노립니다.</li>
-      </ul>
-      <h3>기본 조작</h3>
-      <ul>
-        <li>지도에서 <b>내 영지와 인접한 땅</b>을 탭한 뒤 [출진]을 누르면 행군 후 교전합니다.</li>
-        <li>상단 ×1/×2/×3 배속과 일시정지. 진행 상황은 자동 저장됩니다.</li>
-        <li>[+]·[-]·두 손가락으로 지도를 확대·축소할 수 있습니다.</li>
-      </ul>
-      <h3>군주 책략 · 생포</h3>
-      <ul>
-        <li>전투 카드 아래 <b>군주 책략 버튼</b>을 누르면 화공·일제 돌격·급속 정비가 발동해 전세를 뒤집습니다. ⇄로 전투 전·중에 바꿀 수 있고, 9초 쿨타임이 있습니다.</li>
-        <li>적 <b>본진(확정)</b>이나 정예 수비대를 꺾으면 적 장수를 <b>생포</b>합니다. 적 영지가 커질수록 <b>지휘관이 붙는 타일이 늘어납니다</b>. 모달에서 <b>등용</b>하면 내 영웅으로 합류하고, <b>추방</b>하면 식량·철을 얻습니다.</li>
-      </ul>
-      <h3>성장</h3>
-      <ul>
-        <li><b>병영</b>에서 병종·부대 수·병사 상한이 열립니다. (방패·창병 Lv1 · 궁병 Lv2 · 기병 Lv3)</li>
-        <li><b>대장간</b>에서 전용장비를 제련·리롤해 고정피해·피해감소·흡혈·분노가속 등을 뽑습니다.</li>
-        <li><b>영웅</b>은 세력마다 24명 — 레어 R 8 · 슈퍼레어 SR 10 · 레전드 LR 6입니다. 시작은 레어 8명 중 1명, 모집에는 <b>SR 75% · LR 25%</b>로만 나옵니다. 얻는 즉시 같은 병종 부대에 <b>자동 배치</b>되고, 분노 100에서 액티브 스킬이 터집니다.</li>
-        <li><b>보물</b>은 얻으면 보물함 <b>4칸에 자동 장착</b>됩니다. [보물] 탭 위쪽 슬롯을 탭해 교체하세요.</li>
-      </ul>
-      <h3>부대 자동 진격</h3>
-      <ul>
-        <li>부대마다 <b>자동 진격 / 수동</b>을 고릅니다. 1부대는 수동, 새로 모집한 2부대부터는 자동이 기본입니다.</li>
-        <li>[부대] 카드의 버튼이나 <b>맵 위 부대 칩</b>을 한 번 누르면 바뀌고, 저장됩니다.</li>
-        <li>자동 부대는 3.2초마다 이길 만한 인접 중립·적 땅을 찾아 스스로 출진합니다. 적 본진·높은 유적은 노리지 않고, 병력·식량이 부족하면 기다립니다. 적 행군이 오면 그 땅을 우선 지킵니다.</li>
-      </ul>
-      <h3>계절이 바꾸는 전장</h3>
-      <ul>
-        <li><b>봄</b> — 개척 행군 속도 +10%</li>
-        <li><b>여름</b> — 식량 생산 +15%</li>
-        <li><b>가을</b> — 강풍: 화공·궁병 피해 +25% · 유적 개방</li>
-        <li><b>겨울</b> — 식량 생산 -30% · <b>하천·협곡이 얼어 빙판길</b>로 열려 새 우회로가 생깁니다. 지도 위 빙판길 타일을 점령해 진격로를 여세요.</li>
-      </ul>
-      <h3>승리 조건</h3>
-      <ul>
-        <li>유적 1개를 Lv.10까지 증축 · 유적 3개 동시 점령 · 적 본진 전멸 · 겨울 종료 시 포인트 1위</li>
-        <li>가을이 되어야 유적을 공격할 수 있습니다.</li>
-      </ul>
-      <h3>살아있는 전장</h3>
-      <ul>
-        <li>교전하면 <b>미니 전장</b>에서 도트 병사·영웅이 실제로 맞붙습니다.</li>
-        <li>적 세력도 <b>행군 화살표</b>를 띄우고 4~8초 뒤에 칩니다. 경보가 울리면 내 영지를 탭해 [주둔]으로 막으세요.</li>
-        <li><b>돌발 이벤트</b>를 공략하면 보물·영웅·자원을 얻습니다. 한 판이 끝나면 <b>공적</b>이 쌓여 영구 특전을 살 수 있습니다.</li>
-      </ul>
-      <div class="modal-btns"><button class="btn btn-primary" id="mxClose">알겠습니다</button></div>`);
+      <div class="rules-win">
+        <span class="rw-tag">${ICON('flag')} 승리 조건</span>
+        <p class="rw-line"><b>겨울에 유적 3개를 4분 지키기</b><span class="rw-or">또는</span><b>적 본진 전멸</b></p>
+        <em>그 밖에 — 유적 1개를 Lv.10까지 · 겨울 결산 1위</em>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rc-head"><span class="rc-n">1</span><b>사계절 60분</b><span class="rc-sub">봄·여름·가을·겨울 각 15분</span></div>
+          <ul class="rc-steps">
+            <li><em class="s-spring">봄·여름</em> <b>맞닿은 땅</b>을 먹어 영지를 넓힌다</li>
+            <li><em class="s-autumn">가을</em> <b>유적 5곳 개방</b> — 수호군 격파</li>
+            <li><em class="s-winter">겨울</em> 유적 <b>3개 · 4분</b> 유지 = 천하 통일</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rc-head"><span class="rc-n">2</span><b>전투 상성</b><span class="rc-sub">창 → 기병 → 궁병 → 방패</span></div>
+          <ul>
+            <li><b>창병</b> 기병 +40% · <b>기병</b> 궁병 +45%(창병에 약함) · <b>궁병</b> 방패 +15%</li>
+            <li><b>방패병</b>은 원거리 피해 -30%로 전열을 버틴다</li>
+            <li>타일 카드의 <b>내 병력 : 적 병력</b>이 우세해야 이긴다</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rc-head"><span class="rc-n">3</span><b>알아서 하는 것</b><span class="rc-sub">2부대 · 자동 책략</span></div>
+          <ul>
+            <li>2부대부터 <b>자동 진격</b> — 이길 만한 인접 땅을 스스로 (칩 1탭 전환)</li>
+            <li>전투 카드 <b>[자동]</b>이 켜져 있으면 군주 책략이 READY마다 자동 발동</li>
+            <li>영웅 <b>분노 100</b>에서 액티브 스킬 자동 발동</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rc-head"><span class="rc-n">4</span><b>영웅 · 대장간 · 보물</b><span class="rc-sub">셋은 역할이 다르다</span></div>
+          <ul>
+            <li><b>영웅</b> — 같은 병종 부대에 붙어 분노 스킬 (R·SR·LR)</li>
+            <li><b>대장간</b> — 부대 전용장비 제련 (고정피해·피해감소·흡혈)</li>
+            <li><b>보물</b> — 세력 <b>전체</b> 버프 · 4칸 자동 장착</li>
+          </ul>
+        </div>
+      </div>
+      <details class="rules-more">
+        <summary>세력 특전 · 계절 효과 · 조작 자세히</summary>
+        <h3>세력 고유 특전</h3>
+        <ul>${facRows}</ul>
+        <h3>계절이 바꾸는 전장</h3>
+        <ul>
+          <li><b>봄</b> 행군 +10% · <b>여름</b> 식량 +15% · <b>가을</b> 강풍(화공·궁병 +25%) · <b>겨울</b> 식량 -30%</li>
+          <li>강·협곡은 <b>겨울에 얼어 빙판길</b>로 열린다 — 여울은 사계절 통행</li>
+        </ul>
+        <h3>조작</h3>
+        <ul>
+          <li>땅을 탭 → <b>[출진]</b>. 두 부대 이상이면 <b>합동 출진</b>으로 한 번에</li>
+          <li>상단 ×1/×2/×3 배속 · 일시정지 · [+]/[-] 확대, 진행은 자동 저장</li>
+          <li>적 행군 경보가 울리면 내 영지를 탭해 <b>[주둔]</b>으로 막는다</li>
+        </ul>
+      </details>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" id="mxTut">${ICON('tutorial')} 튜토리얼</button>
+        <button class="btn btn-primary" id="mxClose">알겠습니다</button>
+      </div>`);
     $('#mxClose').onclick = UI.closeModal;
+    const t = $('#mxTut');
+    if (t) t.onclick = () => { UI.closeModal(); UI.tutStart(true); };
   };
 
   UI.showMenu = function () {
@@ -1573,6 +1627,11 @@
       <h3>군주 책략</h3>
       <p>전투 전에 미리 고르거나, 전투 카드의 ⇄로 바꿀 수 있습니다. 전투 중 버튼을 누르면 ${YD.STRATEGY_CD}초 쿨타임으로 발동합니다.</p>
       <div class="hero-quick">${stratBtns}</div>
+      <button class="menu-auto ${g.s.autoStrategy ? 'on' : ''}" id="mxAuto">
+        <span class="ma-t">${ICON('bolt')} 자동 발동</span>
+        <span class="ma-sw"><i></i></span>
+        <em>${g.s.autoStrategy ? '켜짐 — READY가 되면 알아서 터집니다' : '꺼짐 — 전투 카드에서 직접 누르세요'}</em>
+      </button>
       <div class="modal-btns" style="justify-content:flex-start;margin-top:10px">
         <button class="btn" id="mxTut">${ICON('tutorial')} 튜토리얼 다시 보기</button>
         <button class="btn" id="mxHelp">${ICON('question')} 게임 안내</button>
@@ -1591,6 +1650,7 @@
       };
     });
     $('#mxClose').onclick = UI.closeModal;
+    $('#mxAuto').onclick = () => { UI.toggleAutoStrategy(); UI.showMenu(); };
     $('#mxTut').onclick = () => { UI.closeModal(); UI.tutStart(true); };
     $('#mxHelp').onclick = () => { UI.closeModal(); UI.showHelp(); };
     $('#mxShop').onclick = () => UI.showShop();
@@ -1605,8 +1665,8 @@
   const TUT_KEY = 'yj_tut_v1';
   const TUT_STEPS = [
     {
-      title: '① 인접한 땅을 점령하세요',
-      text: '내 영지와 <b>맞닿은 타일</b>을 탭 → <b>[출진]</b> → 행군 후 자동 교전. 점령한 땅에서 <b>식량 · 목재 · 철 · 두루마리</b>가 계속 생산됩니다.',
+      title: '① 목표는 유적 3개 · 적 본진',
+      text: '<b class="tut-win">겨울에 유적 3개를 4분 지키거나, 적 본진을 부수면 이깁니다.</b> 먼저 <b>내 영지와 맞닿은 타일</b>을 탭 → <b>[출진]</b>. 봄·여름엔 땅을 넓히고, <b>가을</b>에 유적이 열립니다.',
       hint: '지도에서 내 영지 옆 땅을 눌러 보세요',
       sel: null,
     },
@@ -1791,8 +1851,18 @@
     $('#bcBBar').style.width = Math.max(0, br * 100).toFixed(1) + '%';
     $('#bcARage').style.width = Math.min(100, mine.rage) + '%';
     $('#bcBRage').style.width = Math.min(100, foe.rage) + '%';
-    $('#bcAHp').textContent = Math.max(0, Math.round(mine.hp));
-    $('#bcBHp').textContent = Math.max(0, Math.round(foe.hp));
+    /* v10 — HP 합계(3,000+)를 "병력 3천"으로 오해하지 않도록 실제 병사 수를 보여 준다 */
+    const sideA = tl.a, sideB = tl.b;
+    const soldierOf = (side, hp) => {
+      const per = (side && side.hpPer) || (side && side.count ? side.maxHp / side.count : 1) || 1;
+      if (hp <= 0) return 0;
+      return Math.max(1, Math.ceil(hp / per));
+    };
+    const liveA = soldierOf(sideA, mine.hp), liveB = soldierOf(sideB, foe.hp);
+    $('#bcAHp').textContent = liveA + '명';
+    $('#bcBHp').textContent = liveB + '명';
+    $('#bcAHp').title = `남은 병력 ${liveA}명 / ${sideA.count || liveA}명`;
+    $('#bcBHp').title = `남은 병력 ${liveB}명 / ${sideB.count || liveB}명`;
     const winForMe = tl.winner === pSide;
     const kindWord = b.kind === 'ai' ? '방어전' : (b.kind === 'event' ? '토벌전' : (b.mix && b.mix.length > 1 ? '합동전' : '교전 중'));
     $('#bcTitle').textContent = b.done ? (winForMe ? '승리!' : '패배…') : (b.heroB && b.kind !== 'ai' ? '지휘관 방어전' : kindWord);

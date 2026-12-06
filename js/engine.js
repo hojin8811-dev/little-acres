@@ -249,7 +249,7 @@
       if (b.rage >= 100 && a.hp > 0) runSkill(b, a);
       if (t - lastLog >= 1.6) {
         lastLog = t;
-        lines.push({ t, text: `${a.name} ${Math.max(0, Math.ceil(a.hp))} / ${a.maxHp}  ·  ${b.name} ${Math.max(0, Math.ceil(b.hp))} / ${b.maxHp}` });
+        lines.push({ t, text: `${a.name} ${Math.max(0, Math.ceil(a.hp / a.hpPer))}명 · ${b.name} ${Math.max(0, Math.ceil(b.hp / b.hpPer))}명` });
       }
       frames.push({ t: +t.toFixed(1), ah: Math.round(a.hp), bh: Math.round(b.hp), ar: Math.round(a.rage), br: Math.round(b.rage) });
     }
@@ -266,8 +266,8 @@
     }
     return {
       dur: t, frames, log: lines, events,
-      a: { hp: a.hp, maxHp: a.maxHp, ratio: aRatio, live: Math.ceil(a.hp / a.hpPer), unit: a.unit, name: a.name, icon: a.icon, color: a.color },
-      b: { hp: b.hp, maxHp: b.maxHp, ratio: bRatio, live: Math.ceil(b.hp / b.hpPer), unit: b.unit, name: b.name, icon: b.icon, color: b.color },
+      a: { hp: a.hp, maxHp: a.maxHp, ratio: aRatio, live: Math.ceil(a.hp / a.hpPer), count: a.count, hpPer: a.hpPer, unit: a.unit, name: a.name, icon: a.icon, color: a.color },
+      b: { hp: b.hp, maxHp: b.maxHp, ratio: bRatio, live: Math.ceil(b.hp / b.hpPer), count: b.count, hpPer: b.hpPer, unit: b.unit, name: b.name, icon: b.icon, color: b.color },
       winner, skills, finished,
       strategies: (opts.strategies || []).slice(),
       state: { t, a: stateOf(a), b: stateOf(b) },
@@ -441,7 +441,7 @@
         perks,
         log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0, captures: 0 },
         achievements: [], activeBattle: null, battleSeq: 0,
-        strategy: strat0, pendingCapture: null,
+        strategy: strat0, autoStrategy: true, pendingCapture: null,
         pointsTick: 0,
       };
       this.pushLog(`${pf.emblem || ''} ${pf.faction} · ${pf.place}에서 춘(봄)이 시작되었습니다. 인접한 땅부터 점령하세요.`, 'sys');
@@ -1252,9 +1252,10 @@
           //   개막 직후 한 부대로 적 본진을 긁어가는 것을 막는다. 뚫으려면 합동 출진이 필요하다.
           /* v7 — 후반의 적 본진은 성 하나를 공성하는 규모. 한 부대로 긁어가던 것을 막는다. */
           /* 적 본진은 최후의 보루 — 공격해 오는 쪽 군세가 클수록 수비도 두껍다 */
+          /* v10 — 공성 손맛: 2부대 합동/중반 정예 부대면 함락 가능한 두께로 낮춘다(최소 130→52). */
           const foeArmy = (this.s.squads || []).reduce((a, q) => a + (q.count || 0), 0);
-          count = Math.max(130, 34 + Math.round(Math.min(80, pw * 0.95) + Math.min(120, this.s.clock / 24) + Math.min(80, foeArmy * 0.35)));
-          level = Math.min(6, Math.max(4, 1 + Math.floor(pw / 14)));
+          count = Math.max(52, 20 + Math.round(Math.min(38, pw * 0.55) + Math.min(45, this.s.clock / 40) + Math.min(30, foeArmy * 0.2)));
+          level = Math.min(4, Math.max(2, 1 + Math.floor(pw / 14)));
           // 본진은 행군 중이라도 크게 비지 않는다 — 한 부대로 적 본진을 긁어가는 것을 막는다
           if (this.aiIsMarching(tile.owner)) count = Math.max(4, Math.round(count * 0.92));
         }
@@ -1279,16 +1280,18 @@
           const ai = this.s.ai.find(a => a.id === tile.owner);
           const pw = ai ? ai.power : 10;
           const own = ai ? this.countTiles(ai.id) : 0;
-          count = Math.round(16 + rl * 8 + Math.min(40, pw * 0.5) + Math.min(26, own * 0.45));
-          level = Math.min(5, 3 + Math.floor(rl / 3));
+          count = Math.round(14 + rl * 6 + Math.min(30, pw * 0.4) + Math.min(20, own * 0.35));
+          level = Math.min(4, 2 + Math.floor(rl / 3));
           defName = '유적 수비대';
         }
       } else if (tile.owner && tile.owner !== 'p') {
+        /* v10 — 적 일반 영지 수비 완화: 내 1부대 15~25명으로 정면 돌파 가능한 두께.
+         *   v6/v7 봇 최적화 기준으로 두꺼워져 사람 손에서는 아무것도 못 먹던 문제를 고쳤다. */
         const ai = this.s.ai.find(a => a.id === tile.owner);
         const pw = ai ? ai.power : 4;
         const own = ai ? this.countTiles(ai.id) : 0;
-        count = Math.round(6 + tile.lv * 3.2 + Math.min(45, pw * 0.5) + Math.min(55, own * 0.8));
-        level = Math.max(1, Math.min(4, 1 + Math.floor(Math.min(30, pw) / 10)));
+        count = Math.round(4 + tile.lv * 2.2 + Math.min(24, pw * 0.32) + Math.min(24, own * 0.42));
+        level = Math.max(1, Math.min(3, 1 + Math.floor(Math.min(28, pw) / 12)));
         if (this.aiIsMarching(tile.owner)) count = Math.max(2, Math.round(count * 0.6));
       }
       // v5 — 적 지휘관이 있으면 그 장수가 직접 지휘 (분노 스킬 사용 · 격파 시 생포)
@@ -1855,11 +1858,12 @@
       if (left > 0.05) return { ok: false, why: `책략 준비 중 (${left.toFixed(1)}초)`, state: 'cd', left };
       return { ok: true, left: 0, state: 'ready' };
     }
-    useStrategy(id) {
+    useStrategy(id, opts) {
+      opts = opts || {};
       const b = this.s && this.s.activeBattle;
-      if (!b || b.done) { this.emit('deny', '진행 중인 전투가 없습니다'); return false; }
+      if (!b || b.done) { if (!opts.auto) this.emit('deny', '진행 중인 전투가 없습니다'); return false; }
       const chk = this.canUseStrategy(id);
-      if (!chk.ok) { this.emit('deny', chk.why); return false; }
+      if (!chk.ok) { if (!opts.auto) this.emit('deny', chk.why); return false; }
       const now = chk.state === 'ready' ? Math.max(0, Math.min(b.t, b.tl.dur)) : 0;
       const list = this.strategyList();
       const S = list.find(x => x.id === id) || list.find(x => x.id === this.s.strategy) || list[0];
@@ -1884,10 +1888,40 @@
       b.stratReadyAt = now + (YD.STRATEGY_CD || 9);
       b._bf = null;
       if (S.loot) b.lootMult = Math.max(b.lootMult || 1, 1 + S.loot);
-      this.pushLog(`👑 군주 책략 · ${S.name} 발동!`, 'win');
-      this.emit('strategy', { id: S.id, name: S.name, battle: b });
+      this.pushLog(`👑 ${opts.auto ? '자동 책략' : '군주 책략'} · ${S.name} 발동!`, 'win');
+      this.emit('strategy', { id: S.id, name: S.name, battle: b, auto: !!opts.auto });
       this.emit('change');
       return true;
+    }
+    /* v10 · 군주 책략 자동 발동 — s.autoStrategy가 켜져 있으면 전투 중 READY가 되는 순간 스스로 누른다.
+     *   조건: 개전 0.8초 이후 · 아직 승패 미결(양쪽 생존) · 적 체력이 충분히 남아 있을 때(자폭 낭비 방지).
+     *   사용자는 전투 카드의 [자동] 토글로 1탭에 끄고 직접 타이밍을 잡을 수 있다. */
+    autoStrategyTick() {
+      const s = this.s;
+      if (!s || !s.autoStrategy) return;
+      const b = s.activeBattle;
+      if (!b || b.done || !b.tl) return;
+      const A = YD.AUTO_STRATEGY || {};
+      if ((b.t || 0) < (A.minTime || 0.8)) return;
+      const chk = this.canUseStrategy(s.strategy);
+      if (!chk.ok || chk.state !== 'ready') return;
+
+      const sides = this.battleSides(b);
+      const now = this.battleNow(b);
+      const foeHp = sides.foe === 'a' ? now.a : now.b;
+      const mineHp = sides.mine === 'a' ? now.a : now.b;
+      const foeMax = (sides.foe === 'a' ? b.tl.a.maxHp : b.tl.b.maxHp) || 1;
+      const mineMax = (sides.mine === 'a' ? b.tl.a.maxHp : b.tl.b.maxHp) || 1;
+      if (foeHp / foeMax < (A.foeFloor || 0.22)) return;   // 거의 끝난 전투에는 아낀다
+      if (mineHp / mineMax < (A.needMine || 0.06)) return;  // 내가 전멸 직전이면 의미 없다
+      this.useStrategy(s.strategy, { auto: true });
+    }
+    setAutoStrategy(on) {
+      if (!this.s) return false;
+      this.s.autoStrategy = on === undefined ? !this.s.autoStrategy : !!on;
+      this.emit('change');
+      this.save(true);
+      return this.s.autoStrategy;
     }
 
     /* --- AI --- */
@@ -2382,6 +2416,9 @@
         }
       }
 
+      // v10 · 군주 책략 자동 발동 (자동 토글 ON일 때)
+      this.autoStrategyTick();
+
       // v7 · 유적 패권 카운트다운
       const holdBefore = (s.relicHold && s.relicHold.team) || null;
       const rh = this.relicHoldState();
@@ -2446,7 +2483,7 @@
         nextEvent: s.nextEvent, eventSeq: s.eventSeq,
         aiMarches: (s.aiMarches || []).map(m => ({ id: m.id, ai: m.ai, from: m.from, to: m.to, t: Math.min(m.t, m.dur), dur: m.dur, color: m.color, power: m.power })),
         marchSeq: s.marchSeq, perks: s.perks,
-        player: s.player, factionId: s.factionId, strategy: s.strategy || 'fire',
+        player: s.player, factionId: s.factionId, strategy: s.strategy || 'fire', autoStrategy: s.autoStrategy !== false,
       };
     }
     save(silent) {
@@ -2492,7 +2529,7 @@
         marchSeq: d.marchSeq || 1, perks: d.perks || this.perkLevels(),
         player: d.player || (() => { const f = YD.FACTIONS.find(x => x.id === d.factionId) || YD.FACTIONS.find(x => x.player) || YD.FACTIONS[0]; return { id: f.id, faction: f.faction, lordId: f.lord, lord: (YD.LORDS[f.lord] || {}).name || '', place: f.place, color: f.color, emblem: f.emblem, motto: f.motto || '' }; })(),
         factionId: d.factionId || (d.player && d.player.id) || 'p',
-        strategy: 'fire', pendingCapture: null,
+        strategy: 'fire', autoStrategy: d.autoStrategy !== false, pendingCapture: null,
       };
       // 세력이 확정된 뒤에 기본/저장 책략을 검증한다 (load 시점에는 이전 s가 없다)
       this.s.strategy = this.validStrategy(d.strategy);

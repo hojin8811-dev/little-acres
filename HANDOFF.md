@@ -1,18 +1,40 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v9, 2026-12-06)
+## 1. 현재 상태 (v10, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v9** (세력별 영웅 24명·총 120명 · R8 시작 · SR/LR 모집 · 부대 자동 진격 AI · 전투 좌표 방어) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=9 |
+| 버전 | **v10** (군주 책략 자동 발동 · 적 난이도 완화 · 4블록 규칙 카드 · 병력 표기) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=10 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v9_check.py` **48/48 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v9_live.py` **라이브 확인** · 스크린샷 `preview/v9/` |
-| 밸런스 | v8과 동일한 엔진 수치(유적·AI·경제) 유지. 영웅은 등급별 패시브/액티브만 추가 |
+| 검증 | `scripts/v10_check.py` **84/84 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v10_live.py` **22/22 PASS** · 스크린샷 `preview/v10/` · 밸런스 `scripts/sim_v10_balance.py` → `preview/v10/BALANCE.md` |
+| 밸런스 | v10 완화 수치 (아래 v10 표). 30분 5세력 편차 v9 78% → v10 48~52% (자동 45판) |
 | 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. 불러올 때 모집 풀을 v9 규칙(내 세력 SR/LR)으로 다시 채우고, `auto`가 없던 옛 세이브는 1부대 수동·2부대 이후 자동으로 보정 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v9'` + `?v=9` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v10'` + `?v=10` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v10에 들어간 것
+- **군주 책략 자동 발동** (`s.autoStrategy`, 기본 `true`)
+  - `js/engine.js` `autoStrategyTick()` — tick에서 전투 재생 직후 호출. `YD.AUTO_STRATEGY = { minTime: 0.8, foeFloor: 0.22, needMine: 0.06 }` 조건(개전 0.8초 이후 · `canUseStrategy().state === 'ready'` · 적 체력 22% 이상 · 내 체력 6% 이상)을 만족하면 `useStrategy(s.strategy, { auto: true })`.
+  - `useStrategy(id, opts)` — `opts.auto`면 `deny` 토스트를 띄우지 않고 로그를 `👑 자동 책략 · X 발동!`으로 남기며 `emit('strategy', {..., auto:true})`.
+  - UI: `#bcAuto` 버튼(`.strat-auto`, ON이면 `자동`, OFF면 `수동`), `UI.toggleAutoStrategy/updateAutoStrategyBtn`, `UI.onStrategy`가 자동일 때 지도 문구+효과음+토스트. 메뉴 `☰`에도 `#mxAuto` 스위치.
+  - 세이브: `snapshot().autoStrategy`, `load()`는 값이 없는 옛 세이브를 `true`로 본다. `game.setAutoStrategy(on)`이 저장까지 한다.
+- **적 난이도 완화** (`js/engine.js` `tileDefenseForce`, `js/data.js` `YD.RUIN_GUARD`·`YD.AI`)
+  - 적 일반 영지: `4 + lv×2.2 + min(24, pw×0.32) + min(24, 영지×0.42)`, 레벨 ≤ 3.
+  - 중립 유적 수호군: `base 16 · perLevel 7 · timeDiv 75 · timeCap 24 · baseLevel 2 · levelCap 4` → `16 + rl×7 + min(24, clock/75)`.
+  - 적 본진: `max(52, 20 + min(38,pw×0.55) + min(45,clock/40) + min(30,내 병력×0.2))`, 레벨 2~4.
+  - AI 유적 수비: `14 + rl×6 + min(30,pw×0.4) + min(20,영지×0.35)`, 레벨 ≤ 4.
+  - AI 세팅: `startPower 6`, `marchCountBase 5`, `marchCountMul 0.30`, `marchCountCap 34`, `countClockDiv 150`, `marchLevelDiv 16`, `relicBase 18`, `relicPowerMul 0.55`, `relicCap 56`.
+  - `scripts/sim_v10_balance.py` — v7 시뮬레이터의 v10판(출력 `preview/v10/`). 자동 45판(5세력×9시드, 30분): 편차 **48~52%**(v9 78%) · 5세력 모두 30분 1위 · 17/45 정복 승리. 남은 편차는 동탁(≈10k)이 낮고 위(≈17k)가 높아서 생긴다 — 지형·세력 보너스 기인, v9부터 있던 차이(봇 60분 10판은 전부 정복 승리로 끝났다).
+- **규칙 카드 4블록** (`js/ui.js` `UI.showHelp`)
+  - `.rules-win`(승리 조건 굵게) + `.rules-grid`의 `.rule-card` 4개(① 사계절 60분 ② 전투 상성 ③ 알아서 하는 것 ④ 영웅·대장간·보물) + `.rules-more`(세력 특전·계절·조작 접기).
+  - 상단 HUD `#btnGoal`(`규칙`, `☰` 바로 옆) · 타이틀 `#btnHelp`에서 열린다. 튜토리얼 1단계 `TUT_STEPS[0]`은 `.tut-win`으로 승리 조건을 첫 줄에 둔다.
+- **숫자 직관화**
+  - 타일 카드 `#tilePower`: `병력 12명 : 24명 우세` + 작게 `전투력 497 : 1,240`(`.tc-pw`), `#tileDef`도 `수비 24명`.
+  - 전투 카드 `#bcAHp/#bcBHp`: 남은 **병사 수**(`34명`). `simulateBattle` 반환 `tl.a/tl.b`에 `count`·`hpPer`를 추가해 계산한다.
+  - 전투 주기 로그도 `방패병 40명 · 방패병 34명` (HP `/` 표기 제거).
+- **검증** — `scripts/v10_check.py`(84항목 A~K: 기존 v9 회귀 + G 자동 책략 + H 난이도/밸런스 + I 규칙 카드 + J 병력 표기) · `scripts/v10_live.py`(22항목) · 스크린샷 `preview/v10/`.
 
 ### v9에 들어간 것
 - **세력별 영웅 24명 × 5 = 120명** (`js/data.js` `YD.HEROES` · `YD.heroesOf/startHeroes/gachaHeroes/heroById`): 세력마다 레어 R 8 · 슈퍼레어 SR 10 · 레전드 LR 6. 레어 8명은 병종 2/2/2/2로 균형. 영웅 id는 전부 고유하며 `faction`, `rarity`를 가진다. 기존 24명(관우·조조·여포 등)은 원래 아트/스킬 유지, 신규 96명은 `YD.heroBadge()`가 **세력 컬러·한자·투구+얼굴 실루엣·이니셜·병종 문장**을 조합한 96×96 SVG 배지를 data URI로 생성한다(120/120 로드 확인).

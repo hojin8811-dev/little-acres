@@ -77,6 +77,28 @@
     resolveCapture(r) { return game.resolveCapture(r); },
     forceCapture(f) { return game.forceCapture(f); },
     strategy(id) { if (id) game.s.strategy = id; UI.updateStrategyBtn(); return game.s.strategy; },
+    autoStrategy(on) { return game.setAutoStrategy(on); },
+    autoOn() { return !!(game.s && game.s.autoStrategy); },
+    aiForce(id, relic) {
+      const ai = game.s.ai.find(a => a.alive && (!id || a.id === id)) || game.s.ai.find(a => a.alive);
+      return ai ? Object.assign({ id: ai.id, name: ai.name }, game.aiMarchForce(ai, !!relic)) : null;
+    },
+    defenseAt(x, y) {
+      const t = game.tile(x, y); if (!t) return null;
+      const d = game.tileDefenseForce(t, x, y);
+      return { tile: t.t, owner: t.owner, rl: t.rl || 0, count: d.count, level: d.level, unit: d.unit, name: d.name, power: game.tilePower(x, y) };
+    },
+    helpStats() {
+      const m = document.getElementById('modal');
+      if (!m) return null;
+      const r = m.getBoundingClientRect();
+      return {
+        cards: m.querySelectorAll('.rule-card').length,
+        grid: m.querySelectorAll('.rules-grid').length,
+        win: (m.querySelector('.rules-win') || {}).textContent ? m.querySelector('.rules-win').textContent.replace(/\s+/g, ' ').trim() : '',
+        h: Math.round(r.height), w: Math.round(r.width), scrollH: m.scrollHeight, clientH: m.clientHeight,
+      };
+    },
     missions() { return game.missionState(); },
     missionDef() { return game.missionDef(); },
     missionValue(type) { return game.missionValue({ type }); },
