@@ -712,7 +712,7 @@
     loss *= 0.85 + Math.random() * 0.3;
     loss = Math.max(0.15, loss);
     foe.count -= loss;
-    foe.hitT = 0.12;
+    foe.hitT = 0.08;
     sq.kills += loss;
     if (sq.side === 'p') s.kills += loss;
     /* 사거리·병종별 연출 */
@@ -740,7 +740,7 @@
       const victims = s.squads.filter(o => o.state !== 'dead' && o.side !== sq.side && dist(o.x, o.y, sq.x, sq.y) < 150);
       victims.forEach(o => {
         const loss = Math.max(1.5, o.count * 0.10);
-        o.count -= loss; o.hitT = 0.15;
+        o.count -= loss; o.hitT = 0.08;
         fx({ type: 'dmg', x: o.x, y: o.y - 10, text: Math.round(loss), color: '#ffb15e', life: 0.9 });
         if (o.count <= 0) killSquad(o, sq);
       });
@@ -759,7 +759,7 @@
       text = '적 공격력 -30%';
     } else {
       const loss = Math.max(3, foe.count * 0.22);
-      foe.count -= loss; foe.hitT = 0.15;
+      foe.count -= loss; foe.hitT = 0.08;
       fx({ type: 'dmg', x: foe.x, y: foe.y - 10, text: Math.round(loss), color: '#ffd166', life: 1 });
       fx({ type: 'slash', x: foe.x, y: foe.y, ang: sq.face, life: 0.5, color: '#ffd166' });
       if (foe.count <= 0) killSquad(foe, sq);
@@ -832,13 +832,13 @@
       const wallDmg = sq.count * (u.range > 1 ? 0.2 : 0.28) * (1 + heroBonus(E.heroOf(sq.hero), 'atk') + sideMods(sq.side).atk)
         * (def.type === 'capital' ? 0.82 : 1);
       c.wall = Math.max(0, c.wall - wallDmg);
-      c.dmgT = 0.3;
+      c.dmgT = 0.18;
       if (u.range > 1) fx({ type: 'arrow', x1: sq.x, y1: sq.y - 4, x2: def.x + rnd(-18, 18), y2: def.y + rnd(-18, 18), life: 0.4, color: '#ffe7a0' });
       else fx({ type: 'smash', x: def.x + Math.cos(ang) * 34, y: def.y + Math.sin(ang) * 34, life: 0.4, color: '#e6c68a' });
       /* 성벽에서 반격 */
       const back = Math.max(0.05, (c.lv * 0.03 + c.gar * 0.008) * (1 + SEASONS[s.season].ai * 0.15));
       sq.count -= back;
-      sq.hitT = 0.12;
+      sq.hitT = 0.08;
       fx({ type: 'dmg', x: sq.x, y: sq.y - 10, text: Math.max(1, Math.round(back)), color: '#ff8a7a', life: 0.6 });
       if (sq.count <= 0) { killSquad(sq, null); return; }
       if (sq.count < sq.max * 0.24 && sq.side === 'p') { retreat(sq); return; }

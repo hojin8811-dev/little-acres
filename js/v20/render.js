@@ -543,6 +543,11 @@
     labelBoxes.push({ x, y, w, h });
   }
 
+  function mixWhite(h, t) {
+    const c = hexToRgb(h);
+    return `rgb(${Math.round(c[0] + (255 - c[0]) * t)},${Math.round(c[1] + (255 - c[1]) * t)},${Math.round(c[2] + (255 - c[2]) * t)})`;
+  }
+
   function roundRect(c, x, y, w, h, r) {
     c.beginPath();
     c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -687,35 +692,35 @@
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(0, 4.0, 2.8, 1.2, 0, 0, 7); ctx.fill();
     /* 다리 */
-    ctx.strokeStyle = hit ? '#fff' : '#3a2c20'; ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(-1, 1.6); ctx.lineTo(-1.5, 3.5); ctx.moveTo(1, 1.6); ctx.lineTo(1.5, 3.5); ctx.stroke();
     /* 몸통 */
-    ctx.fillStyle = hit ? '#fff' : color;
+    ctx.fillStyle = hit ? mixWhite(color, .62) : color;
     roundRect(ctx, -2.4, -2.1, 4.8, 4.1, 1.7); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .5; ctx.stroke();
     /* 머리 */
-    ctx.fillStyle = hit ? '#fff' : '#f2c9a2';
+    ctx.fillStyle = '#f2c9a2';
     ctx.beginPath(); ctx.arc(0, -3.0, 1.9, 0, 7); ctx.fill();
     /* 투구 */
-    ctx.fillStyle = hit ? '#fff' : '#2b2016';
+    ctx.fillStyle = '#2b2016';
     ctx.beginPath(); ctx.arc(0, -3.5, 2.1, Math.PI, 0); ctx.fill();
     ctx.fillRect(-2.1, -3.7, 4.2, .8);
     /* 병기 */
     if (role === 'shield') {
-      ctx.fillStyle = hit ? '#fff' : '#b7bfc9';
+      ctx.fillStyle = '#b7bfc9';
       ctx.beginPath(); ctx.arc(-3.1, 0.2, 1.85, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(40,30,20,.55)'; ctx.lineWidth = .45; ctx.stroke();
       ctx.fillStyle = color; ctx.beginPath(); ctx.arc(-3.1, 0.2, .7, 0, 7); ctx.fill();
     } else if (role === 'spear') {
-      ctx.strokeStyle = hit ? '#fff' : '#d8c39a'; ctx.lineWidth = .7;
+      ctx.strokeStyle = '#d8c39a'; ctx.lineWidth = .7;
       ctx.beginPath(); ctx.moveTo(2.4, 2.2); ctx.lineTo(3.4, -3.6); ctx.stroke();
       ctx.fillStyle = '#e8e2d2';
       ctx.beginPath(); ctx.moveTo(3.4, -4.7); ctx.lineTo(4.1, -3.1); ctx.lineTo(2.7, -3.1); ctx.closePath(); ctx.fill();
     } else if (role === 'bow') {
-      ctx.strokeStyle = hit ? '#fff' : '#8a5f34'; ctx.lineWidth = .7;
+      ctx.strokeStyle = '#8a5f34'; ctx.lineWidth = .7;
       ctx.beginPath(); ctx.arc(2.4, -0.8, 2.0, -1.1, 1.1); ctx.stroke();
     } else if (role === 'cavalry') {
-      ctx.fillStyle = hit ? '#fff' : '#5a4430';
+      ctx.fillStyle = '#5a4430';
       ctx.beginPath(); ctx.ellipse(0, 3.2, 4.2, 2.0, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#3a2c20';
       ctx.beginPath(); ctx.ellipse(3.2, 1.9, 1.5, 1.4, .3, 0, 7); ctx.fill();
