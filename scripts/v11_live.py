@@ -207,7 +207,7 @@ async def main():
         check('L17 라이브 저장/불러오기 · 자동 책략 상태 유지', rt['off'] is False and rt['back'] is True, rt)
 
         # v11 · 전투 팝업 간소화
-        await pg.evaluate("YJ.game.newGame(8080,'shu',{unit:'shield',hero:'yohwa'}); YJ.start(); YJ.ui.tutDone(true); YJ.state.squads[0].count=160; YJ.state.squads[0].hp=null")
+        await pg.evaluate("YJ.game.newGame(8080,'shu',{unit:'shield',hero:'yohwa'}); YJ.start(); YJ.ui.tutDone(true); YJ.state.squads[0].count=160; YJ.state.squads[0].hp=null; YJ.ui.sel=null; document.querySelector('#tileCard').hidden=true")
         await pg.wait_for_timeout(400)
         q0 = await pg.evaluate("""() => {
           YJ.game.save(true);
@@ -308,6 +308,8 @@ async def main():
         check('L22 1280×800 규칙 2열 · 화면 안 · 넘침 0',
               wide['cols'] == 2 and wide['cards'] == 4 and wide['top'] >= 0 and wide['bottom'] <= wide['vh'] and wide['overflowX'] == 0, wide)
         await pg2.screenshot(path=os.path.join(OUT, 'live-v11-rules-1280x800.png'))
+        await pg2.evaluate("YJ.ui.closeModal(true)")
+        await pg2.wait_for_timeout(350)
         wide_mini = await pg2.evaluate("""() => {
           const g = YJ.game;
           let pick = null;
