@@ -8,7 +8,7 @@
 | 라이브 | https://hojin8811-dev.github.io/little-acres/?v=11 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v11_check.py` **101/101 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v11_live.py` **27/27 PASS** · 스크린샷 `preview/v11/` · 밸런스는 v11에서 수치를 바꾸지 않아 **v10 측정값**(`preview/v10/BALANCE.md`)을 그대로 본다 |
+| 검증 | `scripts/v11_check.py` **103/103 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v11_live.py` **27/27 PASS** · 스크린샷 `preview/v11/` · 밸런스는 v11에서 수치를 바꾸지 않아 **v10 측정값**(`preview/v10/BALANCE.md`)을 그대로 본다 |
 | 밸런스 | v10 완화 수치 유지. 30분 5세력 편차 32.5~51.6% (자동 45판 배치 4회, 최신 32.5%) |
 | 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. `quietBattle`이 없는 옛 세이브는 `true`(간소화 ON)로 본다 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
@@ -27,7 +27,7 @@
   - 교전 타일 위에 **칼 교차**(타격 틱에 흔들림·섬광) + **HP 바 두 줄**(내 쪽 초록·적 빨강) + **병력 손실 숫자**(-3)를 `UI.fx` 텍스트로 띄운다(팝업이 닫혀 있을 때만).
 - **UI 토글** — 메뉴(`☰`)에 `#mxQuiet` 스위치(`menu-auto` 스타일). ON: `켜짐 — 일반 교전은 지도 위 미니 배지로만` / OFF: `꺼짐 — 모든 전투를 큰 화면으로 엽니다`. `UI.toggleQuietBattle()`이 세이브까지 한다.
 - **규칙 카드 ③**에 "일반 교전은 지도 위 미니 배지 — 누르면 전투 창 (유적·본진·지휘관은 자동으로 열림)" 한 줄 추가.
-- **검증** — `scripts/v11_check.py`(101항목 A~M: v10 회귀 84 + M 17) · `scripts/v11_live.py`(27항목) · 스크린샷 `preview/v11/`(`v11-quiet-battle`, `v11-battle-mini-open`, `v11-ruin-popup`, `v11-menu-quiet`).
+- **검증** — `scripts/v11_check.py`(103항목 A~M: v10 회귀 84 + M 19) · `scripts/v11_live.py`(27항목) · 스크린샷 `preview/v11/`(`v11-quiet-battle`, `v11-battle-mini-open`, `v11-ruin-popup`, `v11-menu-quiet`).
 
 ### v10에 들어간 것
 - **군주 책략 자동 발동** (`s.autoStrategy`, 기본 `true`)

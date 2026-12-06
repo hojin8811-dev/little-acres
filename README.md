@@ -48,7 +48,7 @@
 - 전투 카드의 HP 숫자를 **남은 병사 수(`34명`)** 로 바꾸고, 전투 로그도 `방패병 40명 · 방패병 34명`으로 표기합니다.
 - AI 행군 상한을 34/56명으로 낮춰 실제 적 군세도 수십 명 규모를 넘지 않습니다.
 
-- `?v=11` · `sw.js CACHE='yj-v11'` · `scripts/v11_check.py` **101/101 PASS** · `scripts/v11_live.py` **27/27 PASS** · 밸런스 `scripts/sim_v10_balance.py` → `preview/v10/BALANCE.md` (v11은 수치 변경 없음).
+- `?v=11` · `sw.js CACHE='yj-v11'` · `scripts/v11_check.py` **103/103 PASS** · `scripts/v11_live.py` **27/27 PASS** · 밸런스 `scripts/sim_v10_balance.py` → `preview/v10/BALANCE.md` (v11은 수치 변경 없음).
 
 ## v9 — 세력마다 영웅 24명, 뽑기는 SR·LR, 부대는 알아서 진격한다
 
