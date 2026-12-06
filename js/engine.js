@@ -286,7 +286,9 @@
     emit(ev, data) { (this.listeners[ev] || []).forEach(f => { try { f(data); } catch (e) { console.error(e); } }); }
 
     /* --- 새 게임 --- */
-    newGame(seed, factionId) {
+    /* v8 · opts { unit, hero } — 타이틀에서 고른 1부대 병종·시작 영웅. 생략하면 기존과 같다. */
+    newGame(seed, factionId, opts) {
+      opts = opts || {};
       seed = seed || (Date.now() % 1000000);
       // 새 판은 이전 판의 틱 상태를 물려받지 않는다 (계절 인덱스·판정 타이머·지휘관 캐시)
       this._cm = null; this._seasonIdx = null; this._lastSec = 0; this._saveAcc = 0;
@@ -397,7 +399,11 @@
       Object.keys(res0).forEach(k => { res0[k] = Math.round(res0[k] * rmul); });
       const metaNow = global.YJMeta ? global.YJMeta.read() : null;
       const perkStarter = metaNow && (metaNow.perks.starter_hero || 0) > 0 && metaNow.starterHero && YD.HEROES.some(h => h.id === metaNow.starterHero && !h.officer) ? metaNow.starterHero : null;
-      const startHero = perkStarter || (pf.startHero && YD.HEROES.some(h => h.id === pf.startHero) ? pf.startHero : null);
+      /* v8 · 타이틀에서 직접 고른 시작 영웅이 가장 우선. 없으면 특전 지참 영웅 → 세력 대표. */
+      const pickHero = opts.hero && YD.HEROES.some(h => h.id === opts.hero) ? opts.hero : null;
+      const startHero = pickHero || perkStarter || (pf.startHero && YD.HEROES.some(h => h.id === pf.startHero) ? pf.startHero : null);
+      /* v8 · 1부대 병종 — 방패병이 기본. 영웅 적성과 달라도 그대로 쓴다(대장간도 이 병종 기준). */
+      const startUnit = opts.unit && YD.UNITS[opts.unit] ? opts.unit : 'shield';
       const strat0 = (YD.strategyForFaction((pf.bonus && pf.bonus.id) || pf.id) || YD.STRATEGIES[0]).id;
       let heroPool0 = YD.HEROES.filter(h => !h.officer && h.id !== startHero).map(h => h.id);
       if (startHero && global.YJMeta) global.YJMeta.collect('heroes', startHero);
@@ -406,14 +412,14 @@
         player: {
           id: pf.id, faction: pf.faction, lordId: pf.lord, lord: (YD.LORDS[pf.lord] || {}).name || '',
           place: pf.place, color: pf.color, emblem: pf.emblem, motto: pf.motto || '',
-          startHero,
+          startHero, startUnit,
         },
         res: res0,
         tiles,
         buildings: { capital: { lv: 1, up: null }, barracks: { lv: 1, up: null }, smithy: { lv: 1, up: null } },
         forts: [],
         squads: [{
-          id: 'sq1', unit: 'shield', count: 12, level: 1, x: myBase.x, y: myBase.y,
+          id: 'sq1', unit: startUnit, count: 12, level: 1, x: myBase.x, y: myBase.y,
           hp: null, hero: startHero, gear: {}, march: null, state: 'idle',
         }],
         squadSeq: 2,

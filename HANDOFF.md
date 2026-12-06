@@ -1,18 +1,27 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v7, 2026-12-06)
+## 1. 현재 상태 (v8, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v7** (유적 쟁탈전 · 유적별 고유 버프 · 정예 수호군/소모 · AI 유적 원정 · 겨울 패권전 · OS 이모지 제거) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=7 |
+| 버전 | **v8** (출정 구성 — 초기 병종·시작 영웅 선택 · 대장간 부대 선택 칩/장착 배지 · 무기 이름 중복 제거 · 꼬마 병사/장수 비율) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=8 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v7_check.py` **152/152 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v7_live.py` **31/31 PASS** (라이브 md5 로컬=원격 일치) · 스크린샷 `preview/v7/` |
-| 밸런스 | `scripts/sim_v7_balance.py` — 5세력 × 3시드 × 60분 자동 플레이 → `preview/v7/balance.json` · `BALANCE.md` (30분 편차 **26.4%**, 45분 이후 종료 **87%**) |
-| 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환(구 세이브는 촉·신야로 복원). 타일 배열 5번째 값 = 수호군 잔량(gm). 2.5초 자동 저장 |
-| 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v7'` + `?v=7` — **파일을 고치면 둘을 함께 올릴 것** |
+| 검증 | `scripts/v8_check.py` **178/178 PASS** (390×844 주 뷰포트 + 1280×800 PC + 844×390 가로) · `scripts/v8_live.py` **39/39 PASS** · 스크린샷 `preview/v8/` |
+| 밸런스 | `scripts/sim_v7_balance.py` 결과를 `preview/v8/balance.json`으로 회귀 검증 (엔진 수치 변경 없음 · 30분 편차 **26.4%**, 45분 이후 종료 **87%**) |
+| 세이브 | localStorage 키 `yj_save_v1` — v3 이하 세이브 호환. 옛 세이브의 무기 이름 `의천검`도 문자열 그대로 표시된다. 2.5초 자동 저장 |
+| 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
+| 캐시 | `sw.js` `CACHE = 'yj-v8'` + `?v=8` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v8에 들어간 것
+- **출정 구성(타이틀)** — `index.html` `#titleLoadout` · `js/ui.js` `UI.startHeroCandidates/startLoadout/renderTitleLoadout`. 세력을 고른 뒤 **초기 병종 4칩**(방패병·창병·궁병·기병, 역할+상성 한 줄)과 **시작 영웅 칩**(세력 대표가 기본, 세력 일반 장수 + 공용 장수 `YD.START_HERO_COMMON`, 초상화·병종·특기 표시)을 고른다. 선택은 `yj_loadout_v1`에 저장되고, 390×844에서 두 줄 그리드로 넘침 0(타이틀 아트 18~24vh로 축소).
+- **엔진 반영** — `engine.newGame(seed, factionId, opts)`가 `opts.unit`/`opts.hero`를 받는다(생략 시 기존과 동일). 1부대 `unit`·`hero`, `player.startUnit/startHero`, `heroesOwned`에 반영하고, `heroPool`에서 시작 영웅을 제외해 중복 등장을 막는다. `YJMeta.collect('heroes', startHero)` 유지. 메뉴의 새 게임·재시작은 `UI.currentLoadout()`으로 직전 1부대 구성을 이어 간다.
+- **대장간 부대 선택 칩** — `UI.tplSmithy()` 상단에 `1부대 방패병 [장비 n]` 칩(`data-act="selsq"`). 칩을 누르면 그 부대 기준으로 제련/장착 대상을 바꾼다.
+- **장착 상태 배지** — `제련됨` → **`{병종} 장착 중`**(`gear-on` 금색 강조). 장비 카드에 `{n}부대 {병종} 착용`, 설명에 "부대 전용장비는 제련하면 그 부대에 바로 장착됩니다"를 명시.
+- **무기 이름 중복 제거** — `YD.GEAR_NAMES.weapon`의 `의천검` → `현철검`. 보물 `의천검`(`YD.TREASURES uicheon`)은 그대로. 옛 세이브의 `의천검` 장비명은 문자열이라 그대로 표시된다.
+- **전투 연출 비율** — `js/battlefx.js` 병사 `US = clamp(28~34, H×0.26)`(기병 ×1.18 ≈ 33~40), 장수 `heroBox()` = 가로 44~50 × 세로 51~55(병사의 약 1.4배). 대열 간격 0.50으로 촘촘하게, 장수 발밑은 `baseY - HH×0.66` 기준으로 병사 지평선에 맞춤. 그림자·오라·기 모으기/내려치기 이펙트도 새 크기로 정렬. 검증용 `battle._sizes`({fieldH, soldier, cavalry, heroW, heroH})를 매 프레임 기록.
+- **검증 도구** — `scripts/v8_check.py`(178항목, T=출정 구성 16 · U=대장간/이름 5 · V=전투 비율 5 추가) · `scripts/v8_live.py`(39항목, L32~L39 추가).
 
 ### v7에 들어간 것
 - **유적 5곳 고유 버프**(`js/data.js` `YD.RUINS` · `engine.relicBuff(team)`): 낙양 `resAll +25%` · 허창 `march +15%` · 성도 `replenish +20%` · 건업 `bow +15%`(궁병 피해 + 화공 책략) · 적벽 `rage +25%`. 실제 계산에 들어가는 곳: `production()`(모든 자원), `marchTime()`, `finishPlayerBattle()`(승리 보충), `modsFor(team).bowMult/rageSpeed`, `simulateBattle(opts.strategyBonus)`. **AI도 같은 계산 경로를 쓴다** — `modsFor(aiId)`, `aiTick`의 세력력 성장(`relicBuff(ai.id)`)에 반영.
@@ -250,7 +259,7 @@ YD.FACTIONS[0].strategy = 'oath';        // 세력 기본 책략 id
 |---|---|
 | `js/data.js` | 데이터 레지스트리 + 이벤트/특전 + 스킬 훅 + `register*` API |
 | `js/meta.js` | `YJMeta` — 공적 지급·저장, 특전 구매, 도감 수집 |
-| `js/engine.js` | `newGame(seed,faction)` · `tick` · `production` · `sendSquad`/`sendJoint`/`mergeSquads`/`defendSquad` · `useStrategy` · `tryCapture`/`resolveCapture` · `factionBonus` · `isBlocked`/`isIceTile` · `simulateBattle`(until/carry/commands) · `aiTick` · `save/load` |
+| `js/engine.js` | `newGame(seed,faction,opts={unit,hero})` · `tick` · `production` · `sendSquad`/`sendJoint`/`mergeSquads`/`defendSquad` · `useStrategy` · `tryCapture`/`resolveCapture` · `factionBonus` · `isBlocked`/`isIceTile` · `simulateBattle`(until/carry/commands) · `aiTick` · `save/load` |
 | `js/sfx.js` | `YJSfx` — Web Audio 효과음 9종 · 음소거 |
 | `js/battlefx.js` | `YJBattle.draw` — 미니 전장 스프라이트 전투·슬래시·화살·잔상·셰이크·컷인 |
 | `js/ui.js` | `UI.draw`(지형 캐시·국경선·행군·빙판길) · 세력 선택/타이틀 스킨 · `renderPanel` · 책략 버튼 · 생포 모달 · 경보 · 컷인 · 상점/도감 |
@@ -261,16 +270,19 @@ YD.FACTIONS[0].strategy = 'oath';        // 세력 기본 책략 id
 | `scripts/v5_check.py` / `v5_live.py` | v5 시점 검증 스냅숏(역사 기록) |
 | `scripts/v6_check.py` | 로컬 검증 **132항목** (v5 회귀 + 임무·지휘관 확장·토스트 큐잉·30분 편차 30%) |
 | `scripts/v6_live.py` | 라이브 URL 실동작 검증 |
+| `scripts/v7_check.py` / `v7_live.py` | v7 시점 검증 스냅숏(역사 기록) |
+| `scripts/v8_check.py` | 로컬 검증 **178항목** (v7 회귀 + 출정 구성·대장간 칩·이름 중복·전투 비율) |
+| `scripts/v8_live.py` | 라이브 검증 **39항목** (v8 기능 포함) |
 | `scripts/sim_v6_balance.py` | 5세력 × 시드 × 60분 자동 플레이 밸런스 시뮬레이션 |
 | `scripts/play_sim.py` | 점령→성장→유적→겨울 자동 플레이 시뮬레이션 |
 
-## 4. 다음 후보 (v7)
+## 4. 다음 후보 (v8 이후)
 
+- **출정 구성 확장**: 세력별 고유 시작 병종(예: 오=궁병)이나 난이도 선택.
+- **대장간 장비 비교**: 같은 슬롯의 리롤 전/후 옵션을 나란히 보여 주기.
 - **임무 확장**: 세력별 임무를 판마다 3개 중 랜덤으로 뽑거나, 달성할수록 다음 임무가 더 어려워지는 사다리 구조.
 - **지휘관 전용 부대**: 장료=기병 등 장수별 병종을 붙여 지휘 타일의 성격을 다르게.
 - **다중 전투 큐**: 지금은 새 전투가 시작되면 이전 전투를 즉시 결산한다.
-- **60분 판 길이**: 봇 기준 31분에 유적 3개로 끝난다 — 유적 점령에 시간/병력 비용을 더 주는 실험.
-- **사운드**: 세력 전용 책략별 전용 효과음(현재는 공용 skill 사운드).
 
 
 ## 5. v3 비주얼 작업 메모

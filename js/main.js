@@ -57,8 +57,9 @@
     get state() { return game.s; },
     get ui() { return UI; },
     errors: () => errs.slice(),
-    newGame(seed, faction) { game.newGame(seed, faction); UI.updateTitle(); },
-    faction(id) { UI.factionSel = id || UI.factionSel; UI.applyFactionSkin(); UI.renderTitleLords(); return UI.factionSel; },
+    newGame(seed, faction, opts) { game.newGame(seed, faction, opts); UI.updateTitle(); },
+    faction(id) { UI.factionSel = id || UI.factionSel; UI.applyFactionSkin(); UI.renderTitleLords(); UI.renderTitleLoadout(); return UI.factionSel; },
+    loadout(opts) { return UI.setLoadout(opts); },
     season(id) {
       const i = YD.SEASONS.findIndex(s => s.id === id);
       if (i < 0) return null;

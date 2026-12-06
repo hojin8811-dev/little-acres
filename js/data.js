@@ -81,6 +81,11 @@
         desc: '시작 자원 +25% · 모든 부대 병사 상한 +3' } },
   ];
 
+  /* v8 · 출정 구성 — 세력 대표 장수(기본) 외에 고를 수 있는 공용 시작 영웅.
+   *   세력 대표는 FACTIONS[].startHero, 자기 세력 장수는 officers 중 일반 영웅(officer 아님)이
+   *   후보에 먼저 오고, 그 뒤에 이 목록이 붙는다. (UI.startHeroCandidates) */
+  YD.START_HERO_COMMON = ['zhugeliang', 'huangzhong', 'machao', 'sunce', 'choseon'];
+
   /* ============================================================
    * 2-1. v7 · 유적 5곳 — 점령하면 세력 전체에 고유 버프
    *   buff.key 는 engine.relicBuff()가 모아 실제 계산에 넣는다.
@@ -129,24 +134,28 @@
     hp: 80, atk: 8, def: 0.28, range: 1, atkInterval: 1.05, move: 1, frontline: true,
     bonus: {}, weak: {}, resist: { bow: 0.30 },
     unlock: { barracks: 1 }, cost: { food: 8 },
+    pick: '원거리 피해 -30%',
     desc: '방패로 전열을 버틴다. 원거리 피해 30% 감소.' });
 
   unit({ id: 'spear', name: '창병', icon: '🔱', role: '기병 카운터', color: '#f2c14e',
     hp: 64, atk: 11, def: 0.14, range: 1, atkInterval: 1.0, move: 1,
     bonus: { cavalry: 0.40 }, weak: {}, resist: {},
     unlock: { barracks: 1 }, cost: { food: 7 },
+    pick: '기병에 +40%',
     desc: '긴 창으로 기병에 +40% 특효 피해.' });
 
   unit({ id: 'bow', name: '궁병', icon: '🏹', role: '원거리 딜러', color: '#8ee06a',
     hp: 46, atk: 10, def: 0.06, range: 2, atkInterval: 0.95, move: 1, firstStrike: 2.4,
     bonus: { shield: 0.15 }, weak: {}, resist: {},
     unlock: { barracks: 2 }, cost: { food: 8 },
+    pick: '사거리 2 · 선제',
     desc: '사거리 2칸. 교전 초반 2.4초 선제 사격.' });
 
   unit({ id: 'cavalry', name: '기병', icon: '🐎', role: '기동 습격', color: '#e8798a',
     hp: 58, atk: 13, def: 0.10, range: 1, atkInterval: 1.1, move: 2,
     bonus: { bow: 0.45 }, weak: { spear: 0.30 }, resist: {},
     unlock: { barracks: 3 }, cost: { food: 11, iron: 1 },
+    pick: '궁병 특효 · 창병 약',
     desc: '행군 속도 2배. 궁병에 +45%, 창병에 취약.' });
 
   /* ============================================================
@@ -310,8 +319,11 @@
     { id: 'armor', name: '방어구', affixes: ['guard', 'regen'] },
     { id: 'trinket', name: '장신구', affixes: ['rage', 'flat', 'guard'] },
   ];
+  /* v8 · 대장간 무기 이름 — 보물 '의천검'(YD.TREASURES uicheon)과 이름이 겹쳐
+   *   "제련했는데 보물함에는 미보유"로 보이던 혼동을 없앴다. '현철검'으로 교체.
+   *   세이브에 남은 옛 이름('의천검')은 문자열 그대로 표시되므로 호환에 문제없다. */
   YD.GEAR_NAMES = {
-    weapon: ['청룡언월도', '방천화극', '의천검', '장팔사모', '쌍고검', '대부', '철퇴', '궁'],
+    weapon: ['청룡언월도', '방천화극', '현철검', '장팔사모', '쌍고검', '대부', '철퇴', '궁'],
     armor: ['명광개', '수은갑', '호사투구', '칠중갑', '금린갑', '백은갑'],
     trinket: ['호부', '병서', '깃털 부채', '옥패', '군령기', '인수'],
   };

@@ -457,7 +457,9 @@
     const baseY = Math.round(H * 0.74);
     const frontGap = Math.max(14, W * 0.05);
     const frontL = W / 2 - frontGap, frontR = W / 2 + frontGap;
-    const US = Math.max(22, Math.min(46, Math.round(H * 0.30)));
+    const US = Math.max(28, Math.min(34, Math.round(H * 0.26)));   // v8 · 병사는 작고 아기자기하게(28~34px)
+    const HB = heroBox(US);
+    battle._sizes = { fieldH: H, soldier: US, cavalry: Math.round(US * 1.18), heroW: HB.w, heroH: HB.h };
 
     const approach = Math.min(1, t / 0.9);
     const ease = 1 - Math.pow(1 - approach, 2);
@@ -525,8 +527,8 @@
 
     // 영웅 (스킬 시 점프 → 내려치기)
     const saL = t - bf.skillAt[left], saR = t - bf.skillAt[right];
-    heroSprite(ctx, W * 0.09 + offLA * 0.3, baseY - 8, L.hero, L.color, t, 'a', flL, saL < 0.9 ? saL : -1);
-    heroSprite(ctx, W - W * 0.09 + offRA * 0.3, baseY - 8, R.hero, R.color, t, 'b', flR, saR < 0.9 ? saR : -1);
+    heroSprite(ctx, W * 0.09 + offLA * 0.3, baseY, L.hero, L.color, t, 'a', flL, saL < 0.9 ? saL : -1, US);
+    heroSprite(ctx, W - W * 0.09 + offRA * 0.3, baseY, R.hero, R.color, t, 'b', flR, saR < 0.9 ? saR : -1, US);
 
     // 대열
     formation(ctx, frontL - 18 + offLA, baseY, L, -1, nL, t, lungeL, atkL, flL, left, US, poseL);
@@ -727,45 +729,54 @@
     }
   }
 
-  function heroSprite(ctx, x, y, hero, color, t, side, flash, sa) {
+  /* v8 · 장수 크기 — 병사 US보다 1.35~1.4배 큰 꼬마 무장 */
+  function heroBox(US) {
+    const w = Math.max(44, Math.min(50, Math.round((US || 30) * 1.42)));
+    return { w, h: Math.round(w * 1.15) };
+  }
+
+  /* v8 · 장수 — 병사(28~34px)보다 한 체급 큰 꼬마 무장(가로 44~50 × 세로 51~55).
+   *   y는 발밑 지평선(baseY). 스프라이트 발끝(이미지 하단 91%)이 병사들과 같은 선에 닿는다. */
+  function heroSprite(ctx, x, y, hero, color, t, side, flash, sa, US) {
     if (!hero) return;
     const H = YD.HEROES.find(h => h.id === hero);
     if (!H) return;
     const im = getImg(H.sprite || H.portrait);
-    let bob = Math.sin(t * 3 + (side === 'a' ? 0 : 1)) * 1.4;
-    let weapon = 0;
+    const hb = heroBox(US);
+    const HW = hb.w, HH = hb.h;
+    let bob = Math.sin(t * 3 + (side === 'a' ? 0 : 1)) * Math.max(1, Math.round(HH * 0.025));
     if (sa != null && sa >= 0) {
       if (sa < 0.34) {                      // 기 모으기 — 점프 + 무기 치켜들기
         const k = sa / 0.34;
-        bob = -Math.sin(k * Math.PI) * 16 - 4;
-        weapon = k;
+        bob = -Math.sin(k * Math.PI) * HH * 0.30 - 4;
         ctx.strokeStyle = `rgba(255,230,150,${0.35 + 0.5 * Math.sin(sa * 30)})`;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y + 6, 16 + k * 10, 0, Math.PI * 2); ctx.stroke();
-        px(ctx, x + 12, y - 18 - k * 14, 2, 22 + k * 10, '#ffe6a2');
+        ctx.beginPath(); ctx.arc(x, y - HH * 0.10, HW * 0.36 + k * 10, 0, Math.PI * 2); ctx.stroke();
+        px(ctx, x + HW * 0.27, y - HH * 0.52 - k * HH * 0.30, 2, HH * 0.55 + k * HH * 0.25, '#ffe6a2');
       } else if (sa < 0.52) {               // 내려치기
         const k = (sa - 0.34) / 0.18;
-        bob = -10 + k * 14;
+        bob = -HH * 0.18 + k * HH * 0.26;
         ctx.fillStyle = `rgba(255,246,210,${0.55 * (1 - k)})`;
-        ctx.fillRect(x - 26, y - 26, 52, 52);
+        ctx.fillRect(x - HW * 0.62, y - HH * 0.70, HW * 1.24, HH * 1.02);
       }
     }
-    px(ctx, x - 11, y + 24, 22, 3, 'rgba(0,0,0,.35)');
-    const aura = ctx.createRadialGradient(x, y + 8, 2, x, y + 8, 20);
+    const top = Math.round(y - HH * 0.66 + bob);
+    px(ctx, x - HW * 0.30, y + HH * 0.22, HW * 0.60, Math.max(2, HH * 0.055), 'rgba(0,0,0,.35)');
+    const aura = ctx.createRadialGradient(x, y - HH * 0.16, 2, x, y - HH * 0.16, HW * 0.72);
     aura.addColorStop(0, alpha(color, 0.32)); aura.addColorStop(1, alpha(color, 0));
-    ctx.fillStyle = aura; ctx.fillRect(x - 20, y - 12, 40, 40);
+    ctx.fillStyle = aura; ctx.fillRect(x - HW * 0.75, y - HH * 0.82, HW * 1.5, HH * 1.1);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (im && im.complete && im.naturalWidth) {
-      ctx.drawImage(im, Math.round(x - 15), Math.round(y - 8 + bob), 30, 34);
+      ctx.drawImage(im, Math.round(x - HW / 2), top, HW, HH);
     } else {
-      px(ctx, x - 6, y + 4, 12, 16, color);
+      px(ctx, x - HW * 0.2, top + HH * 0.30, HW * 0.4, HH * 0.5, color);
     }
     ctx.restore();
-    px(ctx, x - 10, y + 27, 20, 2, color);
+    px(ctx, x - HW * 0.22, y + HH * 0.29, HW * 0.44, 2, color);
     if (flash > 0.2) {
-      ctx.fillStyle = `rgba(255,255,255,${flash * 0.16})`;
-      ctx.fillRect(x - 15, y - 8, 30, 34);
+      ctx.fillStyle = `rgba(255,255,255,${flash * 0.09})`;
+      ctx.fillRect(x - HW / 2, top, HW, HH);
     }
   }
 
@@ -774,7 +785,7 @@
     const U = YD.UNITS[S.unit] || {};
     const isCav = (U.move || 1) >= 2;
     const size = isCav ? Math.round(US * 1.18) : US;
-    const gap = Math.round(size * 0.55);
+    const gap = Math.round(size * 0.50);   // v8 · 병사끼리 촘촘하게
     const cols = 4;
     const rows = Math.min(2, Math.max(1, Math.ceil(n / cols)));
     for (let row = rows - 1; row >= 0; row--) {

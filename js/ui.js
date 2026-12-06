@@ -32,6 +32,8 @@
     drag: null,
     loopStarted: false,
     factionSel: 'p',
+    startUnit: 'shield',   // v8 · 타이틀에서 고른 1부대 병종
+    startHero: null,       // v8 · 타이틀에서 고른 시작 영웅 (null = 세력 대표)
     _captureOpen: false,
   };
   UI.ic = ICON;
@@ -86,6 +88,11 @@
     try {
       const v = localStorage.getItem('yj_faction_v1');
       if (YD.FACTIONS.some(f => f.id === v)) UI.factionSel = v;
+    } catch (e) { }
+    try {
+      const l = JSON.parse(localStorage.getItem('yj_loadout_v1') || 'null');
+      if (l && YD.UNITS[l.unit]) UI.startUnit = l.unit;
+      if (l && l.hero) UI.startHero = l.hero;
     } catch (e) { }
     UI.canvas = $('#map');
     UI.ctx = UI.canvas.getContext('2d');
@@ -161,7 +168,7 @@
     $('#btnNew').onclick = () => {
       const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
       const lord = YD.LORDS[f.lord] || {};
-      const go = () => { UI.game.newGame(undefined, UI.factionSel); UI.startGame(); UI.tutStart(); };
+      const go = () => { UI.game.newGame(undefined, UI.factionSel, UI.startLoadout()); UI.startGame(); UI.tutStart(); };
       if (UI.game.hasSave()) {
         UI.confirm('새로 시작할까요?', `${f.faction} · ${lord.name} (${f.place})로 시작합니다. 저장된 영지가 지워집니다.`, () => {
           UI.game.wipeSave(); go();
@@ -1235,10 +1242,19 @@
     const sq = g.activeSquad();
     if (!sq) return '<div class="hint">부대가 없습니다. 병영에서 부대를 모집하세요.</div>';
     const idx = s.squads.indexOf(sq);
+    const U = YD.UNITS[sq.unit];
     const cost = g.craftCost(), rcost = g.rerollCost();
+    // v8 · 부대 선택 칩 — 대장간 안에서 어느 부대 장비를 제련하는지 바로 바꾼다.
+    const chips = s.squads.map((x, i) => {
+      const xu = YD.UNITS[x.unit];
+      const n = Object.values(x.gear || {}).filter(Boolean).length;
+      return `<button class="sq-chip ${x === sq ? 'sel' : ''}" data-act="selsq" data-i="${i}" aria-pressed="${x === sq}">
+        <b>${i + 1}부대</b> ${xu.name}${n ? `<i>장비 ${n}</i>` : ''}</button>`;
+    }).join('');
     let html = `<div class="card">
       <div class="card-head">${ICON('hammer')} <b>대장간</b><span class="lv">Lv.${s.buildings.smithy.lv}</span></div>
-      <div class="card-desc">${YD.UNITS[sq.unit].name} 부대의 전용장비를 제련·리롤합니다. 대장간 Lv.4/7에서 칸이 늘어납니다.</div>
+      <div class="card-desc">${idx + 1}부대 ${U.name}의 전용장비를 제련·리롤합니다. <b>부대 전용장비는 제련하면 그 부대에 바로 장착됩니다.</b> 대장간 Lv.4/7에서 칸이 늘어납니다.</div>
+      <div class="sq-chips">${chips}</div>
       <div class="cost"><span>제련 ${ICON('iron')} ${cost.iron}</span><span>리롤 ${ICON('iron')} ${rcost.iron}</span></div>
     </div>`;
 
@@ -1251,8 +1267,8 @@
         return;
       }
       html += `<div class="card">
-        <div class="card-head">${slot.name}<span class="lv">${gear ? '제련됨' : '비어 있음'}</span></div>
-        <div class="card-desc">${gear ? UI.affixIcon(YD.affixById(gear.affix)) + ' ' + esc(g.equipText(gear)) : '옵션을 뽑아 장비를 만드세요.'}</div>
+        <div class="card-head">${slot.name}<span class="lv ${gear ? 'gear-on' : ''}" id="gearState-${slot.id}">${gear ? `${U.name} 장착 중` : '비어 있음'}</span></div>
+        <div class="card-desc">${gear ? UI.affixIcon(YD.affixById(gear.affix)) + ' ' + esc(g.equipText(gear)) + ` <span class="gl-note">${idx + 1}부대 ${U.name} 착용</span>` : `옵션을 뽑아 장비를 만드세요. 제련하면 ${idx + 1}부대 ${U.name}에 바로 장착됩니다.`}</div>
         <div class="sq-btns">
           <button class="btn ${gear ? 'btn-ghost' : 'btn-primary'} btn-sm" data-act="craft" data-slot="${slot.id}" id="btnCraft-${slot.id}">${gear ? '다시 제련' : '제련'} (${ICON('iron')}${cost.iron})</button>
           ${gear ? `<button class="btn btn-ghost btn-sm" data-act="reroll" data-slot="${slot.id}" id="btnReroll-${slot.id}">리롤 (${ICON('iron')}${rcost.iron})</button>` : ''}
@@ -1496,7 +1512,7 @@
     $('#mxCodex').onclick = () => UI.showCodex();
     $('#mxSave').onclick = () => { g.save(); UI.toast('저장했습니다'); UI.closeModal(); };
     $('#mxNew').onclick = () => {
-      UI.confirm('새 게임을 시작할까요?', '현재 영지 저장이 지워집니다.', () => { const fid = g.s ? g.s.factionId : UI.factionSel; g.wipeSave(); g.newGame(undefined, fid); UI.startGame(); });
+      UI.confirm('새 게임을 시작할까요?', '현재 영지 저장이 지워집니다.', () => { const fid = g.s ? g.s.factionId : UI.factionSel; const lo = UI.currentLoadout(); g.wipeSave(); g.newGame(undefined, fid, lo); UI.startGame(); });
     };
   };
 
@@ -1614,7 +1630,7 @@
     $('#mxStay').onclick = UI.closeModal;
     $('#mxShop').onclick = () => UI.showShop();
     $('#mxCodex').onclick = () => UI.showCodex();
-    $('#mxRestart').onclick = () => { const fid = UI.game.s ? UI.game.s.factionId : UI.factionSel; UI.closeModal(); UI.game.wipeSave(); UI.game.newGame(undefined, fid); UI.startGame(); };
+    $('#mxRestart').onclick = () => { const fid = UI.game.s ? UI.game.s.factionId : UI.factionSel; const lo = UI.currentLoadout(); UI.closeModal(); UI.game.wipeSave(); UI.game.newGame(undefined, fid, lo); UI.startGame(); };
   };
 
   /* ================= 전투 카드 ================= */
@@ -2739,20 +2755,104 @@
     });
   };
 
+  /* ================= v8 · 출정 구성 (초기 병종 · 시작 영웅) ================= */
+  UI.startHeroCandidates = function (fid) {
+    const f = YD.FACTIONS.find(x => x.id === (fid || UI.factionSel)) || YD.FACTIONS[0];
+    const ids = [];
+    const push = id => {
+      const h = YD.HEROES.find(x => x.id === id);
+      if (h && !ids.includes(h.id)) ids.push(h.id);
+    };
+    push(f.startHero);                                    // 세력 대표가 기본
+    (f.officers || []).forEach(id => { const h = YD.HEROES.find(x => x.id === id); if (h && !h.officer) push(id); });
+    (YD.START_HERO_COMMON || []).forEach(push);            // 다른 세력·공용 장수
+    return ids.map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
+  };
+  UI.startLoadout = function () {
+    const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
+    const cands = UI.startHeroCandidates(f.id);
+    const hero = cands.some(h => h.id === UI.startHero) ? UI.startHero : (f.startHero || (cands[0] || {}).id || null);
+    const unit = YD.UNITS[UI.startUnit] ? UI.startUnit : 'shield';
+    return { unit, hero };
+  };
+  /* 게임 중 새 게임/재시작 — 지금 1부대의 병종·영웅을 그대로 이어 간다 */
+  UI.currentLoadout = function () {
+    const sq = UI.game && UI.game.s && UI.game.s.squads && UI.game.s.squads[0];
+    if (!sq) return UI.startLoadout();
+    return { unit: sq.unit, hero: sq.hero || UI.startLoadout().hero };
+  };
+  UI.setLoadout = function (opts) {
+    if (opts && YD.UNITS[opts.unit]) UI.startUnit = opts.unit;
+    if (opts && opts.hero !== undefined) UI.startHero = opts.hero;
+    if (opts && opts.faction) UI.pickFaction(opts.faction);
+    UI.saveLoadout();
+    UI.renderTitleLoadout();
+    return UI.startLoadout();
+  };
+  UI.saveLoadout = function () {
+    try { localStorage.setItem('yj_loadout_v1', JSON.stringify({ unit: UI.startUnit, hero: UI.startHero })); } catch (e) { }
+  };
+  UI.renderTitleLoadout = function () {
+    const uEl = $('#titleUnits'), hEl = $('#titleHeroes');
+    if (!uEl || !hEl) return;
+    const cur = UI.startLoadout();
+    uEl.innerHTML = YD.unitList().map(U => `<button type="button" class="unit-pick ${cur.unit === U.id ? 'sel' : ''}"
+        data-unit-pick="${U.id}" aria-pressed="${cur.unit === U.id}" title="${esc(U.name + ' — ' + U.desc)}">
+        <span class="up-ic">${UI.unitIcon(U.id)}</span><span class="up-n">${esc(U.name)}</span>
+        <span class="up-r">${esc(U.role)}</span><span class="up-x">${esc(U.pick || '')}</span></button>`).join('');
+    hEl.innerHTML = UI.startHeroCandidates().map(h => {
+      const U = YD.UNITS[h.unit] || {};
+      const sk = h.active ? h.active.name : '';
+      const tip = [h.name, U.name, sk, h.active && h.active.desc].filter(Boolean).join(' · ');
+      return `<button type="button" class="hero-pick ${cur.hero === h.id ? 'sel' : ''}" data-hero-pick="${h.id}"
+        aria-pressed="${cur.hero === h.id}" title="${esc(tip)}">
+        <img src="${h.portrait}" alt="${esc(h.name)}">
+        <span class="hp-n">${esc(h.name)}</span><span class="hp-u">${esc(U.name || '')}</span><span class="hp-a">${esc(sk)}</span></button>`;
+    }).join('');
+    const sum = $('#titleLoadSummary');
+    if (sum) {
+      const U = YD.UNITS[cur.unit] || {};
+      const H = YD.HEROES.find(h => h.id === cur.hero);
+      sum.textContent = `1부대 ${U.name || '방패병'}${H ? ' · ' + H.name : ''}`;
+    }
+    uEl.querySelectorAll('[data-unit-pick]').forEach(x => { x.onclick = () => UI.pickStartUnit(x.dataset.unitPick); });
+    hEl.querySelectorAll('[data-hero-pick]').forEach(x => { x.onclick = () => UI.pickStartHero(x.dataset.heroPick); });
+  };
+  UI.pickStartUnit = function (id) {
+    if (!YD.UNITS[id]) return;
+    UI.startUnit = id;
+    UI.saveLoadout();
+    YJSfx.play('click');
+    UI.renderTitleLoadout();
+  };
+  UI.pickStartHero = function (id) {
+    if (!UI.startHeroCandidates().some(h => h.id === id)) return;
+    UI.startHero = id;
+    UI.saveLoadout();
+    YJSfx.play('click');
+    const h = YD.HEROES.find(x => x.id === id);
+    const s1 = $('#artSide1');
+    if (h && s1) { s1.src = h.sprite || h.portrait; s1.alt = h.name; }
+    UI.renderTitleLoadout();
+  };
+
   UI.pickFaction = function (id) {
     if (!YD.FACTIONS.some(f => f.id === id)) return;
     if (UI.factionSel === id) return;
     UI.factionSel = id;
     try { localStorage.setItem('yj_faction_v1', id); } catch (e) { }
     YJSfx.play('click');
+    if (!UI.startHeroCandidates(id).some(h => h.id === UI.startHero)) UI.startHero = null;
     UI.applyFactionSkin();
     UI.renderTitleLords();
+    UI.renderTitleLoadout();
   };
 
   UI.applyFactionSkin = function () {
     const f = YD.FACTIONS.find(x => x.id === UI.factionSel) || YD.FACTIONS[0];
     const lord = YD.LORDS[f.lord] || {};
-    const hero = YD.HEROES.find(h => h.id === f.startHero) || YD.HEROES[0];
+    const hero = (UI.startLoadout ? YD.HEROES.find(h => h.id === UI.startLoadout().hero) : null)
+      || YD.HEROES.find(h => h.id === f.startHero) || YD.HEROES[0];
     const offs = (f.officers || []).map(id => YD.HEROES.find(h => h.id === id)).filter(Boolean);
     const main = $('#artMain');
     if (main) { main.src = lord.sprite || lord.portrait; main.alt = lord.name; }
@@ -2775,6 +2875,7 @@
 
   UI.updateTitle = function () {
     UI.renderTitleLords();
+    UI.renderTitleLoadout();
     UI.applyFactionSkin();
     const g = UI.game;
     const info = g.saveInfo();
