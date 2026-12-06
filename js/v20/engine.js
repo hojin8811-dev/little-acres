@@ -1103,6 +1103,11 @@
     s.hornCount++;
     const me = s.squads.find(q => q.side === 'p' && q.state !== 'dead');
     if (me) fx({ type: 'horn', x: me.x, y: me.y, life: 1.3, color: '#ffd166' });
+    /* 지도 전체에 금빛 파동 — 아군 부대마다 큰 물결 */
+    s.squads.forEach(q => {
+      if (q.side !== 'p' || q.state === 'dead') return;
+      fx({ type: 'horn', x: q.x, y: q.y, life: 1.5, color: '#ffd166' });
+    });
     addLog('🥁 군주 호령! 모든 부대 공격·행군·사기 상승', 'horn');
     sfx('victory');
     emit('horn', {});
@@ -1213,7 +1218,7 @@
       const f = s.fx[i];
       f.life -= dt;
       if (f.type === 'dmg') f.y -= dt * 14;
-      if (f.type === 'ring' || f.type === 'horn') f.r = (f.r || 0) + dt * 220;
+      if (f.type === 'ring' || f.type === 'horn') f.r = (f.r || 0) + dt * (f.type === 'horn' ? 760 : 220);
       if (f.life <= 0) s.fx.splice(i, 1);
     }
     if (s.cutin) { s.cutin.t += dt; if (s.cutin.t > s.cutin.life) s.cutin = null; }
