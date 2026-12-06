@@ -1,4 +1,4 @@
-/*! 삼국지 꼬마 영지전 v11 — 서비스 워커 (오프라인 캐시) */
+/*! 삼국지 꼬마 영지전 v12 — 서비스 워커 (오프라인 캐시) */
 const CACHE = 'yj-v12';
 const ASSETS = [
   './', './index.html', './css/style.css?v=12',
