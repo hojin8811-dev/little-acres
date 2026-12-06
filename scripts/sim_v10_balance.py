@@ -339,7 +339,7 @@ def summarize(runs):
 
 def write_md(s, args):
     lines = []
-    lines.append('# v7 밸런스 시뮬레이션 결과 (유적 쟁탈전)\n')
+    lines.append('# v10 밸런스 시뮬레이션 결과 (자동 책략 · 난이도 완화)\n')
     lines.append(f'- 실행: {s["runs"]}판 (세력 × {args.seeds}시드 × {args.minutes}분, 같은 봇이 플레이어 좌석을 플레이)')
     lines.append(f'- 30분 시점 세력 포인트 편차: **{s["spread"]:.1%}** · 15분 시점 편차: {s["spread15"]:.1%}')
     lines.append('- `우승/패배/시간`은 각 판이 어떻게 끝났는지(유적 3개 · 유적 Lv.10 · 본진 함락 · 60분 결산)\n')
