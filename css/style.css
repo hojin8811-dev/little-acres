@@ -1334,3 +1334,33 @@ body[data-season="winter"] .season-icon{color:#9fdcff}
   .rules-grid{grid-template-columns:1fr}
   .goal-btn{height:24px;padding:0 6px;font-size:9.5px}
 }
+
+/* ===================== v11 · 전투 팝업 간소화 · 미니 교전 배지 ===================== */
+#battleMiniBar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:7;
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 5px 0 8px;max-width:calc(100% - 14px);
+  border-radius:13px;border:1px solid #a9812f;color:#ffe9b0;font-family:inherit;font-size:10.5px;line-height:1;
+  background:linear-gradient(#3a2810f5,#1c1206f5);cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,226,160,.18);transition:top .16s ease}
+#battleMiniBar[hidden]{display:none}
+#battleMiniBar:active{transform:translateX(-50%) translateY(1px)}
+#battleMiniBar .bmb-ic{display:inline-flex;width:13px;height:13px;flex:0 0 auto;color:#ffcf6a}
+#battleMiniBar .bmb-ic .ic{width:13px;height:13px}
+#battleMiniBar .bmb-title{font-weight:700;color:#ffe9b0;white-space:nowrap}
+#battleMiniBar .bmb-who{color:#d9c9a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}
+#battleMiniBar .bmb-hp{width:24px;height:3px;flex:0 0 auto;border-radius:2px;background:#120c06;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+#battleMiniBar .bmb-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fb46f,#9be86a);
+  transition:width .12s linear}
+#battleMiniBar .bmb-hp.foe i{background:linear-gradient(90deg,#c93d36,#ff8a6a)}
+#battleMiniBar .bmb-go{flex:0 0 auto;padding:3px 6px;border-radius:9px;font-weight:700;font-size:9.5px;
+  color:#2b1c06;background:linear-gradient(#ffe6a2,#e8c86a)}
+#battleMiniBar.done{border-color:#b9d98a}
+#battleMiniBar.done .bmb-title{color:#c8ffb0}
+#battleMiniBar.done .bmb-go{background:linear-gradient(#dff2b8,#a9d478)}
+#mapWrap.alarm-on #battleMiniBar{top:38px}
+#mapWrap.tut-on #battleMiniBar{top:calc(var(--tutH, 130px) + 4px)}
+@media (max-width:420px){
+  #battleMiniBar{font-size:10px;height:24px;padding:0 4px 0 7px;gap:4px}
+  #battleMiniBar .bmb-who{max-width:96px}
+  #battleMiniBar .bmb-hp{width:20px}
+}

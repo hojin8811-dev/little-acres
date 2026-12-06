@@ -1,0 +1,517 @@
+[
+ {
+  "name": "A1 5세력 × 24명 = 120명",
+  "ok": true,
+  "detail": "{'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}"
+ },
+ {
+  "name": "A2 세력마다 R8 · SR10 · LR6",
+  "ok": true,
+  "detail": "{'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}"
+ },
+ {
+  "name": "A3 영웅 id 중복 0 · 세력/등급 값 정상",
+  "ok": true,
+  "detail": "{'total': 120, 'per': {'shu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wei': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'wu': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'dong': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}, 'yuan': {'all': 24, 'rare': 8, 'sr': 10, 'legend': 6}}, 'dup': 0, 'badFac': 0, 'badRar': 0, 'portraits': 0, 'units': ['bow', 'bow', 'cavalry', 'cavalry', 'shield"
+ },
+ {
+  "name": "A4 시작 영웅 8명 병종 균형(방패2·창2·궁2·기2)",
+  "ok": true,
+  "detail": "['bow', 'bow', 'cavalry', 'cavalry', 'shield', 'shield', 'spear', 'spear']"
+ },
+ {
+  "name": "A5 초상화 120/120 (빈 값 0)",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "A6 초상화 120장 실제 로드(깨짐 0)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "A7 신규 영웅 SVG 배지 자동 생성",
+  "ok": true,
+  "detail": "96 badges"
+ },
+ {
+  "name": "A8 등급 라벨 R/SR/LR",
+  "ok": true,
+  "detail": "['R', 'SR', 'LR']"
+ },
+ {
+  "name": "B1 촉 시작 후보 = 레어 8명",
+  "ok": true,
+  "detail": "['gwanheung:rare', 'yohwa:rare', 'noedong:rare', 'wangping:rare', 'oui:rare', 'masok:rare', 'jangik:rare', 'madae:rare']"
+ },
+ {
+  "name": "B2 5세력 모두 레어 8명 후보",
+  "ok": true,
+  "detail": "{'shu': ['관흥:rare', '요화:rare', '뇌동:rare', '왕평:rare', '오의:rare', '마속:rare', '장억:rare', '마대:rare'], 'wei': ['악진:rare', '조홍:rare', '조인:rare', '이전:rare', '우금:rare', '조휴:rare', '방덕:rare', '조창:rare'], 'wu': ['한당:rare', '정보:rare', '주연:rare', '서성:rare', '정봉:rare', '반장:rare', '능통:rare', '장흠:rare'], 'dong': ['장제:rare', '하의:rare', '우보:rare', '이숙:rare', '호진:rare', '송헌:rare', '장횡:rare', '양봉:rare'], 'yuan': ['곽"
+ },
+ {
+  "name": "B3 타이틀 출정 구성 요약에 레어 8인 표시",
+  "ok": true,
+  "detail": "레어 8인 중 1인 · 1부대 방패병 · 관흥"
+ },
+ {
+  "name": "B4 390×844 타이틀 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "B5 시작 영웅 탭 선택(요화)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B6 고른 레어 영웅으로 시작 · 1부대 자동 OFF",
+  "ok": true,
+  "detail": "{'hero': 'yohwa', 'auto': False, 'unit': 'shield', 'rar': 'rare', 'pool': 16}"
+ },
+ {
+  "name": "B7 시작 모집 풀 = 같은 세력 SR/LR 16",
+  "ok": true,
+  "detail": "16"
+ },
+ {
+  "name": "B8 1280×800 타이틀 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "C1 영웅 탭 = 내 세력 24명 · 세력 칩 5",
+  "ok": true,
+  "detail": "24"
+ },
+ {
+  "name": "C2 R 배지 · SR/LR 확률 문구",
+  "ok": true,
+  "detail": "['R', 'SR', 'LR']"
+ },
+ {
+  "name": "C3 영웅 탭 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "C4 모집 6회 모두 SR/LR · 내 세력 · 중복 0",
+  "ok": true,
+  "detail": "[{'id': 'guanyu', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'beopjeong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'machao', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'bangtong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'zhaoyun', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'jangwan', 'rar': 'sr', 'fac': 'shu', 'dup': False}]"
+ },
+ {
+  "name": "C5 모집할수록 풀이 줄고 보유가 는다",
+  "ok": true,
+  "detail": "{'total': 10, 'own': 10, 'cross': False, 'sr': 7, 'lr': 3}"
+ },
+ {
+  "name": "C6 모집 버튼 → 등급 연출 모달",
+  "ok": true,
+  "detail": "{'open': True, 'txt': ' 슈퍼레어 SR 마량 촉 · 백미의 모사 · 궁병 패시브 — 분노 충전 +28% 분노 스킬 — 백미의 지략: 체력 28% 회복 눈썹이 흰 다섯 형제 중 가장 뛰어난 참모. 빈 부대가 없어 대기 중 — [부대] 탭에서 배치하세요. 확인 ', 'grade': '슈퍼레어 SR'}"
+ },
+ {
+  "name": "C7 세력 16명 완성 → 타 세력 SR/LR 풀로 확장",
+  "ok": true,
+  "detail": "{'total': 64, 'own': 0, 'cross': True, 'sr': 40, 'lr': 24}"
+ },
+ {
+  "name": "C8 도감 전체 120명 · 세력 필터",
+  "ok": true,
+  "detail": "{'tiles': 120, 'facs': 6}"
+ },
+ {
+  "name": "C9 도감 위 세력 24명 필터",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C10 도감 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "D1 1부대 수동 · 맵 칩/부대 카드 버튼 존재",
+  "ok": true,
+  "detail": "{'squads': [{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}], 'chips': 1, 'army': 1}"
+ },
+ {
+  "name": "D2 새 2부대는 자동 기본",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': True, 'state': 'idle', 'count': 10, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "D3 자동 부대가 3~4초 안에 인접 땅으로 출진",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': True, 'state': 'march', 'count': 10, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "D4 수동 1부대는 가만히 있음",
+  "ok": true,
+  "detail": "{'i': 0, 'auto': False, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}"
+ },
+ {
+  "name": "D5 자동 후보에 본진·내 땅 없음",
+  "ok": true,
+  "detail": "[{'x': 2, 'y': 11, 'score': 18.205231388329977, 'ratio': 3.451388888888889}, {'x': 4, 'y': 11, 'score': 18.205231388329977, 'ratio': 3.451388888888889}]"
+ },
+ {
+  "name": "D6 병력 4명 미만이면 출진하지 않음",
+  "ok": true,
+  "detail": "{'count': 3, 'state': 'idle', 'march': False, 'x': 3, 'y': 10, 'before': {'x': 3, 'y': 10}}"
+ },
+ {
+  "name": "D7 식량이 부족하면 출진하지 않음",
+  "ok": true,
+  "detail": "{'state': 'idle', 'march': False}"
+ },
+ {
+  "name": "D8 적 행군이 오면 그 땅으로 우선 수비 주둔",
+  "ok": true,
+  "detail": "{'march': {'from': {'x': 3, 'y': 10}, 'to': {'x': 4, 'y': 10}, 't': 0, 'dur': 2.0250000000000004, 'defend': True}, 'state': 'march', 'target': {'x': 4, 'y': 10}}"
+ },
+ {
+  "name": "D9 맵 부대 칩 1탭으로 자동/수동 전환",
+  "ok": true,
+  "detail": "{'before': True, 'after': False}"
+ },
+ {
+  "name": "D10 세이브/로드에 자동 상태 유지",
+  "ok": true,
+  "detail": "[{'i': 0, 'auto': True, 'state': 'idle', 'count': 12, 'unit': 'shield', 'hero': 'gwanheung'}, {'i': 1, 'auto': False, 'state': 'march', 'count': 12, 'unit': 'spear', 'hero': None}]"
+ },
+ {
+  "name": "E1 5세력 모두 레어 영웅으로 시작 · AI 4세력",
+  "ok": true,
+  "detail": "[{'id': 'p', 'fac': '촉', 'owner': 'p', 'ai': 4, 'hero': 'gwanheung', 'hfac': 'shu', 'hrar': 'rare', 'auto': False}, {'id': 'wei', 'fac': '위', 'owner': 'p', 'ai': 4, 'hero': 'akjin', 'hfac': 'wei', 'hrar': 'rare', 'auto': False}, {'id': 'wu', 'fac': '오', 'owner': 'p', 'ai': 4, 'hero': 'handang', 'hfac': 'wu', 'hrar': 'rare', 'auto': False}, {'id': 'dong', 'fac': '동탁군', 'owner': 'p', 'ai': 4, 'hero'"
+ },
+ {
+  "name": "E2 세력과 시작 영웅 세력 일치",
+  "ok": true,
+  "detail": "[('p', 'shu'), ('wei', 'wei'), ('wu', 'wu'), ('dong', 'dong'), ('yuan', 'yuan')]"
+ },
+ {
+  "name": "E3 실제 전투 카드 좌표 정상",
+  "ok": true,
+  "detail": "[{'ok': True, 'near': {'x': 18, 'y': 3}, 'battle': True, 'x': 18, 'y': 3}, '(18,3)']"
+ },
+ {
+  "name": "E4 좌표 없는 전투에서 (undefined,undefined) 0",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "E5 전투 카드에 내 영웅 등급 배지",
+  "ok": true,
+  "detail": "{'sh': False, 'tx': '레어 R'}"
+ },
+ {
+  "name": "E6 저장/불러오기",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "E7 1280×800 게임 화면 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "G1 자동 책략 기본 ON · 전투 카드 [자동] 버튼(라벨 자동) · 세이브 포함",
+  "ok": true,
+  "detail": "{'on': True, 'save': True, 'btn': True, 'lbl': '자동', 'pressed': 'true'}"
+ },
+ {
+  "name": "G2 개전 0.8초 이전에는 자동 발동하지 않음",
+  "ok": true,
+  "detail": "{'x': 4, 'y': 9, 't0': 0.5, 'before': 0, 'after': 0}"
+ },
+ {
+  "name": "G3 READY가 되면 자동으로 책략 발동 · 로그 남김",
+  "ok": true,
+  "detail": "{'before': 0, 'after': 1, 'id': 'oath', 'mine': 'oath', 'ready': 'cd', 'log': ['👑 자동 책략 · 도원결의 발동!'], 'tlLog': ['군주 책략 · 도원결의! 공격력 +25% · 전열 체력 +67 · 받는 피해 -20%']}"
+ },
+ {
+  "name": "G4 발동 직후엔 쿨타임(READY 아님)",
+  "ok": true,
+  "detail": "cd"
+ },
+ {
+  "name": "G5 쿨타임 중엔 자동 발동 없음 · 끝나면 다시 발동",
+  "ok": true,
+  "detail": "{'n1': 1, 'mid': 1, 'after': 2, 'cd': 9, 'readyAt': 21}"
+ },
+ {
+  "name": "G6 적이 거의 끝났으면 자동 발동을 아낀다(자폭 방지)",
+  "ok": true,
+  "detail": "{'n0': 0, 'after': 0, 'floor': 0.22}"
+ },
+ {
+  "name": "G7 자동 OFF면 발동하지 않음 (직접 누를 수는 있음)",
+  "ok": true,
+  "detail": "{'on': False, 'n0': 0, 'n1': 0, 'ready': 'ready'}"
+ },
+ {
+  "name": "G8 [자동] 버튼 1탭으로 ON/OFF (라벨 자동↔수동)",
+  "ok": true,
+  "detail": "[{'txt': '수동', 'cls': 'strat-auto'}, {'txt': '자동', 'cls': 'strat-auto on', 'on': True}, {'txt': '수동', 'on': False}]"
+ },
+ {
+  "name": "G9 세이브/로드 유지 · 옛 세이브는 기본 ON",
+  "ok": true,
+  "detail": "{'off': False, 'legacy': True, 'back': True}"
+ },
+ {
+  "name": "H1 적 일반 영지 수비 = 4 + lv×2.2 + min(24,pw×0.32) + min(24,영지×0.42)",
+  "ok": true,
+  "detail": "{'x': 3, 'y': 9, 'lv': 1, 'pw': 6, 'own': 5, 'count': 10, 'level': 1, 'exp': 10, 'old': 16, 'expLevel': 1}"
+ },
+ {
+  "name": "H2 같은 상태의 v9 수비(6+lv×3.2+45+55)보다 얇다",
+  "ok": true,
+  "detail": "{'x': 3, 'y': 9, 'lv': 1, 'pw': 6, 'own': 5, 'count': 10, 'level': 1, 'exp': 10, 'old': 16, 'expLevel': 1}"
+ },
+ {
+  "name": "H3 중립 유적 수호군 = 16 + rl×7 + min(24, clock/75) · 레벨 ≤ 4",
+  "ok": true,
+  "detail": "[{'x': 10, 'y': 7, 'rl': 1, 'count': 35, 'level': 2, 'exp': 35, 'expLevel': 2, 'guardian': True}, {'x': 7, 'y': 10, 'rl': 1, 'count': 35, 'level': 2, 'exp': 35, 'expLevel': 2, 'guardian': True}, {'x': 10, 'y': 10, 'rl': 2, 'count': 42, 'level': 3, 'exp': 42, 'expLevel': 3, 'guardian': True}]"
+ },
+ {
+  "name": "H4 중립 유적 수호군이 v9(30+rl×12+50)보다 얇다",
+  "ok": true,
+  "detail": "[35, 35, 42, 35, 35]"
+ },
+ {
+  "name": "H5 적 본진 수비 = max(52, 20 + min(38,pw×0.55) + min(45,clock/40) + min(30,병력×0.2)) · 레벨 2~4",
+  "ok": true,
+  "detail": "{'pw': 6, 'foeArmy': 12, 'count': 56, 'level': 2, 'raw': 56, 'expCount': 56, 'expLevel': 2, 'commander': False}"
+ },
+ {
+  "name": "H6 적 본진이 v9 최소 130보다 훨씬 얇다(2부대 공성 가능)",
+  "ok": true,
+  "detail": "{'pw': 6, 'foeArmy': 12, 'count': 56, 'level': 2, 'raw': 56, 'expCount': 56, 'expLevel': 2, 'commander': False}"
+ },
+ {
+  "name": "H7 AI 일반 행군 상한 34 · 유적 원정 상한 56",
+  "ok": true,
+  "detail": "{'normal': 34, 'relic': 56, 'low': 5, 'cap': 34, 'relicCap': 56, 'startPower': 6, 'base': 5, 'mul': 0.3}"
+ },
+ {
+  "name": "H8 AI 초반 세팅(시작 세력력 6 · 병력 base 5 · mul 0.30)",
+  "ok": true,
+  "detail": "{'normal': 34, 'relic': 56, 'low': 5, 'cap': 34, 'relicCap': 56, 'startPower': 6, 'base': 5, 'mul': 0.3}"
+ },
+ {
+  "name": "H9 AI 행군이 3천 명 규모가 아니다(최대 56명)",
+  "ok": true,
+  "detail": "{'normal': 34, 'relic': 56, 'low': 5, 'cap': 34, 'relicCap': 56, 'startPower': 6, 'base': 5, 'mul': 0.3}"
+ },
+ {
+  "name": "H10 5세력 30분 편차 55% 이내 (v9 78% → v10 32.5~51.6%)",
+  "ok": true,
+  "detail": "{'spread': 0.325, 'runs': 45}"
+ },
+ {
+  "name": "H11 5세력 모두 30분 1위 경험(플레이 가능)",
+  "ok": true,
+  "detail": "[('촉', 9), ('위', 9), ('오', 9), ('동탁', 9), ('원소', 9)]"
+ },
+ {
+  "name": "H12 최하위 1세력을 뺀 4세력 편차 30% 이내",
+  "ok": true,
+  "detail": "{'rest_spread': 0.281, 'top': 18271.1, 'low': 13307.7}"
+ },
+ {
+  "name": "I1 상단 HUD 메뉴 바로 옆 [규칙] 버튼(같은 줄)",
+  "ok": true,
+  "detail": "{'txt': '규칙', 'vis': True, 'next': True, 'sameRow': True, 'gap': 4, 'inHud': True}"
+ },
+ {
+  "name": "I2 규칙 모달 = 4블록 카드",
+  "ok": true,
+  "detail": "{'cards': 4, 'grid': 1, 'win': '승리 조건 겨울에 유적 3개를 4분 지키기또는적 본진 전멸 그 밖에 — 유적 1개를 Lv.10까지 · 겨울 결산 1위', 'h': 658, 'w': 368, 'scrollH': 731, 'clientH': 654}"
+ },
+ {
+  "name": "I3 맨 위 승리 조건에 \"유적 3개\" · \"적 본진 전멸\"",
+  "ok": true,
+  "detail": "승리 조건 겨울에 유적 3개를 4분 지키기또는적 본진 전멸 그 밖에 — 유적 1개를 Lv.10까지 · 겨울 결산 1위"
+ },
+ {
+  "name": "I4 블록 제목 = 사계절 · 전투 상성 · 알아서 · 영웅/대장간/보물",
+  "ok": true,
+  "detail": "['사계절 60분', '전투 상성', '알아서 하는 것', '영웅 · 대장간 · 보물']"
+ },
+ {
+  "name": "I5 390×844 규칙 모달 화면 안 · 가로 넘침 0",
+  "ok": true,
+  "detail": "{'top': 93, 'bottom': 751, 'vh': 844, 'overflowX': 0, 'w': 368, 'strict': 0}"
+ },
+ {
+  "name": "I6 규칙 모달 열어도 게임 화면 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "I7 접힌 상세(세력 특전·계절·조작) 펼침 · 넘침 0",
+  "ok": true,
+  "detail": "{'li': 10, 'overflowX': 0}"
+ },
+ {
+  "name": "I8 튜토리얼 1단계 첫 줄에 승리 조건(굵게)",
+  "ok": true,
+  "detail": "겨울에 유적 3개를 4분 지키거나, 적 본진을 부수면 이깁니다."
+ },
+ {
+  "name": "I9 튜토리얼이 규칙 모달에서 다시 열림",
+  "ok": true,
+  "detail": "겨울에 유적 3개를 4분 지키거나, 적 본진을 부수면 이깁니다. 먼저 내 영지와 맞닿은 타일을 탭 → [출진"
+ },
+ {
+  "name": "I10 메뉴에서도 자동 발동 1탭 전환",
+  "ok": true,
+  "detail": "{'before': True, 'after': False, 'label': True}"
+ },
+ {
+  "name": "I11 1280×800 규칙 카드 2열 · 화면 안 · 넘침 0",
+  "ok": true,
+  "detail": "{'cols': 2, 'w': 438, 'top': 88, 'bottom': 712, 'vh': 800, 'overflowX': 0, 'cards': 4}"
+ },
+ {
+  "name": "J1 타일 카드에 \"병력 n명 : m명\"이 전투력보다 먼저",
+  "ok": true,
+  "detail": "{'txt': '병력 12명 : 5명 우세전투력 493 : 179', 'def': '수비 5명 · 창병', 'mine': 12, 'foe': 5}"
+ },
+ {
+  "name": "J2 타일 수비 표기에도 명 단위",
+  "ok": true,
+  "detail": "수비 5명 · 창병"
+ },
+ {
+  "name": "J3 전투 카드 병력이 \"n명\" (HP 합계 숫자 아님)",
+  "ok": true,
+  "detail": "{'a': '12명', 'b': '5명', 'slash': 0, 'soldierLog': 3, 'countA': 12, 'countB': 5}"
+ },
+ {
+  "name": "J4 전투 로그에 HP \"/\" 표기 없이 병력 명 표기",
+  "ok": true,
+  "detail": "{'a': '12명', 'b': '5명', 'slash': 0, 'soldierLog': 3, 'countA': 12, 'countB': 5}"
+ },
+ {
+  "name": "M1 간소화 기본 ON · 세이브 포함 · ☰ 메뉴에 스위치 ON",
+  "ok": true,
+  "detail": "{'on': True, 'save': True, 'menu': True, 'menuOn': True, 'menuTxt': '전투 팝업 간소화 켜짐 — 일반 교전은 지도 위 미니 배지로만'}"
+ },
+ {
+  "name": "M2 일반 영지 교전 — 큰 전투 카드 자동 노출 0 · 미니 배지 노출 · 다른 탭에서도 동작",
+  "ok": true,
+  "detail": "{'id': 1, 'kind': 'player', 'tile': 'farm', 'quiet': True, 'important': False, 'card': False, 'mini': True, 'miniTxt': '교전 중 1부대 vs 둔전 보기', 'tab': 'army'}"
+ },
+ {
+  "name": "M3 미니 배지가 390×844 화면 안 · HP 바 2줄 · 넘침 0",
+  "ok": true,
+  "detail": "{'hidden': False, 'x': 94, 'right': 296, 'y': 117, 'w': 202, 'vw': 390, 'vh': 844, 'hp': ['100%', '100%'], 'overflow': 0}"
+ },
+ {
+  "name": "M4 지도 위 교전 타일에 데미지 숫자 연출(팝업 없이)",
+  "ok": true,
+  "detail": "{'moved': 0.8, 'nums': 2, 'sample': '-1', 'card': False, 'mini': True}"
+ },
+ {
+  "name": "M5 미니 배지 탭 → 전투 카드가 열린다",
+  "ok": true,
+  "detail": "{'card': True, 'mini': False, 'opened': True, 'title': '교전 중'}"
+ },
+ {
+  "name": "M6 전투 카드 ✕로 치우면 미니 배지가 다시 뜬다",
+  "ok": true,
+  "detail": "{'card': False, 'mini': True}"
+ },
+ {
+  "name": "M7 팝업 없이도 승패·점령 처리 (승리 시 그 타일이 내 영지)",
+  "ok": true,
+  "detail": "{'done': True, 'owner': 'p', 'strats': 1, 'autoLog': True, 'mini': True, 'txt': '승리! 둔전 점령 보기'}"
+ },
+ {
+  "name": "M8 끝난 교전은 미니 배지에 승리 결과를 잠깐 보여 준다",
+  "ok": true,
+  "detail": "승리! 둔전 점령 보기"
+ },
+ {
+  "name": "M8b 팝업이 닫힌 채로도 자동 책략·전투 재생이 정상 (미니 배지만)",
+  "ok": true,
+  "detail": "{'send': True, 'quiet': True, 'strats': 1, 'autoLog': True, 'card': False, 'mini': True, 't': 0.8}"
+ },
+ {
+  "name": "M8c 진행 중 교전을 배지로 열어 구경(카드 표시 · 배지 숨김)",
+  "ok": true,
+  "detail": "{'id': 3, 'done': False, 't': 0.8, 'dur': 2.8, 'card': True, 'mini': False, 'title': '교전 중'}"
+ },
+ {
+  "name": "M8d 카드를 ✕로 닫으면 배지가 다시 뜬다",
+  "ok": true,
+  "detail": "{'card': False, 'mini': True}"
+ },
+ {
+  "name": "M9 유적 교전은 자동으로 큰 전투 카드",
+  "ok": true,
+  "detail": "{'id': 4, 'kind': 'player', 'tile': 'ruin', 'quiet': False, 'important': True, 'card': True, 'mini': False, 'miniTxt': '교전 중 1부대 vs 산림 보기', 'send': True}"
+ },
+ {
+  "name": "M10 적 본진 공성전은 자동으로 큰 전투 카드",
+  "ok": true,
+  "detail": "{'id': 5, 'kind': 'player', 'tile': 'base', 'quiet': False, 'important': True, 'card': True, 'mini': False, 'miniTxt': '교전 중 1부대 vs 산림 보기', 'send': True}"
+ },
+ {
+  "name": "M11 내 본진 방어전도 자동으로 큰 전투 카드",
+  "ok": true,
+  "detail": "{'kind': 'ai', 'tile': 'base', 'pSide': 'b', 'quiet': False, 'card': True, 'mini': False}"
+ },
+ {
+  "name": "M12 중요 전투 분류 — 일반=간소화 / 유적·본진·이벤트·지휘관=자동 팝업",
+  "ok": true,
+  "detail": "{'imp': {'plain': False, 'ruin': True, 'base': True, 'event': True, 'commander': True}, 'quiet': {'plain': True, 'ruin': False, 'base': False, 'event': False, 'commander': False}, 'on': True}"
+ },
+ {
+  "name": "M13 간소화 OFF면 일반 교전도 큰 전투 카드로",
+  "ok": true,
+  "detail": "{'id': 7, 'kind': 'player', 'tile': 'farm', 'quiet': False, 'important': False, 'card': True, 'mini': False, 'miniTxt': '교전 중 1부대 vs 산림 보기'}"
+ },
+ {
+  "name": "M14 ☰ 메뉴 스위치 1탭으로 간소화 ON/OFF · 세이브 반영",
+  "ok": true,
+  "detail": "{'on': True, 'menuOn': True, 'save': True}"
+ },
+ {
+  "name": "M15 세이브/로드에 간소화 상태 유지 · 새 게임은 기본 ON",
+  "ok": true,
+  "detail": "{'off': False, 'on': True, 'fresh': True}"
+ },
+ {
+  "name": "M16 자동 진격 부대가 일으킨 일반 교전도 팝업 없이 미니 배지",
+  "ok": true,
+  "detail": "{'auto': True, 'quiet': True, 'card': False, 'mini': True}"
+ },
+ {
+  "name": "K1 PWA 캐시 yj-v11 · 스크립트 ?v=11",
+  "ok": true,
+  "detail": "{'cache': 'yj-v11', 'scripts': ['js/data.js?v=11', 'js/meta.js?v=11', 'js/engine.js?v=11', 'js/sfx.js?v=11', 'js/battlefx.js?v=11', 'js/ui.js?v=11', 'js/main.js?v=11'], 'rarityCss': True}"
+ },
+ {
+  "name": "K2 R/SR/LR 배지 CSS 로드",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "name": "K3 390×844 게임 넘침 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "K4 콘솔 에러 0",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "K5 HTTP 4xx/5xx 0",
+  "ok": true,
+  "detail": "[]"
+ }
+]

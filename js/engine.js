@@ -441,7 +441,7 @@
         perks,
         log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0, captures: 0 },
         achievements: [], activeBattle: null, battleSeq: 0,
-        strategy: strat0, autoStrategy: true, pendingCapture: null,
+        strategy: strat0, autoStrategy: true, quietBattle: true, pendingCapture: null,
         pointsTick: 0,
       };
       this.pushLog(`${pf.emblem || ''} ${pf.faction} · ${pf.place}에서 춘(봄)이 시작되었습니다. 인접한 땅부터 점령하세요.`, 'sys');
@@ -1580,6 +1580,7 @@
         const h = YD.HEROES.find(x => x.id === def.commander) || {};
         this.pushLog(`🎖 적 지휘관 ${h.name}이(가) ${def.name}를 지휘합니다 — 격파하면 생포할 수 있습니다`, 'warn');
       }
+      battle.quiet = this.isQuietBattle(battle);
       this.s.activeBattle = battle;
       this.s.stats.battles++;
       this.emit('battle', battle);
@@ -1923,6 +1924,31 @@
       this.save(true);
       return this.s.autoStrategy;
     }
+    /* v11 · 전투 팝업 간소화 — 기본 ON.
+     *   일반 영지 교전(자동 부대 포함)은 큰 전투 카드를 자동으로 열지 않고 지도 위 미니 배지로 보여 준다.
+     *   유적 · 본진 · 지휘관/생포 · 돌발 이벤트처럼 굵직한 전투만 자동으로 큰 카드를 연다.
+     *   팝업이 닫혀 있어도 전투 재생·자동 책략·승패·전리품 처리는 엔진에서 그대로 돈다. */
+    battleIsImportant(b) {
+      if (!b) return false;
+      const tile = b.tile || (b.x != null ? this.tile(b.x, b.y) : null) || {};
+      if (b.kind === 'event') return true;                 // 황건적·보급 마차 등 돌발 이벤트
+      if (tile.t === 'ruin') return true;                  // 유적 쟁탈
+      if (tile.t === 'base') return true;                  // 적 본진 공성 · 내 본진 방어
+      if (b.def && (b.def.commander || b.def.hero)) return true;  // 적 지휘관 · 생포 이벤트
+      return false;
+    }
+    isQuietBattle(b) {
+      if (!b) return false;
+      if (!this.s || this.s.quietBattle === false) return false;
+      return !this.battleIsImportant(b);
+    }
+    setQuietBattle(on) {
+      if (!this.s) return false;
+      this.s.quietBattle = on === undefined ? this.s.quietBattle === false : !!on;
+      this.emit('change');
+      this.save(true);
+      return this.s.quietBattle;
+    }
 
     /* --- AI --- */
     aiOrigin(ai, x, y) {
@@ -2024,6 +2050,7 @@
         prev.done = true; prev.t = prev.tl.dur;
         this.finishBattle(prev);
       }
+      battle.quiet = this.isQuietBattle(battle);
       s.activeBattle = battle;
       s.stats.battles++;
       if (isPlayer) this.pushLog(`${ai.name} 군세가 (${x},${y}) ${this.tileName(x, y)} 공격!`, 'lose');
@@ -2483,7 +2510,8 @@
         nextEvent: s.nextEvent, eventSeq: s.eventSeq,
         aiMarches: (s.aiMarches || []).map(m => ({ id: m.id, ai: m.ai, from: m.from, to: m.to, t: Math.min(m.t, m.dur), dur: m.dur, color: m.color, power: m.power })),
         marchSeq: s.marchSeq, perks: s.perks,
-        player: s.player, factionId: s.factionId, strategy: s.strategy || 'fire', autoStrategy: s.autoStrategy !== false,
+        player: s.player, factionId: s.factionId, strategy: s.strategy || 'fire',
+        autoStrategy: s.autoStrategy !== false, quietBattle: s.quietBattle !== false,
       };
     }
     save(silent) {
@@ -2529,7 +2557,7 @@
         marchSeq: d.marchSeq || 1, perks: d.perks || this.perkLevels(),
         player: d.player || (() => { const f = YD.FACTIONS.find(x => x.id === d.factionId) || YD.FACTIONS.find(x => x.player) || YD.FACTIONS[0]; return { id: f.id, faction: f.faction, lordId: f.lord, lord: (YD.LORDS[f.lord] || {}).name || '', place: f.place, color: f.color, emblem: f.emblem, motto: f.motto || '' }; })(),
         factionId: d.factionId || (d.player && d.player.id) || 'p',
-        strategy: 'fire', autoStrategy: d.autoStrategy !== false, pendingCapture: null,
+        strategy: 'fire', autoStrategy: d.autoStrategy !== false, quietBattle: d.quietBattle !== false, pendingCapture: null,
       };
       // 세력이 확정된 뒤에 기본/저장 책략을 검증한다 (load 시점에는 이전 s가 없다)
       this.s.strategy = this.validStrategy(d.strategy);

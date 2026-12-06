@@ -27,6 +27,8 @@
     fx: [],
     battleHideAt: 0,
     battleDismissId: null,
+    battleOpenId: null,   // v11 · 미니 배지 [보기]로 직접 연 전투
+    _miniSig: '',
     dirty: true,
     lastHud: 0,
     drag: null,
@@ -198,8 +200,13 @@
     if (bcx) bcx.onclick = () => {
       const b = UI.game.s && UI.game.s.activeBattle;
       UI.battleDismissId = b ? b.id : null;
+      UI.battleOpenId = null;
       $('#battleCard').hidden = true;
+      UI.updateBattleMini();
     };
+    /* v11 · 지도 위 미니 교전 배지 → 큰 전투 카드 열기 */
+    const bmb = $('#battleMiniBar');
+    if (bmb) bmb.onclick = () => UI.openBattleCard();
     $('#btnSend').onclick = () => {
       if (!UI.sel) return;
       const sq = UI.game.activeSquad();
@@ -866,6 +873,14 @@
     UI.updateAutoStrategyBtn();
     YJSfx.play('click');
     UI.toast(on ? '군주 책략 자동 발동 — 켜짐' : '군주 책략 자동 꺼짐 — 직접 누르세요', false);
+  };
+  /* v11 · 전투 팝업 간소화 1탭 토글 (세이브 유지) */
+  UI.toggleQuietBattle = function () {
+    if (!UI.game || !UI.game.s) return;
+    const on = UI.game.setQuietBattle();
+    YJSfx.play('click');
+    UI.toast(on ? '전투 팝업 간소화 — 일반 교전은 지도에서만' : '간소화 꺼짐 — 모든 전투를 크게 엽니다', false);
+    UI.updateBattleMini();
   };
   UI.updateAutoStrategyBtn = function () {
     const el = $('#bcAuto');
@@ -1579,6 +1594,7 @@
           <ul>
             <li>2부대부터 <b>자동 진격</b> — 이길 만한 인접 땅을 스스로 (칩 1탭 전환)</li>
             <li>전투 카드 <b>[자동]</b>이 켜져 있으면 군주 책략이 READY마다 자동 발동</li>
+            <li>일반 교전은 <b>지도 위 미니 배지</b>로 — 누르면 전투 창 (유적·본진·지휘관은 자동으로 열림)</li>
             <li>영웅 <b>분노 100</b>에서 액티브 스킬 자동 발동</li>
           </ul>
         </div>
@@ -1632,6 +1648,11 @@
         <span class="ma-sw"><i></i></span>
         <em>${g.s.autoStrategy ? '켜짐 — READY가 되면 알아서 터집니다' : '꺼짐 — 전투 카드에서 직접 누르세요'}</em>
       </button>
+      <button class="menu-auto menu-quiet ${g.s.quietBattle !== false ? 'on' : ''}" id="mxQuiet">
+        <span class="ma-t">${ICON('swords')} 전투 팝업 간소화</span>
+        <span class="ma-sw"><i></i></span>
+        <em>${g.s.quietBattle !== false ? '켜짐 — 일반 교전은 지도 위 미니 배지로만' : '꺼짐 — 모든 전투를 큰 화면으로 엽니다'}</em>
+      </button>
       <div class="modal-btns" style="justify-content:flex-start;margin-top:10px">
         <button class="btn" id="mxTut">${ICON('tutorial')} 튜토리얼 다시 보기</button>
         <button class="btn" id="mxHelp">${ICON('question')} 게임 안내</button>
@@ -1651,6 +1672,7 @@
     });
     $('#mxClose').onclick = UI.closeModal;
     $('#mxAuto').onclick = () => { UI.toggleAutoStrategy(); UI.showMenu(); };
+    $('#mxQuiet').onclick = () => { UI.toggleQuietBattle(); UI.showMenu(); };
     $('#mxTut').onclick = () => { UI.closeModal(); UI.tutStart(true); };
     $('#mxHelp').onclick = () => { UI.closeModal(); UI.showHelp(); };
     $('#mxShop').onclick = () => UI.showShop();
@@ -1793,22 +1815,58 @@
     if (b.mix && b.mix.length > 1) parts.push(`합동 ${b.mix.length}부대 ${num(b.sq ? b.sq.count : 0)}명`);
     return parts.length ? '전과 · ' + parts.join(' · ') : '';
   };
+  /* v11 · 전투 팝업 간소화 — 이 전투를 큰 카드 없이 지도에서만 처리할지 판단 */
+  UI.isQuietBattle = function (b) {
+    if (!b) return false;
+    if (UI.battleOpenId === b.id) return false;      // 사용자가 [보기]로 연 전투
+    const g = UI.game;
+    if (g && g.isQuietBattle) return !!g.isQuietBattle(b);
+    const s = g && g.s;
+    return !!(s && s.quietBattle !== false) && !(g && g.battleIsImportant && g.battleIsImportant(b));
+  };
   UI.onBattle = function (b) {
-    $('#battleCard').hidden = false;
     UI.battleHideAt = 0;
     UI.battleDismissId = null;
+    UI.battleOpenId = null;
     b._sfx = 0;
-    if (b.kind !== 'ai') YJSfx.play('march');
+    if (UI.isQuietBattle(b)) {
+      /* 일반 교전 — 팝업 없이 지도 위 연출 + 미니 배지로만 알린다 */
+      $('#battleCard').hidden = true;
+      YJSfx.play('clash');
+    } else {
+      $('#battleCard').hidden = false;
+      if (b.kind !== 'ai') YJSfx.play('march');
+    }
     UI.updateStrategyBtn();
+    UI.updateBattleMini();
+  };
+  /* v11 · 미니 배지에서 큰 전투 카드 열기 */
+  UI.openBattleCard = function () {
+    const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
+    if (!b) return;
+    UI.battleOpenId = b.id;
+    UI.battleDismissId = null;
+    UI.battleHideAt = 0;
+    $('#battleCard').hidden = false;
+    YJSfx.play('click');
+    UI.updateBattleCard();
+    UI.updateBattleMini();
   };
   UI.updateBattleCard = function () {
     const g = UI.game, b = g.s.activeBattle;
     const card = $('#battleCard');
     if (!b) {
       if (!card.hidden && UI.battleHideAt && performance.now() > UI.battleHideAt) card.hidden = true;
+      UI.updateBattleMini();
       return;
     }
-    if (UI.battleDismissId === b.id) { card.hidden = true; return; }
+    /* v11 — 간소화 대상 전투는 카드가 닫힌 채로 엔진만 돌아간다(미니 배지가 대신) */
+    if (UI.isQuietBattle(b)) {
+      card.hidden = true;
+      UI.updateBattleMini();
+      return;
+    }
+    if (UI.battleDismissId === b.id) { card.hidden = true; UI.updateBattleMini(); return; }
     if (b.done) {
       if (!UI.battleHideAt) UI.battleHideAt = performance.now() + 1800;
       else if (performance.now() > UI.battleHideAt) { card.hidden = true; return; }
@@ -1907,6 +1965,72 @@
     }
     if (!b.done) { const el = $('#bcSummary'); if (el) el.hidden = true; }
     UI.updateStrategyBtn();
+    UI.updateBattleMini();
+  };
+
+  /* ================= v11 · 지도 위 미니 교전 배지 ================= */
+  UI.updateBattleMini = function () {
+    const el = $('#battleMiniBar');
+    if (!el) return;
+    const g = UI.game, s = g && g.s;
+    const b = s && s.activeBattle;
+    const card = $('#battleCard');
+    if (!b || (card && !card.hidden) || !UI.isQuietBattle(b)) {
+      if (!el.hidden) el.hidden = true;
+      el.classList.remove('done');
+      UI._miniSig = '';
+      return;
+    }
+    const pSide = b.pSide || 'a';
+    const tl = b.tl || {};
+    const mineSide = pSide === 'a' ? tl.a : tl.b;
+    const foeSide = pSide === 'a' ? tl.b : tl.a;
+    const t = Math.max(0, Math.min(b.t || 0, tl.dur || 0));
+    const fi = tl.frames ? Math.min(tl.frames.length - 1, Math.floor(t / 0.1)) : 0;
+    const fr = (tl.frames && tl.frames[fi]) || { ah: 1, bh: 1, ar: 0, br: 0 };
+    const mineHp = pSide === 'a' ? fr.ah : fr.bh;
+    const foeHp = pSide === 'a' ? fr.bh : fr.ah;
+    const mineMax = (mineSide && mineSide.maxHp) || 1;
+    const foeMax = (foeSide && foeSide.maxHp) || 1;
+    const win = tl.winner === pSide;
+    const tileName = (YD.TILE_TYPES[(b.tile && b.tile.t) || 'plain'] || {}).name || '땅';
+    let title, who;
+    if (b.done) {
+      title = win ? '승리!' : '패배…';
+      who = win ? `${tileName} 점령` : `${tileName} 교전`;
+    } else if (b.kind === 'ai') {
+      const ai = (s.ai || []).find(a => a.id === b.attacker) || {};
+      title = '방어전';
+      who = `${ai.name || '적군'} → ${tileName}`;
+    } else {
+      const i = b.sq ? s.squads.indexOf(b.sq) : -1;
+      title = '교전 중';
+      who = `${i >= 0 ? (i + 1) + '부대' : '내 부대'} vs ${tileName}`;
+    }
+    const sig = `${b.id}|${title}|${who}|${b.done ? 1 : 0}`;
+    if (UI._miniSig !== sig) {
+      UI._miniSig = sig;
+      const tEl = $('#bmbTitle'), wEl = $('#bmbWho');
+      if (tEl) tEl.textContent = title;
+      if (wEl) wEl.textContent = who;
+      el.title = b.done ? `${who} — ${win ? '승리' : '패배'}` : `${who} — 눌러서 전투 창 열기`;
+    }
+    el.classList.toggle('done', !!b.done);
+    const mEl = $('#bmbMine'), fEl = $('#bmbFoe');
+    if (mEl) mEl.style.width = Math.max(0, Math.min(100, mineHp / mineMax * 100)).toFixed(0) + '%';
+    if (fEl) fEl.style.width = Math.max(0, Math.min(100, foeHp / foeMax * 100)).toFixed(0) + '%';
+    el.hidden = false;
+    /* 팝업 없이 끝난 전투도 승패를 지도에서 알린다 */
+    if (b.done && !b._miniDone) {
+      b._miniDone = true;
+      UI.flashTile(b.x, b.y, win);
+      YJSfx.play(win ? 'victory' : 'defeat');
+    }
+    if (b.done && !b._miniHideAt) b._miniHideAt = performance.now() + 2400;
+    if (b.done && b._miniHideAt && performance.now() > b._miniHideAt) {
+      el.hidden = true;
+      UI._miniSig = '';
+    }
   };
 
   /* ================= 캔버스 렌더 ================= */
@@ -2277,6 +2401,92 @@
   /* ============================================================
    * 지도 그리기
    * ============================================================ */
+  /* v11 · 지도 위 미니 교전 연출 — 타일 위 HP 바 두 줄 + 칼 교차 + 병력 손실 숫자 */
+  function battleMiniSides(b) {
+    const tl = b.tl;
+    if (!tl || !tl.frames || !tl.frames.length) return null;
+    const t = Math.max(0, Math.min(b.t || 0, tl.dur || 0));
+    const fi = Math.min(tl.frames.length - 1, Math.floor(t / 0.1));
+    const fr = tl.frames[fi] || tl.frames[tl.frames.length - 1];
+    const p = b.pSide || 'a';
+    return {
+      fr,
+      mineHp: p === 'a' ? fr.ah : fr.bh,
+      foeHp: p === 'a' ? fr.bh : fr.ah,
+      mineMax: (p === 'a' ? tl.a.maxHp : tl.b.maxHp) || 1,
+      foeMax: (p === 'a' ? tl.b.maxHp : tl.a.maxHp) || 1,
+      minePer: (p === 'a' ? tl.a.hpPer : tl.b.hpPer) || 50,
+      foePer: (p === 'a' ? tl.b.hpPer : tl.a.hpPer) || 50,
+    };
+  }
+  function drawBattleMiniFx(ctx, b, o, tp, now) {
+    const st = battleMiniSides(b);
+    if (!st) return;
+    const tileX = o.x + b.x * tp, tileY = o.y + b.y * tp;
+    const px = tileX + tp * 0.5, py = tileY + tp * 0.5;
+    /* HP 바 두 줄 — 타일 위쪽에 겹쳐 그린다 */
+    const bw = tp * 0.84, bh = Math.max(2, tp * 0.07);
+    const bx = px - bw / 2, by = tileY + tp * 0.05;
+    const bar = (ratio, color, y0) => {
+      const w = Math.max(0, Math.min(1, ratio)) * bw;
+      ctx.fillStyle = 'rgba(5,7,5,.82)';
+      ctx.fillRect(bx - 1, y0 - 1, bw + 2, bh + 2);
+      ctx.fillStyle = color;
+      ctx.fillRect(bx, y0, w, bh);
+      ctx.strokeStyle = 'rgba(255,232,170,.32)';
+      ctx.lineWidth = Math.max(0.6, tp * 0.012);
+      ctx.strokeRect(bx - 1, y0 - 1, bw + 2, bh + 2);
+    };
+    bar(st.mineHp / st.mineMax, '#5fd07a', by);
+    bar(st.foeHp / st.foeMax, '#ff6a5a', by + bh + Math.max(1, tp * 0.035));
+    /* 칼 교차 — 공격 틱에 맞춰 흔들린다 */
+    const beat = Math.sin(now * 5.6);
+    const arm = tp * 0.21 * (0.86 + 0.14 * Math.abs(beat));
+    const cy = py - tp * 0.16;
+    const drawBlades = (color, lw) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(px - arm, cy - arm); ctx.lineTo(px + arm, cy + arm);
+      ctx.moveTo(px + arm, cy - arm); ctx.lineTo(px - arm, cy + arm);
+      ctx.stroke();
+      /* 손잡이 */
+      ctx.beginPath();
+      ctx.moveTo(px - arm * 0.82, cy - arm * 0.52); ctx.lineTo(px - arm * 0.52, cy - arm * 0.82);
+      ctx.moveTo(px + arm * 0.82, cy - arm * 0.52); ctx.lineTo(px + arm * 0.52, cy - arm * 0.82);
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.translate(px, cy);
+    ctx.rotate(beat * 0.11);
+    ctx.translate(-px, -cy);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawBlades('rgba(0,0,0,.62)', Math.max(2.4, tp * 0.1));
+    drawBlades('rgba(255,240,205,.95)', Math.max(1.1, tp * 0.05));
+    ctx.restore();
+    /* 중앙 타격 섬광 */
+    const flash = Math.max(0, 1 - ((now * 2.4) % 1) * 1.6);
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(255,236,180,${0.55 * flash})`;
+      ctx.beginPath(); ctx.arc(px, cy, Math.max(1.2, tp * 0.09 * flash), 0, Math.PI * 2); ctx.fill();
+    }
+    /* 병력 손실 숫자 — 간소화(팝업 없음)일 때만 지도에 띄운다 */
+    if (!UI.isQuietBattle(b) || b.done) return;
+    if (!b._mini) b._mini = { ah: st.fr.ah, bh: st.fr.bh, at: 0 };
+    const lostMine = Math.max(0, b._mini.ah - st.fr.ah);
+    const lostFoe = Math.max(0, b._mini.bh - st.fr.bh);
+    if ((lostMine > 0 || lostFoe > 0) && now - b._mini.at > 0.42) {
+      b._mini.at = now;
+      const p = b.pSide || 'a';
+      const dm = Math.ceil(lostMine / st.minePer), df = Math.ceil(lostFoe / st.foePer);
+      const mineCol = p === 'a' ? '#9be86a' : '#ff9a8a';
+      const foeCol = p === 'a' ? '#ff9a8a' : '#9be86a';
+      if (dm > 0) UI.fx.push({ k: 'text', x: b.x - 0.22, y: b.y - 0.1, t: 0, life: 0.85, text: '-' + dm, color: mineCol });
+      if (df > 0) UI.fx.push({ k: 'text', x: b.x + 0.30, y: b.y - 0.1, t: 0, life: 0.85, text: '-' + df, color: foeCol });
+    }
+    b._mini.ah = st.fr.ah; b._mini.bh = st.fr.bh;
+  }
+
   UI.draw = function () {
     const g = UI.game, ctx = UI.ctx;
     if (!g || !g.s) return;
@@ -2473,7 +2683,7 @@
       }
     });
 
-    // ---- 교전 중 타일 표시 ----
+    // ---- 교전 중 타일 표시 (v11 — 칼 교차 · HP 바 · 데미지 숫자) ----
     if (g.s.activeBattle && !g.s.activeBattle.done) {
       const b = g.s.activeBattle;
       const px = o.x + (b.x + 0.5) * tp, py = o.y + (b.y + 0.5) * tp;
@@ -2482,6 +2692,7 @@
       ctx.beginPath(); ctx.arc(px, py, tp * (0.55 + 0.12 * Math.sin(now * 9)), 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = `rgba(255,120,60,${0.10 + 0.06 * Math.sin(now * 9)})`;
       ctx.beginPath(); ctx.arc(px, py, tp * 0.7, 0, Math.PI * 2); ctx.fill();
+      drawBattleMiniFx(ctx, b, o, tp, now);
     }
 
     // ---- 겨울 눈 ----

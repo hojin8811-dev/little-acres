@@ -79,6 +79,12 @@
     strategy(id) { if (id) game.s.strategy = id; UI.updateStrategyBtn(); return game.s.strategy; },
     autoStrategy(on) { return game.setAutoStrategy(on); },
     autoOn() { return !!(game.s && game.s.autoStrategy); },
+    /* v11 · 전투 팝업 간소화 */
+    quiet(on) { const r = game.setQuietBattle(on); UI.updateBattleMini(); return r; },
+    quietOn() { return !!(game.s && game.s.quietBattle !== false); },
+    quietFor(b) { return b ? game.isQuietBattle(b) : null; },
+    important(b) { return b ? game.battleIsImportant(b) : null; },
+    battleQuiet() { const b = game.s && game.s.activeBattle; return b ? game.isQuietBattle(b) : null; },
     aiForce(id, relic) {
       const ai = game.s.ai.find(a => a.alive && (!id || a.id === id)) || game.s.ai.find(a => a.alive);
       return ai ? Object.assign({ id: ai.id, name: ai.name }, game.aiMarchForce(ai, !!relic)) : null;
