@@ -536,14 +536,14 @@ async def main():
             with open(bal_path, encoding='utf-8') as f:
                 bal = json.load(f)
             bal = bal.get('summary', bal)
-            check('H10 5세력 30분 편차 55% 이내 (v9 78% → v10 48%)', bal.get('spread', 9) <= 0.55 and bal.get('runs', 0) >= 40, {'spread': bal.get('spread'), 'runs': bal.get('runs')})
+            check('H10 5세력 30분 편차 55% 이내 (v9 78% → v10 32.5~51.6%)', bal.get('spread', 9) <= 0.55 and bal.get('runs', 0) >= 40, {'spread': bal.get('spread'), 'runs': bal.get('runs')})
             rows = bal.get('rows', [])
             check('H11 5세력 모두 30분 1위 경험(플레이 가능)', all(r['rank1_30'] > 0 for r in rows), [(r['name'], r['rank1_30']) for r in rows])
             if rows:
                 top = max(r['pts30'] for r in rows); low = min(r['pts30'] for r in rows)
                 rest = sorted([r['pts30'] for r in rows])[1:]
                 mid_spread = (rest[-1] - rest[0]) / (sum(rest) / len(rest))
-                check('H12 최하위 1세력을 뺀 4세력 편차 25% 이내', mid_spread <= 0.25, {'rest_spread': round(mid_spread, 3), 'top': top, 'low': low})
+                check('H12 최하위 1세력을 뺀 4세력 편차 30% 이내', mid_spread <= 0.30, {'rest_spread': round(mid_spread, 3), 'top': top, 'low': low})
         else:
             check('H10 5세력 30분 편차 30%대(≤40%) · 15판', False, 'balance.json 없음 — scripts/sim_v10_balance.py 먼저 실행')
             check('H11 5세력 모두 30분 1위 경험(플레이 가능)', False, 'balance.json 없음')

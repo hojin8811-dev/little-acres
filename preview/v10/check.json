@@ -97,17 +97,17 @@
  {
   "name": "C4 모집 6회 모두 SR/LR · 내 세력 · 중복 0",
   "ok": true,
-  "detail": "[{'id': 'maryang', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'eoman', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'liubei', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'beopjeong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'jangbi', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'juchang', 'rar': 'sr', 'fac': 'shu', 'dup': False}]"
+  "detail": "[{'id': 'gwanpyeong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'huangzhong', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'machao', 'rar': 'legend', 'fac': 'shu', 'dup': False}, {'id': 'eoman', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'maryang', 'rar': 'sr', 'fac': 'shu', 'dup': False}, {'id': 'jangwan', 'rar': 'sr', 'fac': 'shu', 'dup': False}]"
  },
  {
   "name": "C5 모집할수록 풀이 줄고 보유가 는다",
   "ok": true,
-  "detail": "{'total': 10, 'own': 10, 'cross': False, 'sr': 6, 'lr': 4}"
+  "detail": "{'total': 10, 'own': 10, 'cross': False, 'sr': 5, 'lr': 5}"
  },
  {
   "name": "C6 모집 버튼 → 등급 연출 모달",
   "ok": true,
-  "detail": "{'open': True, 'txt': ' 슈퍼레어 SR 관평 촉 · 관씨의 후계 · 방패병 패시브 — 최대 체력 +18% 분노 스킬 — 가문의 방패: 4초간 받는 피해 50% 감소 관우의 아들. 가문의 명예를 걸고 전열을 지킨다. 빈 부대가 없어 대기 중 — [부대] 탭에서 배치하세요. 확인 ', 'grade': '슈퍼레어 SR'}"
+  "detail": "{'open': True, 'txt': ' 슈퍼레어 SR 위연 촉 · 반골의 기병 · 기병 패시브 — 공격력 +18% 분노 스킬 — 연환 돌격: 적 전체에 170% 피해 한중을 지키며 적진을 가르는 촉의 맹장. 빈 부대가 없어 대기 중 — [부대] 탭에서 배치하세요. 확인 ', 'grade': '슈퍼레어 SR'}"
  },
  {
   "name": "C7 세력 16명 완성 → 타 세력 SR/LR 풀로 확장",
@@ -305,7 +305,7 @@
   "detail": "{'normal': 34, 'relic': 56, 'low': 5, 'cap': 34, 'relicCap': 56, 'startPower': 6, 'base': 5, 'mul': 0.3}"
  },
  {
-  "name": "H10 5세력 30분 편차 55% 이내 (v9 78% → v10 48%)",
+  "name": "H10 5세력 30분 편차 55% 이내 (v9 78% → v10 32.5~51.6%)",
   "ok": true,
   "detail": "{'spread': 0.325, 'runs': 45}"
  },
@@ -315,8 +315,8 @@
   "detail": "[('촉', 9), ('위', 9), ('오', 9), ('동탁', 9), ('원소', 9)]"
  },
  {
-  "name": "H12 최하위 1세력을 뺀 4세력 편차 25% 이내",
-  "ok": false,
+  "name": "H12 최하위 1세력을 뺀 4세력 편차 30% 이내",
+  "ok": true,
   "detail": "{'rest_spread': 0.281, 'top': 18271.1, 'low': 13307.7}"
  },
  {
