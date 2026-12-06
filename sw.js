@@ -1,21 +1,18 @@
-/*! 삼국지 꼬마 영지전 v13 — 서비스 워커 (오프라인 캐시) */
-const CACHE = 'yj-v13';
+/*! 삼국지 꼬마 영지전 v2.0 — 서비스 워커 (오프라인 캐시) */
+const CACHE = 'yj-v20';
 const ASSETS = [
-  './', './index.html', './css/style.css?v=13',
-  './js/data.js?v=13', './js/meta.js?v=13', './js/engine.js?v=13',
-  './js/sfx.js?v=13', './js/battlefx.js?v=13', './js/ui.js?v=13', './js/main.js?v=13',
+  './', './index.html', './css/style.css?v=20',
+  './js/data.js?v=20', './js/sfx.js?v=20',
+  './js/v20/world.js?v=20', './js/v20/engine.js?v=20', './js/v20/render.js?v=20',
+  './js/v20/ui.js?v=20', './js/v20/main.js?v=20',
   './manifest.webmanifest',
-  './icons/icon-192.png?v=13', './icons/icon-512.png?v=13',
-  './icons/icon-maskable-512.png?v=13', './icons/apple-touch-icon.png?v=13',
+  './icons/icon-192.png?v=20', './icons/icon-512.png?v=20',
+  './icons/icon-maskable-512.png?v=20', './icons/apple-touch-icon.png?v=20',
   './assets/portraits/liubei.webp', './assets/portraits/guanyu.webp', './assets/portraits/lvbu.webp',
+  './assets/portraits/caocao.webp', './assets/portraits/sunce.webp', './assets/portraits/zhouyu.webp',
   './assets/sprites/liubei.webp', './assets/sprites/guanyu.webp', './assets/sprites/lvbu.webp',
-  './assets/officers/zhangliao.webp', './assets/officers/xuhuang.webp', './assets/officers/zhanghe.webp',
-  './assets/officers/ganning.webp', './assets/officers/taishici.webp', './assets/officers/yanliang.webp',
-  './assets/officers/wenchou.webp', './assets/officers/huaxiong.webp',
-  './assets/units/shield.webp', './assets/units/shield_atk.webp',
-  './assets/units/spear.webp', './assets/units/spear_atk.webp',
-  './assets/units/bow.webp', './assets/units/bow_atk.webp',
-  './assets/units/cavalry.webp', './assets/units/cavalry_atk.webp'
+  './assets/sprites/caocao.webp', './assets/sprites/sunce.webp', './assets/units/shield.webp',
+  './assets/units/spear.webp', './assets/units/bow.webp', './assets/units/cavalry.webp'
 ];
 
 self.addEventListener('install', e => {
@@ -33,7 +30,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
-  // 내비게이션(index.html)은 네트워크 우선 — 새 버전이 바로 보이게
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
