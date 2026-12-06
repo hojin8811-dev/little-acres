@@ -442,6 +442,7 @@
         log: [], stats: { cap: 0, wins: 0, losses: 0, battles: 0, ruins: 0, defends: 0, events: 0, captures: 0 },
         achievements: [], activeBattle: null, battleSeq: 0,
         strategy: strat0, autoStrategy: true, quietBattle: true, pendingCapture: null,
+        autoRefill: true, captureBonus: 0,
         pointsTick: 0,
       };
       this.pushLog(`${pf.emblem || ''} ${pf.faction} · ${pf.place}에서 춘(봄)이 시작되었습니다. 인접한 땅부터 점령하세요.`, 'sys');
@@ -454,7 +455,13 @@
     season() { return YD.SEASONS[Math.min(YD.SEASONS.length - 1, Math.floor(this.s.clock / YD.SEASON_SEC))]; }
     seasonIdx() { return Math.min(YD.SEASONS.length - 1, Math.floor(this.s.clock / YD.SEASON_SEC)); }
     seasonLeft() { return YD.SEASON_SEC - (this.s.clock % YD.SEASON_SEC); }
-    ruinsOpen() { return !!this.season().ruinOpen; }
+    ruinsOpen() {
+      /* v12 — 계절(가을)이 아니라 시계로 연다: 1,200초(여름 중반)부터 유적 쟁탈전. */
+      const s = this.s;
+      if (!s) return false;
+      if ((s.clock || 0) >= (YD.RUIN_OPEN_AT || 1200)) return true;
+      return !!this.season().ruinOpen;
+    }
     fmtTime(s) { return fmtTime(s); }
 
     perkLevels() {
@@ -674,6 +681,7 @@
           if (t.t === 'ruin') p += t.rl * 120;
         });
         p += this.s.stats.wins * 25;
+        p += this.s.captureBonus || 0;   // v12 — 점령 보상 점수
         p += this.s.treasuresActive.length * 40;
         p += this.s.buildings.capital.lv * 15;
         return Math.round(p * (1 + this.treasuryEffect('pointsMult')));
@@ -1267,7 +1275,9 @@
         const rl = tile.rl || 1;
         if (site.unit) unit = site.unit;
         if (!tile.owner) {
-          count = Math.round(((G.base || 30) + rl * (G.perLevel || 12) + Math.min(G.timeCap || 50, this.s.clock / (G.timeDiv || 60))) * (tile.gm || 1));
+          /* v12 — 개방(1,200초) 직후 Lv.1 15명, 이후 조금씩 두꺼워진다 */
+          const ramp = Math.min(G.timeCap || 8, Math.max(0, (this.s.clock || 0) - (YD.RUIN_OPEN_AT || 1200)) / (G.timeDiv || 150));
+          count = Math.round(((G.base || 11) + rl * (G.perLevel || 4) + ramp) * (tile.gm || 1));
           level = Math.min(G.levelCap || 6, (G.baseLevel || 3) + Math.floor(rl / 2));
           defName = '유적 수호군'; guardian = true;
         } else if (tile.owner === 'p') {
@@ -1329,18 +1339,20 @@
     }
 
     canAttack(sq, x, y) {
-      if (!sq || sq.state !== 'idle' || sq.march) return { ok: false, why: '출진 가능한 부대가 없습니다' };
+      /* v12 — why(긴 설명)와 함께 code(짧은 사유)를 돌려준다. 모바일 버튼에는 code를 쓴다:
+       *   '출진 불가 · 인접 영지 아님' 처럼 문구 자체가 이유를 말하게. */
+      if (!sq || sq.state !== 'idle' || sq.march) return { ok: false, why: '출진 가능한 부대가 없습니다', code: 'busy' };
       const t = this.tile(x, y);
-      if (!t) return { ok: false, why: '맵 밖' };
-      if (t.owner === 'p') return { ok: false, why: '이미 내 영지' };
+      if (!t) return { ok: false, why: '맵 밖', code: 'outside' };
+      if (t.owner === 'p') return { ok: false, why: '이미 내 영지', code: 'mine' };
       if (this.isBlocked(t)) {
         const nm = (YD.TILE_TYPES[t.t] || {}).name || '험지';
-        return { ok: false, why: `${nm}은(는) 겨울에 얼어야 건널 수 있습니다` };
+        return { ok: false, why: `${nm}은(는) 겨울에 얼어야 건널 수 있습니다`, code: 'blocked' };
       }
-      if (t.t === 'ruin' && !this.ruinsOpen()) return { ok: false, why: '유적은 가을에 개방됩니다' };
+      if (t.t === 'ruin' && !this.ruinsOpen()) return { ok: false, why: `유적은 여름 중반(${Math.round((YD.RUIN_OPEN_AT || 1200) / 60)}분)에 개방됩니다`, code: 'ruin' };
       const ev = this.eventAt(x, y);
       if (ev) {
-        if (this.distToOwned(x, y) > 6) return { ok: false, why: '돌발 이벤트는 내 영지 6칸 이내에서만 공략할 수 있습니다' };
+        if (this.distToOwned(x, y) > 6) return { ok: false, why: '돌발 이벤트는 내 영지 6칸 이내에서만 공략할 수 있습니다', code: 'far' };
         return { ok: true, event: true };
       }
       const adjOwn = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
@@ -1348,8 +1360,15 @@
       });
       const nearFort = this.s.forts.some(f => Math.abs(f.x - x) + Math.abs(f.y - y) <= 2);
       const adjSquad = sq && (Math.abs(sq.x - x) + Math.abs(sq.y - y) === 1);
-      if (!adjOwn && !nearFort && !adjSquad) return { ok: false, why: '내 영지와 인접한 땅만 점령할 수 있습니다' };
+      if (!adjOwn && !nearFort && !adjSquad) return { ok: false, why: '내 영지와 인접한 땅만 점령할 수 있습니다', code: 'notAdj' };
       return { ok: true };
+    }
+    /* v12 — 출진 불가 사유의 짧은 말 (버튼 문구용) */
+    attackReason(code) {
+      return ({
+        busy: '부대 행군 중', none: '부대 없음', outside: '맵 밖', mine: '내 영지',
+        blocked: '험지 · 겨울 개방', ruin: '유적 여름 중반 개방', far: '이벤트 6칸 밖', notAdj: '인접 영지 아님',
+      })[code] || '이유 없음';
     }
 
     marchTime(sq, x, y) {
@@ -1367,16 +1386,104 @@
       return Math.max(0.9, sec);
     }
 
-    sendSquad(sqIdx, x, y) {
+    sendSquad(sqIdx, x, y, opts) {
       const sq = this.s.squads[sqIdx]; if (!sq) return false;
       const c = this.canAttack(sq, x, y);
       if (!c.ok) { this.emit('deny', c.why); return false; }
       const dur = this.marchTime(sq, x, y);
-      sq.march = { from: { x: sq.x, y: sq.y }, to: { x, y }, t: 0, dur };
+      sq.march = { from: { x: sq.x, y: sq.y }, to: { x, y }, t: 0, dur, auto: !!(opts && opts.auto) };
       sq.state = 'march';
       this.pushLog(`${YD.UNITS[sq.unit].name} 부대 출진 → (${x},${y}) · ${dur.toFixed(1)}초`, 'army');
       this.emit('change');
       return true;
+    }
+
+    /* ============================================================
+     * v12 · 자동 보충 — 자동 진격 부대가 대기 중이고 병력이 최대치의 60% 이하면
+     *   자원이 되는 만큼 스스로 병사를 다시 채운다. 부대 탭/칩에서 1탭 ON·OFF.
+     * ============================================================ */
+    squadMaxAt(lv) {
+      let n = 12;
+      YD.SQUAD_MAX_COUNT.forEach(r => { if (lv >= r.barracks) n = r.max; });
+      return n + 5 * this.perk('squad_cap') + (this.factionBonus().squadCap || 0);
+    }
+    squadSlotsAt(lv) {
+      let n = 1;
+      YD.SQUAD_SLOTS.forEach(r => { if (lv >= r.barracks) n = r.slots; });
+      return n;
+    }
+    refillOn(sq) {
+      if (!sq) return false;
+      if (this.s.autoRefill === false) return false;
+      return sq.refill === undefined ? true : !!sq.refill;
+    }
+    setAutoRefill(on) {
+      if (!this.s) return false;
+      this.s.autoRefill = on === undefined ? this.s.autoRefill === false : !!on;
+      this.pushLog(`자동 보충 — ${this.s.autoRefill ? '켜짐 (자동 부대가 스스로 병사를 재운다)' : '꺼짐'}`, 'army');
+      this.emit('change');
+      this.save(true);
+      return this.s.autoRefill;
+    }
+    setSquadRefill(i, on) {
+      const sq = this.s.squads[i];
+      if (!sq) return false;
+      sq.refill = on === undefined ? !this.refillOn(sq) : !!on;
+      this.pushLog(`${i + 1}부대 자동 보충 — ${sq.refill ? '켜짐' : '꺼짐'}`, 'army');
+      this.emit('change');
+      return sq.refill;
+    }
+    /* 한 부대를 채운다 — 자원이 되는 만큼만, 식량 비축분(minFood)은 남긴다. */
+    refillSquad(sqIdx, opts) {
+      const sq = this.s.squads[sqIdx];
+      if (!sq) return null;
+      const silent = !!(opts && opts.silent);
+      const max = this.squadMax();
+      if (sq.count >= max) return null;
+      const A = YD.AUTO || {};
+      const U = YD.UNITS[sq.unit];
+      const mult = (this.season().recruitMult || 1) * (1 - (this.factionBonus().recruitCost || 0));
+      const fe = (U.cost && U.cost.food) || 8;
+      const foodLeft = (this.s.res.food || 0) - (A.refillReserve || 40);
+      if (foodLeft < fe * mult) return null;
+      /* 건물·영웅에 쓸 식량을 다 먹지 않는다 — 남은 식량의 절반까지만 병사에 쓴다 */
+      const budget = foodLeft * (A.refillSpend || 0.5);
+      let add = Math.min(max - sq.count, Math.floor(budget / (fe * mult)));
+      Object.keys(U.cost || {}).forEach(k => {
+        const per = (U.cost[k] || 0) * mult;
+        if (per <= 0) return;
+        const avail = k === 'food' ? budget : (this.s.res[k] || 0);
+        add = Math.min(add, Math.floor(avail / per));
+      });
+      if (add < 1) return null;
+      const cost = {};
+      Object.keys(U.cost || {}).forEach(k => cost[k] = Math.round((U.cost[k] || 0) * add * mult));
+      if (this.lackOf(cost)) return null;
+      this.pay(cost);
+      sq.count += add;
+      if (sq.hp != null) sq.hp = Math.min(sq.count * this.hpPer(sq), sq.hp + add * this.hpPer(sq));
+      this.pushLog(`🛡 자동 보충 — ${sqIdx + 1}부대 ${U.name} +${add}명 (${sq.count}/${max})`, 'army');
+      this.emit('refill', { i: sqIdx, added: add, count: sq.count, max, silent });
+      this.emit('change');
+      return { added: add, count: sq.count, max };
+    }
+    /* autoTick에서 호출 — 대기 중 자동 부대 중 60% 이하만 */
+    autoRefillSquads() {
+      const s = this.s;
+      if (!s || s.autoRefill === false) return [];
+      const A = YD.AUTO || {};
+      const max = this.squadMax();
+      const floor = Math.floor(max * (A.refillAt || 0.6));
+      const done = [];
+      for (let i = 0; i < s.squads.length; i++) {
+        const sq = s.squads[i];
+        if (!sq.auto || sq.march || sq.state !== 'idle') continue;
+        if (!this.refillOn(sq)) continue;
+        if (sq.count > floor) continue;
+        const r = this.refillSquad(i, { silent: true });
+        if (r) done.push(Object.assign({ i }, r));
+      }
+      return done;
     }
 
     /* --- v9 · 부대 자동 진격 (auto=true 부대 전용) --- */
@@ -1425,6 +1532,8 @@
       this._autoAcc = 0;
       if (s.activeBattle && !s.activeBattle.done) return;         // 연출 중엔 쉼
       if ((s.res.food || 0) < (A.minFood || 12)) return;          // 식량이 바닥이면 보충 대기
+      /* v12 — 출진 전에 줄어든 자동 부대를 먼저 채운다(최대치 60% 이하·자원이 되는 만큼) */
+      this.autoRefillSquads();
       for (let i = 0; i < s.squads.length; i++) {
         const sq = s.squads[i];
         if (!sq.auto || sq.state !== 'idle' || sq.march) continue;
@@ -1443,7 +1552,7 @@
         /* 2) 승산 있는 인접 중립·적 땅으로 자동 출진 */
         const cands = this.autoCandidates(sq);
         if (!cands.length) continue;
-        this.sendSquad(i, cands[0].x, cands[0].y);
+        this.sendSquad(i, cands[0].x, cands[0].y, { auto: true });
       }
     }
 
@@ -1558,6 +1667,7 @@
         id: ++this.s.battleSeq, tl, t: 0, x, y,
         sq, tile, def, attacker: 'p', defender: tile.owner || 'neutral',
         kind: ev ? 'event' : 'player', event: ev || null,
+        auto: !!(m && m.auto),   // v12 — 자동 진격 부대가 보낸 전투인지(수동 출진과 구분)
         aName: atkForce.name, bName: defForce.name,
         aUnit: atkForce.unit, bUnit: defForce.unit, teamA: 'p', teamB: tile.owner || null,
         heroA: sq.hero || null, heroB: def.hero || null,
@@ -1596,6 +1706,7 @@
     finishPlayerBattle(battle) {
       const tl = battle.tl, sq = battle.sq, tile = battle.tile;
       const win = tl.winner === 'a';
+      let capReward = null;
       this.s.stats.wins += win ? 1 : 0;
       this.s.stats.losses += win ? 0 : 1;
       if (win) {
@@ -1609,7 +1720,10 @@
         sq.hp = Math.min(sq.count * this.hpPer(sq), Math.max(this.hpPer(sq) * sq.count * 0.18, tl.a.hp));
         sq.x = battle.x; sq.y = battle.y;
         this.s.stats.cap++;
+        capReward = this.grantCaptureReward(tile, battle);
+        battle.capture = capReward;
         this.pushLog(`점령 성공! ${this.ruinName(battle.x, battle.y) ? this.ruinName(battle.x, battle.y) + ' ' : ''}(${battle.x},${battle.y}) Lv.${tile.lv} · 잔존 ${sq.count}명`, 'win');
+        if (capReward) this.pushLog(`🎁 ${capReward.tileName} 점령 보상 — ${capReward.text}`, 'win');
         if (tile.t === 'ruin' && prevOwner !== 'p') {
           this.s.stats.ruins++;
           tile.gm = 1;
@@ -1653,9 +1767,59 @@
         }
       }
       sq.state = 'idle';
-      this.emit('capture', { win, x: battle.x, y: battle.y });
+      /* v12 — 점령 보상 이벤트: tx·ty·rewards·tileName을 실어 UI가 지도 위에 숫자를 띄운다. */
+      this.emit('capture', capReward
+        ? { win: true, x: battle.x, y: battle.y, tx: battle.x, ty: battle.y,
+            tileName: capReward.tileName, rewards: capReward.res, score: capReward.score,
+            primary: capReward.primary, mission: capReward.mission, text: capReward.text, battle }
+        : { win, x: battle.x, y: battle.y });
       this.emit('change');
       this.checkEnd();
+    }
+
+    /* v12 · 점령 보상 — 점령 순간 자원·점수·임무를 실제로 지급하고 UI에 넘길 값을 만든다.
+     *   주 자원 = max(최소치, 타일 생산량 6초분) · 부 자원 = 주 자원의 30% · 점수 5~15점. */
+    captureRewardAmount(tile) {
+      const R = YD.CAPTURE_REWARD || {};
+      const tt = (tile && YD.TILE_TYPES[tile.t]) || {};
+      const lv = (tile && tile.lv) || 1;
+      const res = { food: 0, wood: 0, iron: 0, scroll: 0 };
+      const primary = tt.resource || 'food';
+      const prod6 = (tt.yield || 0.20) * (1 + 0.35 * (lv - 1)) * (R.prodSec || 6);
+      const main = Math.max(Math.round((R.base || 6) + (R.perLv || 3) * lv), Math.round(prod6));
+      res[primary] = Math.max(1, main);
+      ['food', 'wood', 'iron'].forEach(k => {
+        if (k === primary) return;
+        res[k] = Math.max((R.otherMin || 2), Math.round(main * (R.otherRatio || 0.30)));
+      });
+      const score = clamp(Math.round((R.scoreBase || 4) + (R.scorePerLv || 3) * lv), R.scoreMin || 5, R.scoreMax || 15);
+      return { primary, res, score, tileName: tt.name || '영지' };
+    }
+    grantCaptureReward(tile, battle) {
+      if (!tile) return null;
+      const base = this.captureRewardAmount(tile);
+      const mult = (1 + (this.factionBonus().loot || 0)) * ((battle && battle.lootMult) || 1);
+      const res = {};
+      Object.keys(base.res).forEach(k => { res[k] = Math.round(base.res[k] * mult); });
+      Object.keys(res).forEach(k => { if (res[k]) this.s.res[k] = (this.s.res[k] || 0) + res[k]; });
+      const score = base.score;
+      this.s.captureBonus = (this.s.captureBonus || 0) + score;
+      const ms = this.missionState();
+      const cur = ms && ms.current;
+      const bits = [];
+      ['wood', 'food', 'iron', 'scroll'].forEach(k => {
+        if (!res[k]) return;
+        const icon = k === 'wood' ? '🪵' : k === 'food' ? '🌾' : k === 'iron' ? '⛏' : '📜';
+        bits.push(`${icon} ${this.label(k)} +${res[k]}`);
+      });
+      bits.push(`+${score}점`);
+      if (cur) bits.push(`임무 ${Math.min(cur.raw, cur.need)}/${cur.need}`);
+      return {
+        tileName: base.tileName, res, score, primary: base.primary,
+        mission: cur ? { name: cur.name, value: Math.min(cur.raw, cur.need), need: cur.need } : null,
+        text: bits.join(' · '),
+        short: [res[base.primary] ? `+${this.label(base.primary)} ${res[base.primary]}` : '', `+${score}점`].filter(Boolean).join(' '),
+      };
     }
 
     /* --- 돌발 이벤트 공략 결과 --- */
@@ -1935,6 +2099,16 @@
       if (tile.t === 'ruin') return true;                  // 유적 쟁탈
       if (tile.t === 'base') return true;                  // 적 본진 공성 · 내 본진 방어
       if (b.def && (b.def.commander || b.def.hero)) return true;  // 적 지휘관 · 생포 이벤트
+      if (b.kind === 'ai') return true;                    // 내 영지 방어전
+      if (b.auto === false) return true;                   // v12 — 내가 직접 수동 출진한 전투
+      if (tile.owner && tile.owner !== 'p') return true;   // v12 — 적 영지 공성
+      const I = YD.IMPORTANT || {};
+      const foe = (b.def && b.def.count) || (b.tl && b.tl.b && b.tl.b.count) || 0;
+      if (foe >= (I.foeCount || 15)) return true;          // v12 — 예상 접전(적 15명 이상)
+      if (b.tl && b.tl.a) {
+        const loss = Math.max(0, 1 - (b.tl.a.hp || 0) / Math.max(1, b.tl.a.maxHp || 1));
+        if (loss >= (I.lossRatio || 0.25)) return true;    // v12 — 내 병력 25% 이상 손실
+      }
       return false;
     }
     isQuietBattle(b) {
@@ -1948,6 +2122,34 @@
       this.emit('change');
       this.save(true);
       return this.s.quietBattle;
+    }
+
+    /* v12 · 본진 위기 경보 — 적 군세가 본진 반경 2칸 이내로 접근하거나 본진에서 교전 중이면
+     *   UI가 상단에 붉은 배너(⚠️ 본진 위협! + [본진 보기])를 띄운다. */
+    baseThreat() {
+      const s = this.s;
+      if (!s) return null;
+      const base = this.baseTile('p');
+      const out = { x: base.x, y: base.y, threat: false, kind: null, dist: 99, aiName: '', left: 0, to: null, battle: false };
+      const b = s.activeBattle;
+      if (b && !b.done && b.tile && b.tile.t === 'base' && b.tile.owner === 'p') {
+        out.threat = true; out.kind = 'battle'; out.dist = 0; out.battle = true;
+        out.aiName = this.factionName(b.attacker) || '적군';
+      }
+      (s.aiMarches || []).forEach(m => {
+        if (!m || !m.to) return;
+        const d = Math.abs(m.to.x - base.x) + Math.abs(m.to.y - base.y);
+        if (d > 2) return;
+        if (out.battle) return;                       // 이미 본진 교전 중이면 그게 우선
+        if (d < out.dist) {
+          out.dist = d; out.threat = true; out.kind = 'march';
+          out.left = Math.max(0, (m.dur || 0) - (m.t || 0));
+          out.to = { x: m.to.x, y: m.to.y };
+          const ai = (s.ai || []).find(a => a.id === m.ai) || {};
+          out.aiName = ai.name || '적군';
+        }
+      });
+      return out;
     }
 
     /* --- AI --- */
@@ -2498,7 +2700,8 @@
         squads: s.squads.filter(sq => !sq.march || true).map(sq => ({
           id: sq.id, unit: sq.unit, count: sq.count, level: sq.level, x: sq.x, y: sq.y,
           hp: sq.hp, hero: sq.hero, gear: sq.gear, state: sq.state, auto: !!sq.auto,
-          march: sq.march ? { from: sq.march.from, to: sq.march.to, t: Math.min(sq.march.t, sq.march.dur), dur: sq.march.dur, defend: !!sq.march.defend } : null,
+          march: sq.march ? { from: sq.march.from, to: sq.march.to, t: Math.min(sq.march.t, sq.march.dur), dur: sq.march.dur, defend: !!sq.march.defend, auto: !!sq.march.auto } : null,
+          refill: sq.refill,
         })),
         squadSeq: s.squadSeq,
         heroPool: s.heroPool, heroesOwned: s.heroesOwned,
@@ -2512,6 +2715,7 @@
         marchSeq: s.marchSeq, perks: s.perks,
         player: s.player, factionId: s.factionId, strategy: s.strategy || 'fire',
         autoStrategy: s.autoStrategy !== false, quietBattle: s.quietBattle !== false,
+        autoRefill: s.autoRefill !== false, captureBonus: s.captureBonus || 0,
       };
     }
     save(silent) {
@@ -2558,6 +2762,7 @@
         player: d.player || (() => { const f = YD.FACTIONS.find(x => x.id === d.factionId) || YD.FACTIONS.find(x => x.player) || YD.FACTIONS[0]; return { id: f.id, faction: f.faction, lordId: f.lord, lord: (YD.LORDS[f.lord] || {}).name || '', place: f.place, color: f.color, emblem: f.emblem, motto: f.motto || '' }; })(),
         factionId: d.factionId || (d.player && d.player.id) || 'p',
         strategy: 'fire', autoStrategy: d.autoStrategy !== false, quietBattle: d.quietBattle !== false, pendingCapture: null,
+        autoRefill: d.autoRefill !== false, captureBonus: d.captureBonus || 0,
       };
       // 세력이 확정된 뒤에 기본/저장 책략을 검증한다 (load 시점에는 이전 s가 없다)
       this.s.strategy = this.validStrategy(d.strategy);

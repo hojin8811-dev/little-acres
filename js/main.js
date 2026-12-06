@@ -85,6 +85,21 @@
     quietFor(b) { return b ? game.isQuietBattle(b) : null; },
     important(b) { return b ? game.battleIsImportant(b) : null; },
     battleQuiet() { const b = game.s && game.s.activeBattle; return b ? game.isQuietBattle(b) : null; },
+    /* v12 · 자동 보충 · 본진 위기 · 출진 사유 · 점령 보상 */
+    refillAll(on) { const r = game.setAutoRefill(on); UI.renderPanel(); return r; },
+    refillOn() { return !!(game.s && game.s.autoRefill !== false); },
+    squadRefill(i, on) { const r = game.setSquadRefill(i, on); UI.renderPanel(); return r; },
+    refillSquad(i) { return game.refillSquad(i, { silent: true }); },
+    baseThreat() { return game.baseThreat ? game.baseThreat() : null; },
+    baseAlert() {
+      const el = document.getElementById('baseAlert');
+      return el ? { hidden: el.hidden, text: el.textContent.replace(/\s+/g, ' ').trim(), cls: el.className } : null;
+    },
+    attackReason(code) { return game.attackReason(code); },
+    capturePreview(type, lv) { return game.captureRewardAmount({ t: type || 'forest', lv: lv || 1 }); },
+    captureBonus() { return (game.s && game.s.captureBonus) || 0; },
+    ruinsOpenAt() { return YD.RUIN_OPEN_AT || 1200; },
+    fxKinds() { return Array.from(new Set((UI.fx || []).map(f => f.k))); },
     aiForce(id, relic) {
       const ai = game.s.ai.find(a => a.alive && (!id || a.id === id)) || game.s.ai.find(a => a.alive);
       return ai ? Object.assign({ id: ai.id, name: ai.name }, game.aiMarchForce(ai, !!relic)) : null;

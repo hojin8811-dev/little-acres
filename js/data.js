@@ -117,7 +117,13 @@
   /* v7 · 유적 수호군 — 중립일 때의 정예 수비대. 한두 부대로 31분에 싹쓸이하지 못하게.
    *   count = base + rl×perLevel + min(timeCap, clock/timeDiv)
    *   레벨 = baseLevel + rl/2 (최대 levelCap) */
-  YD.RUIN_GUARD = { base: 16, perLevel: 7, timeDiv: 75, timeCap: 24, baseLevel: 2, levelCap: 4 };
+  /* v12 — 유적 개방을 여름 중반(1,200초)으로 앞당기고 Lv.1 수호군을 25 → 15로 완화.
+   *   base 11 + rl×4 + 개방 이후 경과 램프(min 8, clock-1200)/150
+   *   → 개방 직후 Lv.1 = 15명, Lv.2(낙양) = 19명. 30분 뒤에는 23/27명으로 다시 두꺼워진다
+   *     (초반 유적은 쉽게 열되, 후반 유적이 공짜가 되지 않게). */
+  YD.RUIN_GUARD = { base: 11, perLevel: 4, timeDiv: 150, timeCap: 8, baseLevel: 2, levelCap: 4 };
+  /* v12 — 유적 개방 시각(초). 계절(가을)이 아니라 시계로 연다: 1,200초 = 여름 중반. */
+  YD.RUIN_OPEN_AT = 1200;
   /* 수호군 소모 — 공격에 실패할 때마다 수호군이 지쳐 다음 공격이 쉬워진다(0.22씩, 바닥 0.35).
    *   AI도 여러 번 두드려 유적을 가져가고, 나도 한 번 실패가 완전한 손실이 되지 않는다. */
   YD.RUIN_GRIND = { step: 0.22, floor: 0.35 };
@@ -491,12 +497,14 @@
     resource: null, yield: 0, desc: '아무 자원도 없는 땅. 길을 뚫는 데 쓴다.' });
   tile({ id: 'farm', name: '둔전', icon: '🌾', ground: '#a8b34a', ground2: '#98a340',
     resource: 'food', yield: 0.26, desc: '군량을 생산한다. 병사 모집의 핵심.' });
+  /* v12 — 목재 병목 해소: 산림 목재 생산량 +50%(0.22 → 0.33). 식량 4,400 : 목재 108로
+   *   벌어지던 중반 자원 곡선을 건물 목재 비용 -25%와 함께 당긴다. */
   tile({ id: 'forest', name: '산림', icon: '🌲', ground: '#2f6b46', ground2: '#285c3c',
-    resource: 'wood', yield: 0.22, extra: { scroll: 0.012 }, desc: '목재와 두루마리를 생산한다.' });
+    resource: 'wood', yield: 0.33, extra: { scroll: 0.012 }, desc: '목재와 두루마리를 생산한다. 목재 생산이 가장 많다.' });
   tile({ id: 'mine', name: '철광', icon: '⛏', ground: '#7a7469', ground2: '#6b665c',
     resource: 'iron', yield: 0.19, desc: '철을 생산한다. 요새·장비의 핵심.' });
   tile({ id: 'ruin', name: '유적', icon: '🏛', ground: '#6b4f8a', ground2: '#5c4278',
-    resource: 'scroll', yield: 0.05, ruin: true, desc: '가을에 개방. Lv.10 또는 3개 동시 점령이 승리 조건.' });
+    resource: 'scroll', yield: 0.05, ruin: true, desc: '여름 중반(20분)에 개방. Lv.10 또는 3개 동시 점령이 승리 조건.' });
   tile({ id: 'base', name: '본진', icon: '🏯', ground: '#8a7a52', ground2: '#7a6c48',
     resource: 'food', yield: 0.30, base: true, desc: '세력의 본진. 함락되면 세력이 무너진다.' });
   /* v4 · 계절 지형 — 여름까지는 건널 수 없고, 겨울에 얼어 빙판길이 된다 */
@@ -519,21 +527,23 @@
   /* ============================================================
    * 8. 건물 — 비용/시간 함수도 데이터
    * ============================================================ */
+  /* v12 — 건물 목재 비용 -25%. 식량만 쌓이고 목재에서 막히던 증축 병목을 푼다. */
+  const WOODCUT = 0.75;
   BUILDINGS.capital = { id: 'capital', name: '본진', icon: '🏯', max: 10,
     desc: '모든 건물의 최대 레벨. 본진 Lv.이 다른 건물 상한.',
-    cost: lv => ({ wood: Math.round(40 + lv * 28), food: Math.round(60 + lv * 42) }),
+    cost: lv => ({ wood: Math.round((40 + lv * 28) * WOODCUT), food: Math.round(60 + lv * 42) }),
     time: lv => 4 + lv * 1.2 };
   BUILDINGS.barracks = { id: 'barracks', name: '병영', icon: '⚔', max: 10,
     desc: '병종 해금 · 부대 수 증가 · 병사 상한.',
-    cost: lv => ({ wood: Math.round(34 + lv * 24), food: Math.round(52 + lv * 34) }),
+    cost: lv => ({ wood: Math.round((34 + lv * 24) * WOODCUT), food: Math.round(52 + lv * 34) }),
     time: lv => 4 + lv * 1.0 };
   BUILDINGS.smithy = { id: 'smithy', name: '대장간', icon: '🔨', max: 10,
     desc: '전용장비 제련/리롤 · 장비 칸 증가.',
-    cost: lv => ({ wood: Math.round(28 + lv * 20), iron: Math.round(15 + lv * 18) }),
+    cost: lv => ({ wood: Math.round((28 + lv * 20) * WOODCUT), iron: Math.round(15 + lv * 18) }),
     time: lv => 4 + lv * 1.0 };
   BUILDINGS.fortress = { id: 'fortress', name: '요새', icon: '🚩', max: 3,
     desc: '맵당 최대 3개. 원거리 출진 거점(행군 -50%).',
-    cost: () => ({ wood: 90, iron: 55 }), time: () => 5 };
+    cost: () => ({ wood: Math.round(90 * WOODCUT), iron: 55 }), time: () => 5 };
   YD.BUILDING_ORDER = ['capital', 'barracks', 'smithy'];
 
   /* ============================================================
@@ -769,7 +779,7 @@
      *   뺏긴 유적은 되찾으러 온다. 유적 행군은 병력이 두껍다. */
     relicScore: 170,        // 후보 점수 가산(중립 유적)
     relicEnemyScore: 240,   // 남의 유적(특히 내 유적)을 뺏을 때
-    relicAt: 900,           // 이 시각(초)부터 유적 행군을 적극적으로 결정
+    relicAt: 1200,          // 이 시각(초)부터 유적 행군을 적극적으로 결정 (v12 — 개방과 동시에)
     relicNeed: 1.05,        // 유적 공략에 필요한 전투력 배율(보통 타일 1.1보다 약간 낮게 — 시도는 하되 지면 손해)
     relicCountMul: 1.45,    // 유적 행군 병력 배율(일반 행군 대비)
     relicBase: 18,          // 유적 원정 병력 = relicBase + 세력력 × relicPowerMul + clock/relicClockDiv (v10 — 20→18)
@@ -784,7 +794,21 @@
   YD.AUTO = {
     interval: 3.2, minCount: 4, minFood: 12, hpFloor: 0.45,
     needNeutral: 1.12, needEnemy: 1.25, needRuin: 1.45, ruinMaxLv: 3,
+    /* v12 — 자동 진격 부대 자동 보충: 최대치의 60% 이하로 줄면 대기 중일 때 스스로 채운다 */
+    refillAt: 0.60, refillReserve: 40, refillSpend: 0.5,
   };
+
+  /* ============================================================
+   * 9-0. v12 · 점령 보상 — 점령 순간 화면에 숫자로 터지는 보상
+   *   주 자원: max(최소치, 타일 생산량 × 6초분) · 부 자원: 주 자원의 30%
+   *   점수: 5~15점(타일 레벨) · 임무: 점령이 곧 진행(타일 수)
+   * ============================================================ */
+  YD.CAPTURE_REWARD = {
+    base: 8, perLv: 4, prodSec: 6, otherRatio: 0.30, otherMin: 2,
+    scoreBase: 5, scorePerLv: 3, scoreMin: 5, scoreMax: 15,
+  };
+  /* v12 — 큰 전투 카드를 열 "의미 있는 전투" 기준 (나머지는 미니 배지) */
+  YD.IMPORTANT = { foeCount: 15, lossRatio: 0.25, minDur: 1.0 };
   YD.PERKS = [
     { id: 'start_res', name: '원로의 비축', icon: '🌾', max: 3, cost: [70, 110, 160],
       desc: '새 게임 시작 자원 +20% (단계마다 누적)' },

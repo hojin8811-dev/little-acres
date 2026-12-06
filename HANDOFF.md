@@ -1,18 +1,47 @@
 # HANDOFF — 삼국지-꼬마영지전
 
-## 1. 현재 상태 (v11, 2026-12-06)
+## 1. 현재 상태 (v12, 2026-12-06)
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | **v11** (전투 팝업 간소화 · 지도 위 미니 교전 배지 · 칼 교차/HP 바/데미지 숫자) |
-| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=11 |
+| 버전 | **v12** (점령 보상 연출 · 목재 병목 해소 · 자동 보충 · 출진 불가 사유 · 유적 여름 중반 개방 · 의미 있는 전투 · 본진 위기 경보) |
+| 라이브 | https://hojin8811-dev.github.io/little-acres/?v=12 |
 | 저장소 | https://github.com/hojin8811-dev/little-acres (public) |
 | Pages | `gh-pages` 브랜치 루트에서 배포. `main`과 `gh-pages`를 함께 푸시한다. |
-| 검증 | `scripts/v11_check.py` **103/103 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v11_live.py` **27/27 PASS** · 스크린샷 `preview/v11/` · 밸런스는 v11에서 수치를 바꾸지 않아 **v10 측정값**(`preview/v10/BALANCE.md`)을 그대로 본다 |
-| 밸런스 | v10 완화 수치 유지. 30분 5세력 편차 32.5~51.6% (자동 45판 배치 4회, 최신 32.5%) |
-| 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. `quietBattle`이 없는 옛 세이브는 `true`(간소화 ON)로 본다 |
+| 검증 | `scripts/v12_check.py` **48/48 PASS** (390×844 주 뷰포트 + 1280×800 PC) · `scripts/v12_live.py` **16/16 PASS** · 스크린샷 `preview/v12/` |
+| 밸런스 | v10 완화 수치 유지 + v12 경제 보정(산림 목재 +50%, 건물 목재 -25%). 30분 5세력 편차는 v10 측정값(32.5~51.6%)을 참고하되, v12에서 경제가 바뀌었으니 `scripts/sim_v10_balance.py`를 다시 돌려 확인할 것 |
+| 세이브 | localStorage 키 `yj_save_v1` — v8 이하 세이브 호환. `quietBattle`/`autoRefill`이 없는 옛 세이브는 `true`(ON)로 보고, `captureBonus`는 0부터 센다 |
 | 메타 | localStorage 키 `yj_meta_v1` (공적·최고점수·도감·특전 — 영웅 120명), 세력 선택 `yj_faction_v1`, 출정 구성 `yj_loadout_v1` |
-| 캐시 | `sw.js` `CACHE = 'yj-v11'` + `?v=11` — **파일을 고치면 둘을 함께 올릴 것** |
+| 캐시 | `sw.js` `CACHE = 'yj-v12'` + `?v=12` — **파일을 고치면 둘을 함께 올릴 것** |
+
+### v12에 들어간 것
+- **점령 보상** (`js/engine.js` `captureRewardAmount` · `grantCaptureReward` · `finishPlayerBattle`)
+  - 중립·적 타일 점령 성공 시 즉시 지급: 주 자원 `max(base 8 + lv×4, 타일 생산량 6초분)`, 나머지 자원 `30%`(최소 2), **점수 `clamp(5 + lv×3, 5, 15)`**(`s.captureBonus` 누적 → `points('p')`), **임무 진행은 타일 수 +1**.
+  - `emit('capture', { win, tx, ty, tileName, rewards, score, primary, mission, text, battle })`. `battle.capture`에도 같은 값(`short` = `+목재 12 +8점`).
+  - 로그 `🎁 ○○ 점령 보상 — 🪵 목재 +12 · 🌾 식량 +4 · ⛏ 철 +4 · +8점 · 임무 7/12`.
+- **지도 위 보상 연출** (`js/ui.js` `UI.onCapture` · `UI.playCaptureFx` · 캔버스 fx `reward`/`fly`)
+  - `reward`: `+목재 12 · +8점` + `임무 7/12` 두 줄이 타일 위에서 솟아오르며 0.9초, 화면 폭을 넘으면 글자를 자동 축소. `fly`: 자원 아이콘(🪵🌾⛏📜)이 위로 흩어지며 0.7~0.85초. `YJSfx.play('capture')`.
+  - **큰 전투 카드가 떠 있으면 1.85초 미뤄** 카드가 닫힌 뒤 지도 위에서 재생한다(카드에 가려지지 않게).
+  - 미니 배지(`#battleMiniBar.done`)는 `승리! 산림 점령 · +목재 12 +8점` (HP 바 자리를 비우고 `.bmb-who` 폭 제한 해제), 전투 카드 전과 줄에도 `🎁 …`가 붙는다.
+- **목재 병목 해소** (`js/data.js`)
+  - `TILE_TYPES.forest.yield 0.22 → 0.33`(+50%). `BUILDINGS.*.cost()` 목재 ×0.75 — 본진 Lv.2 목재 68→51, 병영 Lv.3 106→80, 대장간 Lv.2 68→51, 요새 90→68.
+- **자동 보충** (`js/engine.js` `squadMaxAt/squadSlotsAt/refillOn/setAutoRefill/setSquadRefill/refillSquad/autoRefillSquads`, `YD.AUTO.refillAt 0.60 · refillReserve 40 · refillSpend 0.5`)
+  - `autoTick`이 출진 판단 전에 호출. `sq.auto && idle && !march`이고 `sq.count ≤ floor(max×0.6)`이면 자동으로 채운다. 남은 식량의 절반까지만 병사에 쓰고 비축 40은 건물·영웅 몫으로 남긴다.
+  - 토글 3곳: [부대] 탭 상단 `data-act="refillall"`(전체) · 부대 카드 `data-act="refillsq"`(부대별 `sq.refill`) · 메뉴 `#mxRefill`. `s.autoRefill`/`sq.refill` 모두 세이브에 저장.
+  - `emit('refill', { i, added, count, max, silent })` — 자동은 `silent`.
+- **출진 불가 사유** (`js/engine.js` `canAttack` code + `attackReason`, `js/ui.js` `#btnSendLabel`, `css` `#btnSend.reason`)
+  - `canAttack`이 `code`(`notAdj`·`ruin`·`busy`·`blocked`·`far`·`mine`·`outside`·`none`)를 함께 준다. 버튼은 `출진 불가` + 작은 줄 `인접 영지 아님` 두 줄(아이콘 숨김·opacity .86·flex 2 1 54%). 툴팁은 보조로만 남긴다.
+- **내정 다음 레벨 수치** (`js/ui.js` `UI.buildingEffect`, `UI.buildingRow`)
+  - `{label, value, unlock}` — 본진 `생산 +8% → +12%`, 병영 `부대·상한 2개 · 20명 → 3개 · 30명 · 기병 해금`, 대장간 `장비·제련 1개 · +2% → 1개 · +4%`. MAX 카드는 현재 값만.
+- **유적 조기 개방** (`YD.RUIN_OPEN_AT = 1200`, `engine.ruinsOpen`, `YD.RUIN_GUARD = { base 7, perLevel 4, timeDiv 200, timeCap 4, baseLevel 2, levelCap 4 }`, `YD.AI.relicAt 1200`)
+  - 1,200초(여름 중반)부터 개방 — 계절 플래그가 아니라 시계로 판정한다(가을·겨울의 `ruinOpen`은 그대로). 중립 Lv.1 수호군 15명, Lv.2(낙양) 19명. 규칙 카드·유적 모달·튜토리얼 ④·타일 설명 문구도 `여름 중반(20분)`으로 교체.
+- **의미 있는 전투 기준** (`engine.battleIsImportant` + `YD.IMPORTANT { foeCount 15, lossRatio 0.25 }`)
+  - 팝업: `kind==='event'` · 유적 · 본진 · 지휘관/영웅 · `kind==='ai'`(내 영지 방어) · `b.auto === false`(수동 출진) · 적 영지 · 적 15명 이상 · 예상 손실 25% 이상.
+  - 미니 배지: 자동 진격 부대의 소규모 중립 점령뿐. `resolveArrival`이 `battle.auto = !!m.auto`를 기록하고 `sendSquad(i,x,y,{auto:true})`가 `march.auto`를 남긴다(세이브에도 포함).
+- **본진 위기 경보** (`engine.baseThreat`, `UI.updateBaseAlert`, `#baseAlert`)
+  - 적 행군의 목적지가 본진 반경 2칸 이내이거나 본진에서 교전 중이면 `⚠️ 본진 위협! {세력} 군세 본진 {n}칸 앞 · {초}초 [본진 보기]`. 누르면 `zoom 2.0`으로 당긴 뒤 본진으로 `focus` + 선택 + 플래시. 경보 중에는 `#alarmBanner`/`#battleMiniBar`가 아래로 내려간다.
+- **검증** — `scripts/v12_check.py`(48항목 A~J) · `scripts/v12_live.py`(16항목) · 스크린샷 `preview/v12/`(`v12-390-capture-reward`, `-minibar-reward`, `-send-reason`, `-ruin-locked`, `-base-alert`, `-domestic-effect`, `-army-refill`, `-manual-popup`, `v12-1280-domestic`, `-capture-reward`).
+
 
 ### v11에 들어간 것
 - **전투 팝업 간소화** (`s.quietBattle`, 기본 `true`)

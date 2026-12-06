@@ -127,6 +127,10 @@
     game.on('eventSpawn', () => { YJSfx.play('event'); UI.toast('돌발 이벤트가 나타났습니다', false); });
     game.on('eventDone', r => UI.onEventDone(r));
     game.on('captureOffer', pc => UI.onCaptureOffer(pc));
+    game.on('capture', c => UI.onCapture(c));
+    game.on('refill', r => {
+      if (r && !r.silent) UI.toast(`자동 보충 — ${r.i + 1}부대 +${r.added}명 (${r.count}/${r.max})`, false);
+    });
     game.on('strategy', s => UI.onStrategy(s));
     game.on('mission', m => UI.onMission(m));
     game.on('relic', r => UI.onRelic(r));
@@ -207,6 +211,19 @@
     /* v11 · 지도 위 미니 교전 배지 → 큰 전투 카드 열기 */
     const bmb = $('#battleMiniBar');
     if (bmb) bmb.onclick = () => UI.openBattleCard();
+    /* v12 · 본진 위기 경보 → 본진으로 카메라 이동 */
+    const ba = $('#baseAlert');
+    if (ba) ba.onclick = () => {
+      const g = UI.game;
+      if (!g || !g.s) return;
+      const b = g.baseTile('p');
+      /* 지도 전체가 보이는 상태에서는 카메라가 움직일 수 없다 — 한 단계 당긴 뒤 본진으로 */
+      if (UI.cam.zoom < 1.8) UI.setZoom(2.0);
+      UI.focus(b.x + 0.5, b.y + 0.5);
+      UI.flashTile(b.x, b.y, false);
+      UI.selectTile(b.x, b.y);
+      YJSfx.play('click');
+    };
     $('#btnSend').onclick = () => {
       if (!UI.sel) return;
       const sq = UI.game.activeSquad();
@@ -429,8 +446,23 @@
     btn.hidden = isMine;
     btn.disabled = !can.ok;
     const sendLbl = $('#btnSendLabel');
-    if (sendLbl) sendLbl.textContent = sq ? (can.ok ? `출진 (${YD.UNITS[sq.unit].name})` : '출진 불가') : '부대 없음';
-    btn.title = can.why || '';
+    /* v12 — 모바일에는 툴팁이 없다. 사유를 버튼 문구 안에 두 줄로 쓴다. */
+    if (sendLbl) {
+      if (!sq) {
+        sendLbl.textContent = '부대 없음';
+        btn.classList.remove('reason');
+        btn.title = '부대 탭에서 부대를 모집하세요';
+      } else if (can.ok) {
+        sendLbl.textContent = `출진 (${YD.UNITS[sq.unit].name})`;
+        btn.classList.remove('reason');
+        btn.title = '';
+      } else {
+        const reason = (g.attackReason && can.code) ? g.attackReason(can.code) : (can.why || '지금은 불가');
+        sendLbl.innerHTML = `출진 불가<small>${esc(reason)}</small>`;
+        btn.classList.add('reason');
+        btn.title = can.why || reason;
+      }
+    }
     $('#btnFort').hidden = !(isMine && sum.tile.t !== 'base' && sum.tile.t !== 'ruin');
     $('#btnFort').disabled = g.s.forts.length >= 3;
     const db = $('#btnDefend');
@@ -503,6 +535,7 @@
     if (UI.sel) UI.updateTileCard();
     UI.updateBattleCard();
     UI.updateAlarm();
+    UI.updateBaseAlert();
     // 전투 중에는 튜토리얼 배너를 잠시 접어 전투 카드를 가리지 않는다
     if (UI.tut.open) {
       const box = $('#tutBox');
@@ -642,9 +675,9 @@
     const holdTip = hold.team ? `<p class="rl-hold-tip">${esc(hold.team === 'p' ? '내가' : g.factionName(hold.team) + '이(가)')} 유적 3개를 지키는 중 — ${Math.ceil(hold.left)}초 남았습니다. 하나라도 빼앗기면 처음부터 다시 셉니다.</p>` : '';
     UI.modal(`
       <h2>${ICON('crest-palace')} 유적 쟁탈전</h2>
-      <p class="ms-motto">유적은 가을에 열립니다. 점령하면 그 세력 전체가 고유 버프를 받고, 빠앗기면 버프도 넘어갑니다.</p>
+      <p class="ms-motto">유적은 여름 중반(20분)에 열립니다. 점령하면 그 세력 전체가 고유 버프를 받고, 빠앗기면 버프도 넘어갑니다.</p>
       ${rows}
-      <p class="ms-tip"><b>가을</b>에는 유적을 차지해 버프와 점수를 쌓고, <b>겨울(45분)</b>에 패권전이 열립니다. 유적 3개를 동시에 점령하고 <b>${Math.round((YD.RELIC_HOLD || { player: 240 }).player / 60)}분</b>을 지키면 천하 통일 — 하나라도 빼앗기면 처음부터 다시 셉니다. 적도 같은 조건을 노리므로, 겨울에는 빼앗고 지키는 싸움이 이어집니다. 유적 1개를 <b>Lv.10</b>까지 증축해도 겨울에 승리합니다.</p>
+      <p class="ms-tip"><b>여름 중반(20분)</b>부터 유적을 차지해 버프와 점수를 쌓고, <b>겨울(45분)</b>에 패권전이 열립니다. 유적 3개를 동시에 점령하고 <b>${Math.round((YD.RELIC_HOLD || { player: 240 }).player / 60)}분</b>을 지키면 천하 통일 — 하나라도 빼앗기면 처음부터 다시 셉니다. 적도 같은 조건을 노리므로, 겨울에는 빼앗고 지키는 싸움이 이어집니다. 유적 1개를 <b>Lv.10</b>까지 증축해도 겨울에 승리합니다.</p>
       ${holdTip}
       <div class="modal-btns"><button class="btn btn-primary" id="mxClose">닫기</button></div>`);
     $('#mxClose').onclick = UI.closeModal;
@@ -1048,6 +1081,36 @@
     if (wrap) wrap.classList.add('alarm-on');
   };
 
+  /* ================= v12 · 본진 위기 경보 ================= */
+  UI.updateBaseAlert = function () {
+    const g = UI.game, el = $('#baseAlert');
+    if (!el || !g || !g.s) return;
+    const t = g.baseThreat ? g.baseThreat() : null;
+    const wrap = $('#mapWrap');
+    if (!t || !t.threat) {
+      if (!el.hidden) el.hidden = true;
+      el.classList.remove('on');
+      if (wrap) wrap.classList.remove('crisis-on');
+      el.dataset.txt = '';
+      return;
+    }
+    const txt = t.battle
+      ? `${t.aiName} 본진 교전 중`
+      : `${t.aiName} 군세 본진 ${t.dist}칸 앞 · ${(t.left || 0).toFixed(1)}초`;
+    if (el.dataset.txt !== txt) {
+      el.dataset.txt = txt;
+      const te = $('#baText');
+      if (te) te.textContent = txt;
+    }
+    el.hidden = false;
+    el.classList.add('on');
+    if (wrap) wrap.classList.add('crisis-on');
+    if (!UI._baseSfxAt || performance.now() - UI._baseSfxAt > 6500) {
+      UI._baseSfxAt = performance.now();
+      YJSfx.play('alarm');
+    }
+  };
+
   /* ================= v2 · 돌발 이벤트 보상 ================= */
   UI.onEventDone = function (r) {
     const gains = r.gained || [];
@@ -1115,14 +1178,37 @@
       const short = (g.s.res[k] || 0) < cost[k];
       return `<span class="${short ? 'lack' : ''}">${g.label(k)} ${cost[k]}</span>`;
     }).join('');
+    /* v12 — 다음 레벨이 뭘 해주는지 수치로: "생산 +0% → +4%" / "부대·상한 1개·12명 → 2개·20명" */
+    const nowE = UI.buildingEffect(key, b.lv), nextE = UI.buildingEffect(key, nextLv);
+    const effHtml = b.lv >= max
+      ? `<div class="be">${nowE.label} <b>${nowE.value}</b>${nowE.unlock ? ` · <b class="nx">${nowE.unlock}</b>` : ''}</div>`
+      : `<div class="be">Lv.${nextLv} 효과 — ${nextE.label} <b>${nowE.value}</b> <i>→</i> <b class="nx">${nextE.value}</b>${nextE.unlock ? ` · <b class="nx">${nextE.unlock}</b>` : ''}</div>`;
     return `<div class="card">
       <div class="card-head">${BICON[key] ? ICON(BICON[key]) : ICON('castle')} <b>${def.name}</b><span class="lv">Lv.${b.lv}${b.lv >= max ? ' · MAX' : ''}</span></div>
       <div class="card-desc">${def.desc}</div>
+      ${effHtml}
       ${b.up ? `<div class="hint">증축 중… Lv.${b.up.to} (${Math.max(0, b.up.dur - b.up.t).toFixed(1)}초)</div>
         <div class="bar"><i style="width:${Math.min(100, b.up.t / b.up.dur * 100)}%"></i></div>`
         : `<div class="cost">${b.lv >= max ? '<span>최대 레벨</span>' : costHtml}</div>
            <button class="btn btn-primary btn-sm btn-block" id="btnUp-${key}" ${can.ok ? '' : 'disabled'}>${b.lv >= max ? '완성' : `${ICON('plus')} Lv.${nextLv} 증축`}</button>`}
     </div>`;
+  };
+
+  /* v12 — 건물 레벨별 효과 수치 {label, value, unlock} */
+  UI.buildingEffect = function (key, lv) {
+    const g = UI.game;
+    lv = Math.max(1, lv | 0);
+    if (key === 'capital') return { label: '생산', value: `+${4 * (lv - 1)}%`, unlock: '' };
+    if (key === 'barracks') {
+      const slots = g.squadSlotsAt ? g.squadSlotsAt(lv) : 1;
+      const mx = g.squadMaxAt ? g.squadMaxAt(lv) : 12;
+      const units = YD.UNIT_ORDER.map(id => YD.UNITS[id]).filter(u => u.unlock && u.unlock.barracks === lv).map(u => u.name);
+      const prev = g.squadMaxAt ? g.squadMaxAt(lv - 1) : mx;
+      const unlock = units.length ? `${units.join('/')} 해금` : '';
+      return { label: '부대·상한', value: `${slots}개 · ${mx}명`, unlock, delta: mx - prev };
+    }
+    if (key === 'smithy') return { label: '장비·제련', value: `${Math.min(3, 1 + Math.floor((lv - 1) / 3))}개 · +${lv * 2}%`, unlock: '' };
+    return { label: '', value: '', unlock: '' };
   };
 
   UI.tplDomestic = function () {
@@ -1152,7 +1238,13 @@
     const g = UI.game, s = g.s;
     const max = g.squadMax();
     const slots = g.squadSlots();
+    const refillAll = s.autoRefill !== false;
     let html = `<div class="hint">부대 ${s.squads.length}/${slots} · 병사 상한 ${max}명 · 병영 Lv.${s.buildings.barracks.lv}</div>`;
+    /* v12 — 자동 보충 전체 토글 + 규칙 한 줄 */
+    html += `<div class="refill-all ${refillAll ? 'on' : ''}">
+      <button class="btn btn-mini ${refillAll ? 'on' : ''}" data-act="refillall" aria-pressed="${refillAll}" title="자동 진격 부대가 병력 60% 이하로 줄면 스스로 보충합니다">${refillAll ? ICON('shield') + ' 자동 보충 ON' : ICON('shield') + ' 자동 보충 OFF'}</button>
+      <span>자동 진격 부대가 대기 중에 병력 ${Math.round((YD.AUTO && YD.AUTO.refillAt || 0.6) * 100)}% 이하로 줄면 스스로 다시 채웁니다.</span>
+    </div>`;
     s.squads.forEach((sq, i) => {
       const U = YD.UNITS[sq.unit], H = sq.hero ? YD.HEROES.find(h => h.id === sq.hero) : null;
       const marchLeft = sq.march ? Math.max(0, sq.march.dur - sq.march.t) : 0;
@@ -1178,6 +1270,7 @@
         <div class="gear-line">${gears}</div>
         <div class="sq-btns">
           <button class="btn btn-mini auto-btn ${sq.auto ? 'on' : ''}" data-act="autosq" data-i="${i}" title="자동 진격: 이길 만한 인접 땅을 스스로 칩니다">${sq.auto ? ICON('bolt') + ' 자동 진격' : ICON('pause') + ' 수동'}</button>
+          <button class="btn btn-mini refill-btn ${g.refillOn(sq) ? 'on' : ''}" data-act="refillsq" data-i="${i}" aria-pressed="${g.refillOn(sq)}" title="자동 보충: 이 부대가 병력 60% 이하로 줄면 스스로 병사를 채웁니다">${g.refillOn(sq) ? ICON('shield') + ' 자동 보충' : ICON('shield') + ' 보충 끔'}</button>
           <button class="btn btn-mini" data-act="addsq" data-i="${i}">+5명 모집</button>
           <button class="btn btn-mini" data-act="upsq" data-i="${i}">병사 Lv.${sq.level + 1}</button>
           <button class="btn btn-mini" data-act="gearsq" data-i="${i}">${ICON('hammer')} 대장간</button>
@@ -1407,6 +1500,18 @@
         else if (act === 'herofac') { UI.heroFac = el.dataset.fac; UI.renderPanel(); }
         else if (act === 'selsq') { UI.game.selectedSquad = +el.dataset.i; UI.renderPanel(); UI.updateTileCard(); }
         else if (act === 'addsq') { UI.game.addSoldiers(+el.dataset.i); }
+        else if (act === 'refillsq') {
+          const on = UI.game.setSquadRefill(+el.dataset.i);
+          YJSfx.play('click');
+          UI.toast(`${(+el.dataset.i) + 1}부대 — 자동 보충 ${on ? '켜짐' : '꺼짐'}`, false);
+          UI.renderPanel();
+        }
+        else if (act === 'refillall') {
+          const on = UI.game.setAutoRefill();
+          YJSfx.play('click');
+          UI.toast(`자동 보충 — ${on ? '켜짐' : '꺼짐'}`, false);
+          UI.renderPanel();
+        }
         else if (act === 'upsq') { UI.game.levelUpSquad(+el.dataset.i); }
         else if (act === 'gearsq') { UI.game.selectedSquad = +el.dataset.i; UI.tab = 'smithy'; $$('#tabs .tab').forEach(x => x.classList.toggle('active', x.dataset.tab === 'smithy')); UI.renderPanel(); }
         else if (act === 'hero') { UI.heroSel = el.dataset.id; UI.renderPanel(); }
@@ -1577,8 +1682,9 @@
           <div class="rc-head"><span class="rc-n">1</span><b>사계절 60분</b><span class="rc-sub">봄·여름·가을·겨울 각 15분</span></div>
           <ul class="rc-steps">
             <li><em class="s-spring">봄·여름</em> <b>맞닿은 땅</b>을 먹어 영지를 넓힌다</li>
-            <li><em class="s-autumn">가을</em> <b>유적 5곳 개방</b> — 수호군 격파</li>
+            <li><em class="s-summer">여름 중반(20분)</em> <b>유적 5곳 개방</b> — 수호군 격파</li>
             <li><em class="s-winter">겨울</em> 유적 <b>3개 · 4분</b> 유지 = 천하 통일</li>
+            <li>점령하면 <b>자원·점수·임무</b>가 지도 위에 숫자로 터진다</li>
           </ul>
         </div>
         <div class="rule-card">
@@ -1593,6 +1699,7 @@
           <div class="rc-head"><span class="rc-n">3</span><b>알아서 하는 것</b><span class="rc-sub">2부대 · 자동 책략</span></div>
           <ul>
             <li>2부대부터 <b>자동 진격</b> — 이길 만한 인접 땅을 스스로 (칩 1탭 전환)</li>
+            <li>자동 진격 부대는 병력 <b>60% 이하</b>로 줄면 <b>자동 보충</b> (부대 탭·메뉴에서 ON/OFF)</li>
             <li>전투 카드 <b>[자동]</b>이 켜져 있으면 군주 책략이 READY마다 자동 발동</li>
             <li>일반 교전은 <b>지도 위 미니 배지</b>로 — 누르면 전투 창 (유적·본진·지휘관은 자동으로 열림)</li>
             <li>영웅 <b>분노 100</b>에서 액티브 스킬 자동 발동</li>
@@ -1651,7 +1758,12 @@
       <button class="menu-auto menu-quiet ${g.s.quietBattle !== false ? 'on' : ''}" id="mxQuiet">
         <span class="ma-t">${ICON('swords')} 전투 팝업 간소화</span>
         <span class="ma-sw"><i></i></span>
-        <em>${g.s.quietBattle !== false ? '켜짐 — 일반 교전은 지도 위 미니 배지로만' : '꺼짐 — 모든 전투를 큰 화면으로 엽니다'}</em>
+        <em>${g.s.quietBattle !== false ? '켜짐 — 자동 진격의 소규모 중립 점령만 미니 배지 (직접 출진·적 영지·유적·본진은 큰 창)' : '꺼짐 — 모든 전투를 큰 화면으로 엽니다'}</em>
+      </button>
+      <button class="menu-auto menu-refill ${g.s.autoRefill !== false ? 'on' : ''}" id="mxRefill">
+        <span class="ma-t">${ICON('shield')} 자동 보충</span>
+        <span class="ma-sw"><i></i></span>
+        <em>${g.s.autoRefill !== false ? '켜짐 — 자동 진격 부대가 병력 60% 이하로 줄면 스스로 다시 채웁니다' : '꺼짐 — 병사는 부대 탭에서 직접 모집합니다'}</em>
       </button>
       <div class="modal-btns" style="justify-content:flex-start;margin-top:10px">
         <button class="btn" id="mxTut">${ICON('tutorial')} 튜토리얼 다시 보기</button>
@@ -1673,6 +1785,8 @@
     $('#mxClose').onclick = UI.closeModal;
     $('#mxAuto').onclick = () => { UI.toggleAutoStrategy(); UI.showMenu(); };
     $('#mxQuiet').onclick = () => { UI.toggleQuietBattle(); UI.showMenu(); };
+    const mrf = $('#mxRefill');
+    if (mrf) mrf.onclick = () => { UI.game.setAutoRefill(); UI.showMenu(); };
     $('#mxTut').onclick = () => { UI.closeModal(); UI.tutStart(true); };
     $('#mxHelp').onclick = () => { UI.closeModal(); UI.showHelp(); };
     $('#mxShop').onclick = () => UI.showShop();
@@ -1688,7 +1802,7 @@
   const TUT_STEPS = [
     {
       title: '① 목표는 유적 3개 · 적 본진',
-      text: '<b class="tut-win">겨울에 유적 3개를 4분 지키거나, 적 본진을 부수면 이깁니다.</b> 먼저 <b>내 영지와 맞닿은 타일</b>을 탭 → <b>[출진]</b>. 봄·여름엔 땅을 넓히고, <b>가을</b>에 유적이 열립니다.',
+      text: '<b class="tut-win">겨울에 유적 3개를 4분 지키거나, 적 본진을 부수면 이깁니다.</b> 먼저 <b>내 영지와 맞닿은 타일</b>을 탭 → <b>[출진]</b>. 봄·여름엔 땅을 넓히고, <b>여름 중반(20분)</b>에 유적이 열립니다.',
       hint: '지도에서 내 영지 옆 땅을 눌러 보세요',
       sel: null,
     },
@@ -1705,9 +1819,9 @@
       sel: '#tabs [data-tab="hero"]',
     },
     {
-      title: '④ 가을 유적 · 사계절 길',
-      text: '<b>가을</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다. 강의 <b>여울</b>은 사계절, 나머지 강과 협곡은 <b>겨울 빙판길</b>로 건널 수 있습니다.',
-      hint: '유적은 가을에만 공격할 수 있습니다',
+      title: '④ 여름 중반 유적 · 사계절 길',
+      text: '<b>여름 중반(20분)</b>이 되면 유적 5곳이 열립니다. 승리는 ① 유적 1개 <b>Lv.10</b> ② 유적 <b>3개</b> 동시 점령 ③ <b>적 본진 전멸</b> ④ 겨울 결산 <b>1위</b> — 네 가지입니다. 강의 <b>여울</b>은 사계절, 나머지 강과 협곡은 <b>겨울 빙판길</b>로 건널 수 있습니다.',
+      hint: '유적은 여름 중반(20분)부터 공격할 수 있습니다',
       sel: '#tabs [data-tab="treasure"]',
     },
     {
@@ -1813,6 +1927,7 @@
       parts.push(`${H ? H.name + ' ' : ''}${x.name} ${x.dmg ? num(x.dmg) + ' 피해' : ''}${x.heal ? ' · 회복 ' + num(x.heal) : ''}`);
     });
     if (b.mix && b.mix.length > 1) parts.push(`합동 ${b.mix.length}부대 ${num(b.sq ? b.sq.count : 0)}명`);
+    if (b.capture) parts.push(`🎁 ${b.capture.text}`);   // v12 — 점령 보상도 결과에 숫자로
     return parts.length ? '전과 · ' + parts.join(' · ') : '';
   };
   /* v11 · 전투 팝업 간소화 — 이 전투를 큰 카드 없이 지도에서만 처리할지 판단 */
@@ -1997,7 +2112,9 @@
     let title, who;
     if (b.done) {
       title = win ? '승리!' : '패배…';
-      who = win ? `${tileName} 점령` : `${tileName} 교전`;
+      who = win
+        ? (b.capture ? `${tileName} 점령 · ${b.capture.short}` : `${tileName} 점령`)
+        : `${tileName} 교전`;
     } else if (b.kind === 'ai') {
       const ai = (s.ai || []).find(a => a.id === b.attacker) || {};
       title = '방어전';
@@ -2034,6 +2151,36 @@
   };
 
   /* ================= 캔버스 렌더 ================= */
+  /* v12 · 점령 보상 연출 — 점령한 타일 위에 "+목재 12 · +15점"과 자원 아이콘이 0.6~0.9초 솟아오른다. */
+  UI.onCapture = function (c) {
+    if (!c || !c.win || !c.rewards) return;
+    /* 큰 전투 카드가 떠 있으면 카드가 지도 위를 가린다 — 카드가 사라진 뒤에 지도 위 연출을 겁다. */
+    const card = $('#battleCard');
+    const b = UI.game && UI.game.s ? UI.game.s.activeBattle : null;
+    const covered = card && !card.hidden && b && !UI.isQuietBattle(b);
+    if (covered) { setTimeout(() => UI.playCaptureFx(c), 1850); return; }
+    UI.playCaptureFx(c);
+  };
+  UI.playCaptureFx = function (c) {
+    if (!c || !c.rewards) return;
+    const g = UI.game;
+    const pk = c.primary || Object.keys(c.rewards).find(k => c.rewards[k]) || 'food';
+    const head = [c.rewards[pk] ? `+${g ? g.label(pk) : pk} ${c.rewards[pk]}` : '', `+${c.score}점`].filter(Boolean).join(' · ');
+    const icons = [];
+    [['wood', '🪵'], ['food', '🌾'], ['iron', '⛏'], ['scroll', '📜']].forEach(([k, ic]) => {
+      if (c.rewards[k]) icons.push(ic);
+    });
+    UI.fx.push({
+      k: 'reward', x: c.tx, y: c.ty, t: 0, life: 0.9,
+      lines: [head, c.mission ? `임무 ${c.mission.value}/${c.mission.need}` : ''].filter(Boolean),
+    });
+    icons.forEach((ic, i) => UI.fx.push({
+      k: 'fly', x: c.tx, y: c.ty, t: 0, life: 0.7 + i * 0.05, icon: ic,
+      vx: (i - (icons.length - 1) / 2) * 0.55, up: 1.5 + i * 0.18,
+    }));
+    YJSfx.play('capture');
+    UI.capturePing = { x: c.tx, y: c.ty, tileName: c.tileName, text: c.text, at: performance.now() };
+  };
   UI.flashTile = function (x, y, good) {
     UI.fx.push({ k: 'ring', x, y, t: 0, life: 0.7, good });
     for (let i = 0; i < 8; i++) {
@@ -2727,6 +2874,41 @@
         ctx.strokeText(f.text, px, py);
         ctx.fillStyle = f.color || '#ffd166';
         ctx.fillText(f.text, px, py);
+        ctx.globalAlpha = 1;
+      } else if (f.k === 'reward') {
+        /* v12 — 점령 보상: 숫자가 툭 튀어나와 위로 솟는다 (0.9초), 화면 폭보다 길으면 글자를 줄인다 */
+        const px = o.x + (f.x + 0.5) * tp;
+        const rise = k * tp * 1.9;
+        const scale = k < 0.16 ? 0.55 + (k / 0.16) * 0.65 : 1.18 - Math.min(0.14, (k - 0.16) * 0.5);
+        const baseFs = Math.max(9, Math.round(tp * 0.40 * scale));
+        const alpha = k < 0.70 ? 1 : Math.max(0, 1 - (k - 0.70) / 0.30);
+        const maxW = Math.max(90, UI.w * 0.92);
+        ctx.textAlign = 'center';
+        (f.lines || []).forEach((ln, i) => {
+          let fs = i === 0 ? baseFs : Math.max(8, Math.round(baseFs * 0.72));
+          const py = o.y + (f.y + 0.30) * tp - rise - i * baseFs * 1.20;
+          ctx.font = `800 ${fs}px 'Jua',sans-serif`;
+          const w = ctx.measureText(ln).width;
+          if (w > maxW && w > 0) {
+            fs = Math.max(8, Math.floor(fs * maxW / w));
+            ctx.font = `800 ${fs}px 'Jua',sans-serif`;
+          }
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = Math.max(2, fs * 0.30);
+          ctx.strokeStyle = 'rgba(0,0,0,.82)';
+          ctx.strokeText(ln, px, py);
+          ctx.fillStyle = i === 0 ? '#ffe08a' : '#ffd166';
+          ctx.fillText(ln, px, py);
+        });
+        ctx.globalAlpha = 1;
+      } else if (f.k === 'fly') {
+        /* v12 — 자원 아이콘이 타일에서 위로 솟아 흩어지며 사라진다 */
+        const px = o.x + (f.x + 0.5 + (f.vx || 0) * k) * tp;
+        const py = o.y + (f.y + 0.42) * tp - k * tp * (f.up || 1.6);
+        ctx.globalAlpha = Math.max(0, 1 - k * k);
+        ctx.textAlign = 'center';
+        ctx.font = `${Math.max(9, Math.round(tp * 0.46))}px sans-serif`;
+        ctx.fillText(f.icon || '★', px, py);
         ctx.globalAlpha = 1;
       } else if (f.k === 'spark') {
         const px = o.x + (f.x + f.vx * k) * tp, py = o.y + (f.y + (f.vy * k + 0.35 * k * k)) * tp;
